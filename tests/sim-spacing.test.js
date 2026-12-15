@@ -33,11 +33,11 @@ test('the result is the same for the same input', () => {
   for (let i = 0; i < kept.length; i++) for (let j = i + 1; j < kept.length; j++) assert.ok(!overlaps(kept[i], kept[j]));
 });
 
-test('scale constants: the viewer is the biggest, the others about three quarters of it, first person is life size', () => {
+test('scale constants: the viewer is the biggest, the others about two thirds of it, first person is life size', () => {
   for (const id of ['chase', 'overview']) {
     const s = scalesFor(id);
     const ratio = s.pack / s.self;
-    assert.ok(ratio >= 0.7 && ratio <= 0.8, `${id}: ${ratio}`);
+    assert.ok(ratio >= 0.6 && ratio <= 0.7, `${id}: ${ratio}`);
   }
   assert.deepEqual(FIGURE_SCALE.low, { self: 1, pack: 1 });
   assert.ok(SPACING.alongM > 0 && SPACING.lateralM > 0);
