@@ -1387,6 +1387,14 @@ const __imp5 = __require("sim/core/aid-signs.js"); const { stationSpec, contents
 const __imp6 = __require("sim/core/geo.js"); const { clamp } = __imp6;
 
 const DECK_SHOWN_MIN_M = 3; // below this the running surface is "at ground level"
+/** A grade of this size (percent, up or down) is a climb or a descent worth a word: the grade cues and the colour of the grade on a phone. */
+const NOTABLE_GRADE_PCT = 2;
+
+/** 'up' on a climb, 'down' on a descent, 'flat' otherwise. */
+const slopeOf = (gradePct) => (gradePct >= NOTABLE_GRADE_PCT ? 'up' : gradePct <= -NOTABLE_GRADE_PCT ? 'down' : 'flat');
+
+/** "中山北路四段（快車道內側兩線）" -> "中山北路四段": the road without its note, for the one-line HUD of a phone. */
+const roadShortOf = (road) => road.replace(/（.*?）/g, '').trim() || road;
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -1436,6 +1444,7 @@ function buildHud({ km: rawKm, plan, fuel, course, strategy, deckM = 0 }) {
     kmText: km.toFixed(2),
     progress: km / course.distanceKm,
     road: segmentAt(course, km).road,
+    roadShort: roadShortOf(segmentAt(course, km).road),
     sectionId: section.id,
     sectionName: section.name,
     headline: strategy.sections[section.id]?.headline ?? '',
@@ -1445,6 +1454,7 @@ function buildHud({ km: rawKm, plan, fuel, course, strategy, deckM = 0 }) {
     clockText: clockText(gunSec),
     gradePct: grade,
     gradeText: signedPct(grade),
+    slope: slopeOf(grade),
     deckM,
     deckText: deckM >= DECK_SHOWN_MIN_M ? `高架 +${Math.round(deckM)} 公尺` : '',
     nextAid: aid && {
@@ -1461,6 +1471,9 @@ function buildHud({ km: rawKm, plan, fuel, course, strategy, deckM = 0 }) {
   };
 }
 
+exports.NOTABLE_GRADE_PCT = NOTABLE_GRADE_PCT;
+exports.slopeOf = slopeOf;
+exports.roadShortOf = roadShortOf;
 exports.clockText = clockText;
 exports.distanceText = distanceText;
 exports.finishSummary = finishSummary;
@@ -2156,23 +2169,8 @@ exports.isEvidence = isEvidence;
 exports.cheerAt = cheerAt;
 exports.crowdClusters = crowdClusters;
 },
-"sim/core/cues.js": function (exports, __require) {
-// Running captions: the reminder for "now" and the next one with its distance, built from data we already have
-// (strategy points, bottlenecks, aid stations and the fuel plan, grades, goal checkpoints, landmarks, cheer spots).
-// Pure functions. The wording comes from the data files; this module only cuts and joins it.
-const __imp0 = __require("src/domain/time.js"); const { formatTime } = __imp0;
-const __imp1 = __require("sim/core/hud-model.js"); const { distanceText } = __imp1;
-const __imp2 = __require("sim/core/aid-signs.js"); const { stationSpec, captionText } = __imp2;
-
-const PRIORITY = { turnaround: 0, final: 0, strategy: 1, bottleneck: 2, aid: 3, checkpoint: 4, grade: 5, landmark: 6, cheer: 7, general: 9 };
-const MAX_NOW_CHARS = 52;
-const MAX_NEXT_CHARS = 30;
-const LONG_RANGE_KM = 1.5; // a km range longer than this is a "keep in mind" note, not a place
-const AID_APPROACH_KM = 0.3; // the aid station caption starts this far before the table
-const HOLD_KM = { min: 0.3, max: 0.9 }; // how long a place-bound cue stays as "now" after its start
-const ROTATE_KM = 0.9; // a general note changes after this many km
-
-const LEADING_KM = /^(?:約\s*)?(\d+(?:\.\d+)?)(?:\s*[~～–-]\s*(\d+(?:\.\d+)?))?\s*(?:公里|K|km)\s*/i;
+"sim/core/text-fit.js": function (exports, __require) {
+// Cutting text to a size, and measuring it. Pure: no DOM, so the limits can be tested.
 
 /** Cut a long sentence at sentence or clause ends so that it fits max characters. */
 function abbreviate(text, max) {
@@ -2194,6 +2192,208 @@ function abbreviate(text, max) {
   if (!out) out = clean.slice(0, max - 1);
   return out.replace(/[，、；：\s]+$/, '').replace(/。$/, '');
 }
+
+/**
+ * The width of a text in em, for bold UI type: a Chinese character or a full-width mark is 1 em, a digit or a letter a little
+ * more than half of that. It is a safe estimate (a little wide), used to keep the phone captions inside two lines.
+ */
+function emWidth(text) {
+  let w = 0;
+  for (const ch of text) {
+    if (ch.codePointAt(0) >= 0x2e00) w += 1;
+    else if (ch === ' ') w += 0.3;
+    else if (/[0-9]/.test(ch)) w += 0.6;
+    else if (/[A-Z]/.test(ch)) w += 0.7;
+    else if (/[a-z]/.test(ch)) w += 0.6;
+    else w += 0.45; // . : ~ % and the like
+  }
+  return w;
+}
+
+exports.abbreviate = abbreviate;
+exports.emWidth = emWidth;
+},
+"sim/core/cue-short.js": function (exports, __require) {
+// The phone form of a cue: one short action line, a tone (urgent or not) and an icon name. Pure.
+//
+// The long text of a cue (core/cues.js) stays for wide screens. A phone has a caption band of two lines, so it reads the
+// short form: it must be readable in a glance, and it is never cut with an ellipsis.
+//
+// One source for both forms:
+//   - Cues that come from numbers (aid stations, checkpoints, grades, turnarounds, landmarks, cheer spots) get their short
+//     text from the same fields as the long text, so the numbers cannot differ.
+//   - The notes in data/strategy.json and the bottlenecks in data/course.json are prose. Their short wording is the
+//     CURATED table below, keyed by the start of the source sentence. A number that varies is a token ({km} {end} {len}
+//     {time}), filled in from the cue. A fixed number that the sentence itself has (30 seconds, 90 seconds) is written in
+//     the short text, and tests/sim-cue-short.test.js checks that it occurs in the source sentence.
+const __imp0 = __require("sim/core/text-fit.js"); const { abbreviate } = __imp0;
+
+/** At 320 px one line holds about 14 em of bold 17 px type; the band holds two lines. */
+const ONE_LINE_EM = 14.5;
+const MAX_SHORT_EM = 26;
+/** A cue that has no curated wording is cut to this many characters (the tests make sure that none of the real cues needs it). */
+const FALLBACK_CHARS = 14;
+
+/** 7.5, 21.1, 26: no trailing zero. */
+const kmText = (km) => String(Number(km.toFixed(1)));
+const BRIEF_SEPARATOR = /[：，]/;
+
+const T = (at, short, opts = {}) => ({ at, short, ...opts });
+const URGENT = { urgent: true };
+
+/** Curated short wording, in course order. `at` is the start of the source sentence (after "留意：" for a bottleneck). */
+const CURATED = [
+  T('人多。不要推擠', '人多：不要推擠', { icon: 'warn' }),
+  T('0~5 公里沒有水站', '{end}K 前沒水站：到站拿後段桌', { icon: 'drink' }),
+  T('第 1 公里人多', '人多：慢 5~15 秒，不要左右穿插', { icon: 'warn' }),
+  T('仁愛路有貓眼石', '仁愛路有貓眼石：雨天路面滑', { icon: 'warn' }),
+  T('4.5~10 公里有 7 個轉彎', '{km}~{end}K 有 7 個轉彎：走內側', { icon: 'turn' }),
+  T('第一個水站幾乎一定壅擠', '第一個水站很擠', { icon: 'warn' }),
+  T('8.4~8.8 公里（忠孝西路', '高樓多：看圈平均配速', { icon: 'warn' }),
+  T('10 公里檢查', '{km}K 檢查 {time}：太快就放慢', { icon: 'clock' }),
+  T('10 公里起半馬跑者併入', '半馬跑者併入：不跟他們的速度', { icon: 'warn' }),
+  T('13.6~14.0 公里上中山橋', '上橋 {len} 公里：慢一點沒關係', { ...URGENT, icon: 'climb' }),
+  T('14.1 公里後全馬走快車道', '全馬走快車道內側兩線'),
+  T('中山橋尾到北安路分流', '橋尾分流：全馬走快車道內側', { icon: 'warn' }),
+  T('14.5~18.7 公里往東，路平', '路平：最容易維持配速'),
+  T('17.5~20 公里開始找集團', '找 4~8 人集團：上匝道前跟好'),
+  T('20 公里水站是上環東前', '最後有食物的水站：一定喝水', { icon: 'drink' }),
+  T('20.4~20.7 公里上匝道', '上匝道 {len} 公里：縮小步幅', { ...URGENT, icon: 'climb' }),
+  T('東北風時這一段是逆風', '逆風沒遮蔽：躲在集團後面'),
+  T('逐公里表在這一段已經放慢', '照逐公里表跑：不追平均配速'),
+  T('路面有橫向傾斜', '路面傾斜：靠內側，小心貓眼石', { icon: 'warn' }),
+  T('22.6~23.1 公里是第二段上坡', '第二段上坡 {len} 公里：升到最高層', { ...URGENT, icon: 'climb' }),
+  T('25 公里檢查', '{km}K 檢查 {time}：心率高改 B', { icon: 'clock' }),
+  T('26.0~26.5 公里下匝道', '下匝道 {len} 公里：放鬆，不要衝', { icon: 'down' }),
+  T('河濱自行車道窄', '河濱道窄：提早看路，外側超車', { icon: 'warn' }),
+  T('腿出現抽筋前兆', '抽筋前兆：放慢 10~20 秒', { icon: 'warn' }),
+  T('26.8 公里是 180 度折返', '{km}K 180 度折返：減速通過', { ...URGENT, icon: 'turn' }),
+  T('港東街急轉', '急彎加窄口：減速通過', { ...URGENT, icon: 'turn' }),
+  T('河濱自行車道彎多', '河濱道彎多路窄：小心推擠', { icon: 'warn' }),
+  T('28.2~31.3 公里在高架下方', '高架下：手錶會飄，看公里牌', { icon: 'warn' }),
+  T('29~33.5 公里往西南西', '順風段：不要快過計畫 5 秒'),
+  T('30 公里檢查', '{km}K 決定點：落後 90 秒改 B', { ...URGENT, icon: 'decision' }),
+  T('33.9~36.5 公里轉向北', '轉向北：側逆風，第二個難點', { icon: 'warn' }),
+  T('約 37.3 公里是迎風折返點', '{km}K 迎風折返：180 度掉頭', { ...URGENT, icon: 'turn' }),
+  T('迎風折返點，180°', '折返點：180 度掉頭', { ...URGENT, icon: 'turn' }),
+  T('37.5 公里吃最後一包能量膠', '{km}K 吃最後一包能量膠', { ...URGENT, icon: 'gel' }),
+  T('38.6 公里出基6 水門', '出水門：右轉再左轉，短上坡', { ...URGENT, icon: 'turn' }),
+  T('基6 水門出口', '出水門：右轉再左轉', { ...URGENT, icon: 'turn' }),
+  T('塔悠路往南', '塔悠路往南：東北風時順風'),
+  T('40 公里有計時鐘', '{km}K 有計時鐘：核對大會時間', { icon: 'clock' }),
+  T('全馬與半馬匯集', '全馬半馬匯集：小心相撞', { icon: 'warn' }),
+  T('還有力氣，從 40 公里開始', '有力氣：每公里加快 5~10 秒'),
+  T('40.15 公里右轉進南京東路', '右轉進南京東路：直線 1.8 公里', { icon: 'turn' }),
+  T('最後左轉進臺北田徑場', '左轉進田徑場：終點在場內', { icon: 'turn' }),
+];
+
+/** The sentence a curated entry is matched against. */
+const sourceOf = (cue) => (cue.raw ?? cue.text).replace(/^留意：/, '');
+
+/** The curated entries that match a cue (one for every real cue: the tests check it). */
+const curatedFor = (cue) => CURATED.filter((e) => sourceOf(cue).startsWith(e.at));
+
+const TOKENS = {
+  '{km}': (c) => kmText(c.km),
+  '{end}': (c) => kmText(c.endKm),
+  '{len}': (c) => (c.endKm - c.km).toFixed(1),
+  '{time}': (c) => c.timeText,
+};
+
+/** Fill the tokens of a curated short text from the cue. A token that the cue cannot fill is left in place (the tests catch it). */
+const fillTokens = (template, cue) => Object.entries(TOKENS).reduce((s, [token, value]) => s.replaceAll(token, () => value(cue) ?? token), template);
+
+const ICON_BY_KIND = { aid: 'drink', checkpoint: 'clock', grade: 'climb', turnaround: 'turn', final: 'flag', landmark: 'pin', cheer: 'cheer', bottleneck: 'warn' };
+
+/** "30K 決定點：落後 90 秒改 B" -> "30K 決定點": the first part, for the next line when the whole text is too wide. */
+function briefOf(short) {
+  const head = short.split(BRIEF_SEPARATOR)[0];
+  return head.length >= 2 ? head : short;
+}
+
+/** The brief without a bracket note ("醫護站（中山橋前）" -> "醫護站"): the last form of the next line. */
+const bareOf = (brief) => brief.replace(/（.*?）/g, '').trim() || brief;
+
+/** The short text, tone and icon of a cue by its kind. */
+function formOf(cue) {
+  switch (cue.kind) {
+    case 'aid':
+      return { short: `${kmText(cue.stationKm)}K 水站：${cue.planText}`, urgent: cue.gel, icon: cue.gel ? 'gel' : 'drink' };
+    case 'checkpoint':
+      return { short: `${kmText(cue.km)}K 檢查點：目標 ${cue.timeText}`, icon: 'clock' };
+    case 'grade': {
+      const up = cue.gradePct > 0;
+      return { short: `${up ? '上坡' : '下坡'} ${(cue.endKm - cue.km).toFixed(1)} 公里：${cue.placeName}`, urgent: up, icon: up ? 'climb' : 'down' };
+    }
+    case 'turnaround':
+      return { short: cue.turnKind === 'turnaround' ? '折返點：180 度掉頭' : '進水門：減速通過', urgent: true, icon: 'turn' };
+    case 'final':
+      return { short: cue.text, urgent: true, icon: 'flag' };
+    case 'landmark':
+    case 'cheer':
+      return { short: cue.text, icon: ICON_BY_KIND[cue.kind] };
+    default: {
+      // strategy, bottleneck, general: the curated wording, or (never for the real data) a cut of the long text
+      const [entry] = curatedFor(cue);
+      if (entry) return { short: fillTokens(entry.short, cue), urgent: Boolean(entry.urgent), icon: entry.icon ?? ICON_BY_KIND[cue.kind] ?? 'note' };
+      return { short: abbreviate(sourceOf(cue), FALLBACK_CHARS), icon: ICON_BY_KIND[cue.kind] ?? 'note' };
+    }
+  }
+}
+
+/**
+ * @param {object} cue a cue of core/cues.js with the fields its kind needs (see buildCues)
+ * @returns {{ short: string, brief: string, bare: string, tone: 'urgent' | 'info', icon: string }}
+ *   brief and bare are the shorter forms of the next line, for a screen where the short form does not fit beside the distance
+ */
+function phoneForm(cue) {
+  const { short, urgent = false, icon } = formOf(cue);
+  const brief = briefOf(short);
+  return { short, brief, bare: bareOf(brief), tone: urgent ? 'urgent' : 'info', icon };
+}
+
+/** The form of a line that is not a cue (the section headline that shows when no cue is active, the finish line). */
+const plainForm = (text, { tone = 'info', icon = 'note' } = {}) => {
+  const short = abbreviate(text, FALLBACK_CHARS);
+  const brief = briefOf(short);
+  return { short, brief, bare: bareOf(brief), tone, icon };
+};
+
+exports.ONE_LINE_EM = ONE_LINE_EM;
+exports.MAX_SHORT_EM = MAX_SHORT_EM;
+exports.FALLBACK_CHARS = FALLBACK_CHARS;
+exports.kmText = kmText;
+exports.BRIEF_SEPARATOR = BRIEF_SEPARATOR;
+exports.CURATED = CURATED;
+exports.sourceOf = sourceOf;
+exports.curatedFor = curatedFor;
+exports.fillTokens = fillTokens;
+exports.briefOf = briefOf;
+exports.bareOf = bareOf;
+exports.phoneForm = phoneForm;
+exports.plainForm = plainForm;
+},
+"sim/core/cues.js": function (exports, __require) {
+// Running captions: the reminder for "now" and the next one with its distance, built from data we already have
+// (strategy points, bottlenecks, aid stations and the fuel plan, grades, goal checkpoints, landmarks, cheer spots).
+// Pure functions. The wording comes from the data files; this module only cuts and joins it.
+const __imp0 = __require("src/domain/time.js"); const { formatTime } = __imp0;
+const __imp1 = __require("sim/core/hud-model.js"); const { distanceText, NOTABLE_GRADE_PCT } = __imp1;
+const __imp2 = __require("sim/core/aid-signs.js"); const { stationSpec, captionText, planText } = __imp2;
+const __imp3 = __require("sim/core/text-fit.js"); const { abbreviate } = __imp3;
+const __imp4 = __require("sim/core/cue-short.js"); const { phoneForm, plainForm } = __imp4;
+
+
+
+const PRIORITY = { turnaround: 0, final: 0, strategy: 1, bottleneck: 2, aid: 3, checkpoint: 4, grade: 5, landmark: 6, cheer: 7, general: 9 };
+const MAX_NOW_CHARS = 52;
+const MAX_NEXT_CHARS = 30;
+const LONG_RANGE_KM = 1.5; // a km range longer than this is a "keep in mind" note, not a place
+const AID_APPROACH_KM = 0.3; // the aid station caption starts this far before the table
+const HOLD_KM = { min: 0.3, max: 0.9 }; // how long a place-bound cue stays as "now" after its start
+const ROTATE_KM = 0.9; // a general note changes after this many km
+
+const LEADING_KM = /^(?:約\s*)?(\d+(?:\.\d+)?)(?:\s*[~～–-]\s*(\d+(?:\.\d+)?))?\s*(?:公里|K|km)\s*/i;
 
 /** Text that cannot stand without its km phrase ("14.1 公里後全馬走…", "26.8 公里是 180 度折返"). */
 const NEEDS_KM_PHRASE = /^(後|起|是|有|在|往|轉向|的|開始|檢查|（)/;
@@ -2280,23 +2480,24 @@ function buildCues({ strategy, course, fuel, plan, landmarks = [], cheerSpots = 
   }
   for (const s of fuel.stations) {
     // The same contents as the sign over the station, and the caption comes before the table, so the runner can choose in time.
-    cues.push(cue('aid', Math.max(0, s.km - AID_APPROACH_KM), s.km + 0.1, captionText(stationSpec(s)), { stationKm: s.km, gel: s.gel, whole: true }));
+    cues.push(cue('aid', Math.max(0, s.km - AID_APPROACH_KM), s.km + 0.1, captionText(stationSpec(s)), { stationKm: s.km, gel: s.gel, planText: planText(stationSpec(s)), whole: true }));
   }
   const goal = plan.goals?.A;
   for (const c of goal?.checkpoints ?? []) {
-    const label = `A 目標 ${formatTime(c.cumChipSec)}`;
+    const timeText = formatTime(c.cumChipSec);
+    const label = `A 目標 ${timeText}`;
     const km = Number(c.km.toFixed(1));
     const same = cues.find((x) => x.kind === 'strategy' && Math.abs(x.km - c.km) <= 0.05 && /檢查/.test(x.text));
-    if (same) same.text = `${km} 公里檢查點（${label}）：${same.text.replace(/^.*?檢查[：:]?/, '')}`;
-    else cues.push(cue('checkpoint', c.km, c.km + 0.2, `${km} 公里檢查點：${label}`));
+    if (same) Object.assign(same, { text: `${km} 公里檢查點（${label}）：${same.text.replace(/^.*?檢查[：:]?/, '')}`, timeText });
+    else cues.push(cue('checkpoint', c.km, c.km + 0.2, `${km} 公里檢查點：${label}`, { timeText }));
   }
   for (const g of course.grades) {
-    if (Math.abs(g.gradePct) < 2 || strategyAt(g.fromKm, 0.25)) continue;
-    cues.push(cue('grade', g.fromKm, g.toKm, `${g.gradePct > 0 ? '上坡' : '下坡'}：${g.name}，約 ${Math.abs(g.gradePct)}%`));
+    if (Math.abs(g.gradePct) < NOTABLE_GRADE_PCT || strategyAt(g.fromKm, 0.25)) continue;
+    cues.push(cue('grade', g.fromKm, g.toKm, `${g.gradePct > 0 ? '上坡' : '下坡'}：${g.name}，約 ${Math.abs(g.gradePct)}%`, { gradePct: g.gradePct, placeName: g.name }));
   }
   for (const t of turnarounds) {
     if (strategyAt(t.km, 0.6)) continue;
-    cues.push(cue('turnaround', t.km - 0.05, t.km + 0.15, `${t.kind === 'turnaround' ? '折返點' : '水門'}：${t.name}`));
+    cues.push(cue('turnaround', t.km - 0.05, t.km + 0.15, `${t.kind === 'turnaround' ? '折返點' : '水門'}：${t.name}`, { turnKind: t.kind, placeName: t.name }));
   }
   const total = course.distanceKm;
   cues.push(cue('final', total - 1, total, '最後 1 公里'));
@@ -2306,6 +2507,7 @@ function buildCues({ strategy, course, fuel, plan, landmarks = [], cheerSpots = 
   }
   for (const s of cheerSpots) cues.push(cue('cheer', s.fromKm, Math.min(s.toKm, s.fromKm + 0.8), `加油區：${s.name}`, { cheerId: s.id }));
 
+  for (const c of cues) Object.assign(c, phoneForm(c)); // short, brief, tone, icon: the phone caption band reads these
   return cues.sort((a, b) => a.km - b.km || a.priority - b.priority);
 }
 
@@ -2317,11 +2519,12 @@ function holdEnd(c) {
 }
 
 /** The caption at the finish line, while the fireworks go off. */
-const FINISH_CAPTION = { now: { text: '抵達終點，恭喜完賽！', kind: 'final' }, next: null };
+const FINISH_CAPTION = { now: { text: '抵達終點，恭喜完賽！', kind: 'final', short: '抵達終點，完賽！', brief: '抵達終點', bare: '抵達終點', tone: 'urgent', icon: 'flag' }, next: null };
 
 /**
  * What to show at km.
- * @returns {{ now: { text, kind } | null, next: { text, kind, distKm, distText } | null }}
+ * @returns {{ now: { text, kind, short, tone, icon } | null, next: { text, kind, short, brief, bare, tone, icon, distKm, distText } | null }}
+ *   text is the long form (wide screens); short, brief, tone and icon are for the phone band (see cue-short.js)
  */
 function captionAt(cues, km, { fallback = '' } = {}) {
   const active = cues.filter((c) => isPlace(c) && km >= c.km - 1e-9 && km <= holdEnd(c));
@@ -2344,21 +2547,26 @@ function captionAt(cues, km, { fallback = '' } = {}) {
 
   const nextText = (c) => (c.whole ? abbreviate(`${c.stationKm} 公里水站${c.gel ? '：吃膠' : ''}`, MAX_NEXT_CHARS) : abbreviate(c.text, MAX_NEXT_CHARS));
   const distOf = (c) => (c.stationKm ?? c.km) - km; // the distance to the place, not to the start of a caption that leads it
+  const form = (c) => ({ short: c.short, tone: c.tone, icon: c.icon });
   return {
-    now: now ? { text: now.whole ? now.text : abbreviate(now.text, MAX_NOW_CHARS), kind: now.kind } : fallback ? { text: fallback, kind: 'general' } : null,
-    next: nextCue ? { text: nextText(nextCue), kind: nextCue.kind, distKm: distOf(nextCue), distText: `再 ${distanceText(distOf(nextCue))}` } : null,
+    now: now
+      ? { text: now.whole ? now.text : abbreviate(now.text, MAX_NOW_CHARS), kind: now.kind, ...form(now) }
+      : fallback
+        ? { text: fallback, kind: 'general', ...plainForm(fallback) }
+        : null,
+    next: nextCue ? { text: nextText(nextCue), kind: nextCue.kind, ...form(nextCue), brief: nextCue.brief, bare: nextCue.bare, distKm: distOf(nextCue), distText: `再 ${distanceText(distOf(nextCue))}` } : null,
   };
 }
 
 exports.PRIORITY = PRIORITY;
 exports.MAX_NOW_CHARS = MAX_NOW_CHARS;
 exports.MAX_NEXT_CHARS = MAX_NEXT_CHARS;
-exports.abbreviate = abbreviate;
 exports.parseLeadingKm = parseLeadingKm;
 exports.rangeOfNote = rangeOfNote;
 exports.buildCues = buildCues;
 exports.FINISH_CAPTION = FINISH_CAPTION;
 exports.captionAt = captionAt;
+exports.abbreviate = abbreviate;
 },
 "sim/core/tour.js": function (exports, __require) {
 // Tour mode: video time -> km with a variable speed. Fast on plain stretches, slow near the points of interest.
@@ -5670,9 +5878,9 @@ exports.createStage = createStage;
 const __imp0 = __require("sim/core/palette.js"); const { SECTION_COLORS, FALLBACK_SECTION_COLOR } = __imp0;
 
 function createHud(root) {
-  // A value can show in more than one place (the slim bar of a phone repeats the pace and the chip time): every node with the name gets it.
+  // A value can show in more than one place (the one-line values of a phone repeat the wide HUD's): every node with the name gets it.
   const all = (name) => [...root.querySelectorAll(`[data-hud="${name}"]`)];
-  const names = ['km', 'road', 'section', 'chip', 'clock', 'pace', 'watch', 'grade', 'deck', 'aid', 'aidGel', 'aidItems', 'cheer', 'callout', 'headline', 'progress', 'notice', 'finish', 'finishChip', 'finishGun', 'finishClock', 'replay', 'bar', 'body'];
+  const names = ['km', 'road', 'section', 'chip', 'clock', 'pace', 'watch', 'grade', 'deck', 'aid', 'aidGel', 'aidItems', 'cheer', 'callout', 'headline', 'progress', 'notice', 'finish', 'finishChip', 'finishGun', 'finishClock', 'replay', 'roadShort'];
   const copies = Object.fromEntries(names.map((n) => [n, all(n)]));
   const nodes = Object.fromEntries(names.map((n) => [n, copies[n][0]]));
   const cache = new Map();
@@ -5687,6 +5895,7 @@ function createHud(root) {
     render(m, callouts) {
       setText('km', m.kmText);
       setText('road', m.road);
+      setText('roadShort', m.roadShort);
       setText('section', m.sectionName);
       root.style.setProperty('--sec', SECTION_COLORS[m.sectionId] ?? FALLBACK_SECTION_COLOR);
       setText('chip', m.chipText);
@@ -5694,6 +5903,7 @@ function createHud(root) {
       setText('pace', m.paceText);
       setText('watch', m.watchPaceText);
       setText('grade', m.gradeText);
+      for (const node of copies.grade) node.dataset.slope = m.slope; // the phone row colours a climb and a descent
       setText('deck', m.deckText);
       nodes.deck.hidden = !m.deckText;
       setText('headline', m.headline);
@@ -5747,10 +5957,8 @@ function createHud(root) {
         setText('finishClock', summary.clockText);
       }
       nodes.replay.hidden = !summary || !canReplay;
+      root.classList.toggle('can-replay', Boolean(summary) && canReplay); // a phone shows the button in place of the link to the info page
     },
-
-    /** The bar of the HUD (km and road): on a phone a tap on it opens the rest of the panel. */
-    bar: nodes.bar,
 
     /** Called when the viewer asks for the fireworks again. */
     onReplay(callback) {
@@ -5907,7 +6115,7 @@ exports.renderFooter = renderFooter;
 "sim/site-ui.js": function (exports, __require) {
 // The site bar of the 3D page, built into the HUD so that the 3D view keeps its room.
 //   wide screen: a row at the top of the HUD panel: title, the two tabs, the target, an "about" fold-out.
-//   phone: a small link to the other tab in the slim bar, and the same row inside the panel that opens on a tap.
+//   phone: a small link to the other tab in the HUD bar, and the same row in the sheet of the "更多" button (see main.js).
 // The markup comes from the shared site modules (../src/views, ../src/site.js), the same ones the info page uses.
 // Not built in record mode. renderHudSite and renderHudPill are pure; mountSiteUi touches the DOM.
 const __imp0 = __require("src/views/format.js"); const { esc, time } = __imp0;
@@ -5916,7 +6124,7 @@ const __imp2 = __require("src/views/footer.js"); const { renderFooterParagraphs 
 const __imp3 = __require("src/site.js"); const { infoHref } = __imp3;
 
 /**
- * The row. `place` is 'top' (first child of the HUD, wide screens) or 'body' (first child of the opened panel, phones).
+ * The row. `place` is 'top' (first child of the HUD, wide screens) or 'body' (the sheet of the controls, phones).
  * @param {{ targetSec: number, query: string }} ctx the target time of the plan and the inputs as a query string
  * @param {'top'|'body'} place
  */
@@ -5931,13 +6139,12 @@ function renderHudPill({ query }) {
   return `<a class="hud-pill" href="${esc(infoHref('sim', { query }))}" data-site-tab="info">配速策略</a>`;
 }
 
-/** Add the site bar to the HUD element (the markup is in index.html). */
-function mountSiteUi(hudEl, ctx) {
+/** Add the site bar to the HUD element (the markup is in index.html) and the phone row to the controls sheet. */
+function mountSiteUi(hudEl, ctx, sheetEl) {
   const bar = hudEl.querySelector('[data-hud="bar"]');
-  const body = hudEl.querySelector('[data-hud="body"]');
   hudEl.insertAdjacentHTML('afterbegin', renderHudSite(ctx, 'top'));
-  body.insertAdjacentHTML('afterbegin', renderHudSite(ctx, 'body'));
-  bar.querySelector('.hud-caret').insertAdjacentHTML('beforebegin', renderHudPill(ctx));
+  sheetEl.insertAdjacentHTML('beforeend', renderHudSite(ctx, 'body'));
+  bar.insertAdjacentHTML('beforeend', renderHudPill(ctx));
 }
 
 exports.renderHudSite = renderHudSite;
@@ -6081,9 +6288,10 @@ function clearOf(box, obstacles, { viewW, lowestY }) {
  * @param {Array<{ left, top, right, bottom }>} frame.obstacles HUD, caption strip, controls
  * @param {number} frame.viewW
  * @param {number} frame.lowestY the sign stays above this screen height (the viewer's head tag)
+ * @param {number} [frame.minTop] the top edge of the sign stays under this screen height (under the HUD, on a phone)
  * @returns {{ x: number, y: number, scale: number, free: boolean }} (x, y) is the middle of the bottom edge
  */
-function fitSign(want, { obstacles, viewW, lowestY }) {
+function fitSign(want, { obstacles, viewW, lowestY, minTop = 0 }) {
   // First keep clear of everything. When the free band is too small (a phone), the sign may cover the top of the
   // viewer's head tag, and then the figure's head, before it covers anything else.
   let last = null;
@@ -6093,7 +6301,7 @@ function fitSign(want, { obstacles, viewW, lowestY }) {
       const h = want.h * scale;
       const limit = lowestY + slack;
       const x = Math.min(Math.max(want.x, w / 2 + EDGE_PX), Math.max(viewW - w / 2 - EDGE_PX, w / 2 + EDGE_PX));
-      const top = EDGE_PX + MOTION_PX;
+      const top = Math.max(EDGE_PX, minTop) + MOTION_PX;
       const y = Math.min(Math.max(want.y, top + h), Math.max(limit, top + h));
       const spot = clearOf({ x, y, w, h }, obstacles, { viewW, lowestY: Math.max(limit, top + h) });
       last = { x: spot.x, y: spot.y, scale, free: spot.free && spot.y <= Math.max(limit, top + h) + 0.5 };
@@ -6215,9 +6423,10 @@ function createSigns(rootEl) {
     /**
      * @param {Array<{ spec, mode: 'big' | 'compact', distText?: string, distKm?: number, screen: { x, y } | null }>} items
      * @param {number} t the animation clock in seconds (the same clock as the running figures)
-     * @param {{ limitY?: number }} [frame] limitY: the big sign stays above this screen height (above the viewer's head tag)
+     * @param {{ limitY?: number, minTop?: number }} [frame] limitY: the big sign stays above this screen height (above the viewer's head tag);
+     *   minTop: its top edge stays under this screen height (under the HUD, on a phone)
      */
-    update(items, t, { limitY } = {}) {
+    update(items, t, { limitY, minTop } = {}) {
       const wanted = new Set(items.map((i) => `${i.spec.km}:${i.mode}`));
       for (const [key, n] of nodes) {
         if (!wanted.has(key)) {
@@ -6248,7 +6457,7 @@ function createSigns(rootEl) {
           let y = s.y;
           if (item.mode === 'big') {
             // Stays on screen: sideways first, then down, away from the HUD and the caption, and above the viewer's head.
-            const spot = fitSign({ x, y, w, h }, { obstacles, viewW, lowestY: limitY ?? viewH * 0.55 });
+            const spot = fitSign({ x, y, w, h }, { obstacles, viewW, lowestY: limitY ?? viewH * 0.55, minTop });
             ({ x, y, scale } = spot);
             w *= scale;
             h *= scale;
@@ -6279,29 +6488,110 @@ function createSigns(rootEl) {
 
 exports.createSigns = createSigns;
 },
+"sim/core/cue-icons.js": function (exports, __require) {
+// The small pictures of the phone caption band, as inline SVG strings (no files to load, no emoji fonts). Pure data.
+// Each is a 24 x 24 line drawing in the current text colour; the page puts it in a coloured round badge.
+
+const svg = (body) =>
+  `<svg class="cue-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const dot = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="0.7" fill="currentColor"/>`;
+
+const CUE_ICONS = {
+  gel: svg('<path d="M8.6 3.5h6.8l-.9 3.1.9 2.2v10.1a2 2 0 0 1-2 2h-2.8a2 2 0 0 1-2-2V8.8l.9-2.2z"/><path d="M10.2 12.5h3.6M10.2 15.5h3.6"/>'),
+  drink: svg('<path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.2 6-10.5 6-10.5z"/>'),
+  climb: svg('<path d="M3 19l7-9 4 4 7-9"/><path d="M15.5 5H21v5.5"/>'),
+  down: svg('<path d="M3 5l7 9 4-4 7 9"/><path d="M15.5 19H21v-5.5"/>'),
+  turn: svg('<path d="M8 20.5V9.5a4 4 0 0 1 8 0V17"/><path d="M12.3 13.6l3.7 3.8 3.7-3.8"/>'),
+  flag: svg('<path d="M6 21V4"/><path d="M6 4.5h11l-2.6 4 2.6 4H6"/>'),
+  decision: svg('<path d="M12 21v-8"/><path d="M12 13L6.5 7.5"/><path d="M12 13l5.5-5.5"/><path d="M6.5 11V7.5H10"/><path d="M14 7.5h3.5V11"/>'),
+  clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.4 2"/>'),
+  pin: svg('<path d="M12 21s6.5-5.9 6.5-11a6.5 6.5 0 0 0-13 0c0 5.1 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.2"/>'),
+  cheer: svg('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>'),
+  warn: svg(`<path d="M12 3.8l9.3 16.2H2.7z"/><path d="M12 10v4.3"/>${dot(12, 17.2)}`),
+  note: svg(`<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/>${dot(12, 7.8)}`),
+};
+
+/** The picture for a cue icon name; the plain "note" picture for a name we do not know. */
+const cueIcon = (name) => CUE_ICONS[name] ?? CUE_ICONS.note;
+
+exports.CUE_ICONS = CUE_ICONS;
+exports.cueIcon = cueIcon;
+},
 "sim/captions.js": function (exports, __require) {
 // Running captions: the reminder for now and the next one with its distance. Browser only; the text comes from core/cues.js.
+//   wide screens and recordings: the long text, in two lines of the panel (the "cap-wide" nodes).
+//   phone: a fixed band (the "cap-band" nodes): the action in large type, then the next reminder with its distance chip.
+//   The short wording, the tone and the icon come from core/cue-short.js. Nothing opens and nothing is cut with an ellipsis.
+const __imp0 = __require("sim/core/cue-icons.js"); const { cueIcon } = __imp0;
+
 function createCaptions(root) {
-  // The text shows twice: in the full panel and in the one-line strip of a phone. Every node with the name gets it.
   const q = (n) => [...root.querySelectorAll(`[data-cap="${n}"]`)];
-  const nodes = { now: q('now'), dist: q('dist'), next: q('next'), nextRow: q('next-row')[0] };
+  const one = (n) => q(n)[0];
+  const wide = { now: q('now'), dist: q('dist'), next: q('next'), nextRow: one('next-row') };
+  const band = { icon: one('icon'), act: one('act'), chip: one('chip'), nextRow: one('nxt-row'), next: one('nxt') };
   const cache = new Map();
   const set = (key, list, text) => {
-    if (cache.get(key) === text) return;
+    if (cache.get(key) === text) return false;
     cache.set(key, text);
     for (const node of list) node.textContent = text;
+    return true;
   };
+  let layoutDirty = true;
+  let announced = null; // the cue that the band shows: the flash plays when it changes
+  window.addEventListener('resize', () => (layoutDirty = true));
+
+  const onPhone = () => band.act.offsetParent !== null;
+
+  /** The action takes the band when it needs two lines (the next line steps aside); the next line takes a shorter form when the whole text is too wide. */
+  function fitBand(c) {
+    root.classList.remove('two-line');
+    if (band.act.offsetHeight > parseFloat(getComputedStyle(band.act).lineHeight) * 1.5) root.classList.add('two-line');
+    if (c.next) {
+      for (const form of [c.next.short, c.next.brief, c.next.bare]) {
+        band.next.textContent = form;
+        if (band.next.scrollWidth <= band.next.clientWidth + 1) break;
+      }
+    }
+  }
+
+  /** One flash of the tone colour when the cue changes (CSS keeps it still for people who ask for less motion). */
+  function flash() {
+    root.classList.remove('flash');
+    void root.offsetWidth; // a new animation starts only after a style flush
+    root.classList.add('flash');
+  }
+
   return {
-    /** @param {{ now: {text,kind}|null, next: {text,kind,distText}|null }} c */
-    render(c) {
-      set('now', nodes.now, c.now?.text ?? '');
+    /**
+     * @param {{ now: object|null, next: object|null }} c captionAt() result
+     * @param {{ section?: string }} [frame] section: the colour of the road section, the flash colour of an information cue
+     */
+    render(c, { section } = {}) {
+      set('now', wide.now, c.now?.text ?? '');
       root.dataset.kind = c.now?.kind ?? '';
-      set('dist', nodes.dist, c.next?.distText ?? '');
-      set('next', nodes.next, c.next?.text ?? '');
-      nodes.nextRow.hidden = !c.next;
+      set('dist', wide.dist, c.next?.distText ?? '');
+      set('next', wide.next, c.next?.text ?? '');
+      wide.nextRow.hidden = !c.next;
+
+      if (section) root.style.setProperty('--sec', section);
+      const tone = c.now?.tone ?? 'info';
+      const icon = c.now?.icon ?? 'note';
+      root.dataset.tone = tone;
+      root.dataset.icon = icon;
+      if (set('icon', [], icon)) band.icon.innerHTML = cueIcon(icon); // our own constant strings (core/cue-icons.js)
+      const changed = set('act', [band.act], c.now?.short ?? '');
+      set('chip', [band.chip], c.next?.distText ?? '');
+      band.nextRow.hidden = !c.next;
+      const nextKey = c.next ? `${c.next.short}|${c.next.distText.length}` : ''; // the chip gets wider or narrower as the distance changes: fit again
+      const nextChanged = cache.get('nextKey') !== nextKey;
+      cache.set('nextKey', nextKey);
+      if (onPhone() && (changed || nextChanged || layoutDirty)) {
+        fitBand(c);
+        layoutDirty = false;
+        if (changed && announced !== null) flash();
+      }
+      if (changed) announced = c.now?.short ?? '';
     },
-    /** The strip of a phone: a tap opens the full text over it. */
-    line: root.querySelector('[data-cap="line"]'),
     rect: () => root.getBoundingClientRect(),
   };
 }
@@ -6311,22 +6601,24 @@ exports.createCaptions = createCaptions;
 "sim/core/screen-class.js": function (exports, __require) {
 // Which layout a screen gets, and how big the minimap is on it. Pure arithmetic on pixel numbers.
 //
-// A phone in portrait is narrow, a phone in landscape is short: both get the compact layout (one slim bar on top,
-// one control bar at the bottom, the rest of the screen is the 3D view). Wider and taller screens get the full panels.
+// A phone in portrait is narrow, a phone in landscape is short: both get the compact layout (a fixed HUD block on top, a fixed
+// caption band and one control row at the bottom, the rest of the screen is the 3D view). Wider and taller screens get the full panels.
 
 const COMPACT_MAX_WIDTH = 600;
 const COMPACT_MAX_HEIGHT = 520;
 /** The same test as a media query string (the page watches it; CSS uses the class the page sets). */
 const COMPACT_MEDIA = `(max-width: ${COMPACT_MAX_WIDTH}px), (max-height: ${COMPACT_MAX_HEIGHT}px)`;
-/** In the default state at least this share of the screen height stays free for the 3D view. */
-const MIN_FREE_FRACTION = 0.55;
+/** In the default state at least this share of the screen height stays free for the 3D view: a portrait phone 60%, a landscape phone 50%. */
+const MIN_FREE_FRACTION = { portrait: 0.6, landscape: 0.5 };
+/** The share that applies to a screen. */
+const minFreeFraction = ({ width, height }) => (width > height ? MIN_FREE_FRACTION.landscape : MIN_FREE_FRACTION.portrait);
 
 const isCompact = ({ width, height }) => width <= COMPACT_MAX_WIDTH || height <= COMPACT_MAX_HEIGHT;
 
 /**
- * Where the caption strip goes:
- * side: top right, wide screens. bottom: recordings. strip: one line over the control bar, portrait phones.
- * top: one line beside the HUD, landscape phones.
+ * Where the captions go:
+ * side: top right, wide screens. bottom: recordings. strip: a fixed two-line band over the control bar, portrait phones.
+ * top: the same band beside the HUD, landscape phones.
  * @returns {'side' | 'bottom' | 'strip' | 'top'}
  */
 function captionDock({ width, height, record = false }) {
@@ -6345,26 +6637,37 @@ function minimapBox({ width, height, record = false }) {
 /** Share of the screen height that is the free band for the 3D view. */
 const freeFraction = ({ height, bandTop, bandBottom }) => Math.max(0, bandBottom - bandTop) / height;
 
+/**
+ * Where in the free band the runner stands (0 top .. 1 bottom). The band of a phone is short, and the aid sign and the "我" tag
+ * stand above the runner, so the runner stands lower: 0.72 in portrait, 0.85 in landscape (the band there is only 230 px).
+ * Wide screens and recordings keep 0.62.
+ */
+function runnerInBand({ width, height, record = false }) {
+  if (record || !isCompact({ width, height })) return 0.62;
+  return width > COMPACT_MAX_WIDTH ? 0.85 : 0.72;
+}
+
 exports.COMPACT_MAX_WIDTH = COMPACT_MAX_WIDTH;
 exports.COMPACT_MAX_HEIGHT = COMPACT_MAX_HEIGHT;
 exports.COMPACT_MEDIA = COMPACT_MEDIA;
 exports.MIN_FREE_FRACTION = MIN_FREE_FRACTION;
+exports.minFreeFraction = minFreeFraction;
 exports.isCompact = isCompact;
 exports.captionDock = captionDock;
 exports.minimapBox = minimapBox;
 exports.freeFraction = freeFraction;
+exports.runnerInBand = runnerInBand;
 },
 "sim/compact-ui.js": function (exports, __require) {
-// Phone layout behaviour. On a phone (portrait or landscape) the HUD, the captions, the controls and the minimap show as slim
-// bars and open on a tap, one at a time, so that the 3D view keeps most of the screen. Browser only.
-// Which screens are "compact" is decided in core/screen-class.js; the look is in sim.css (body.compact).
+// Phone layout behaviour. On a phone (portrait or landscape) the HUD and the caption band are fixed: nothing opens over the picture.
+// Only two things open on a tap, one at a time: the sheet of the "更多" button (scrubber, section jumps, site row) and the minimap panel.
+// Browser only. Which screens are "compact" is decided in core/screen-class.js; the look is in sim.css (body.compact).
 const __imp0 = __require("sim/core/screen-class.js"); const { COMPACT_MEDIA } = __imp0;
 
-/** A panel that opens with a class on its root (the HUD, the caption strip, the controls). */
-function classPanel(root, trigger, { openClass = 'open', label } = {}) {
+/** A panel that opens with a class on its root (the controls sheet). */
+function classPanel(root, trigger, { openClass = 'open' } = {}) {
   return {
     trigger,
-    label,
     isOpen: () => root.classList.contains(openClass),
     set(open) {
       root.classList.toggle(openClass, open);
@@ -6374,9 +6677,9 @@ function classPanel(root, trigger, { openClass = 'open', label } = {}) {
 }
 
 /**
- * @param {{ panels: Record<string, { trigger?: HTMLElement | null, label?: string, isOpen: () => boolean, set: (open: boolean) => void }>,
+ * @param {{ panels: Record<string, { trigger?: HTMLButtonElement | null, isOpen: () => boolean, set: (open: boolean) => void }>,
  *           tapAway?: HTMLElement, onChange?: (compact: boolean) => void }} cfg
- *   A panel with a trigger opens and closes with a tap on it; a panel without one (the minimap) calls opened(name) itself.
+ *   A panel with a trigger button opens and closes with a tap on it; a panel without one (the minimap) calls opened(name) itself.
  */
 function createCompactUi({ panels, tapAway, onChange }) {
   const query = window.matchMedia(COMPACT_MEDIA);
@@ -6391,41 +6694,13 @@ function createCompactUi({ panels, tapAway, onChange }) {
     panels[name].set(open);
   };
 
-  for (const name of names) {
-    const { trigger } = panels[name];
-    if (!trigger) continue;
-    trigger.addEventListener('click', (e) => {
-      if (!query.matches || e.target.closest('a, button:not([data-ctl="more"])')) return; // only a tap on the bar itself (a button or a link inside it has its own job)
-      toggle(name);
-    });
-    trigger.addEventListener('keydown', (e) => {
-      if (query.matches && trigger.getAttribute('role') === 'button' && (e.key === 'Enter' || e.key === ' ') && !e.target.closest('a')) {
-        e.preventDefault();
-        e.stopPropagation(); // a space on the bar must not start the run
-        toggle(name);
-      }
-    });
-  }
+  for (const name of names) panels[name].trigger?.addEventListener('click', () => query.matches && toggle(name));
 
   // a tap on the map, or Escape, puts everything away
   tapAway?.addEventListener('pointerdown', () => query.matches && closeAll());
   document.addEventListener('keydown', (e) => e.key === 'Escape' && closeAll());
 
-  const apply = () => {
-    document.body.classList.toggle('compact', query.matches);
-    for (const name of names) {
-      const { trigger, label } = panels[name];
-      if (!trigger || trigger.tagName === 'BUTTON') continue;
-      if (query.matches) {
-        trigger.setAttribute('role', 'button');
-        trigger.setAttribute('tabindex', '0');
-        trigger.setAttribute('aria-expanded', String(panels[name].isOpen()));
-        if (label) trigger.title = label;
-      } else {
-        for (const a of ['role', 'tabindex', 'aria-expanded', 'title']) trigger.removeAttribute(a);
-      }
-    }
-  };
+  const apply = () => document.body.classList.toggle('compact', query.matches);
   apply();
   query.addEventListener('change', () => {
     closeAll();
@@ -6921,7 +7196,7 @@ const __imp34 = __require("sim/labels.js"); const { createLabels } = __imp34;
 const __imp35 = __require("sim/signs.js"); const { createSigns } = __imp35;
 const __imp36 = __require("sim/captions.js"); const { createCaptions } = __imp36;
 const __imp37 = __require("sim/compact-ui.js"); const { createCompactUi, classPanel } = __imp37;
-const __imp38 = __require("sim/core/screen-class.js"); const { captionDock, isCompact, minimapBox: minimapBoxFor } = __imp38;
+const __imp38 = __require("sim/core/screen-class.js"); const { captionDock, isCompact, minimapBox: minimapBoxFor, runnerInBand: runnerInBandFor } = __imp38;
 const __imp39 = __require("sim/controls.js"); const { createControls } = __imp39;
 const __imp40 = __require("sim/camera-control.js"); const { createCameraControl } = __imp40;
 const __imp41 = __require("sim/minimap.js"); const { createMinimap } = __imp41;
@@ -7068,7 +7343,7 @@ async function boot() {
   let animTime = 0; // seconds of running animation: advances only while the viewer moves
 
   const hud = createHud(document.getElementById('hud'));
-  if (!record) mountSiteUi(document.getElementById('hud'), { targetSec: plan.targetSec, query }); // the site bar: not in a recording
+  if (!record) mountSiteUi(document.getElementById('hud'), { targetSec: plan.targetSec, query }, document.querySelector('[data-ctl="sheet"]')); // the site bar: not in a recording
   hud.setNotice(notice);
   hud.onReplay(() => window.sim.replayShow());
   const captionsEl = document.getElementById('captions');
@@ -7148,8 +7423,6 @@ async function boot() {
   if (!record) {
     ui = createCompactUi({
       panels: {
-        hud: classPanel(hudEl, hud.bar, { label: '點一下看完整資訊' }),
-        captions: classPanel(captionsEl, captions.line, { label: '點一下看完整的提醒' }),
         controls: classPanel(document.getElementById('controls'), controls.moreButton),
         minimap: { isOpen: () => !minimap.isCollapsed(), set: (open) => minimap.setCollapsed(!open) },
       },
@@ -7215,10 +7488,11 @@ async function boot() {
   function updatePadding(eff) {
     if (!band) return;
     const frac = runnerScreenFraction(eff);
-    const key = `${frac.toFixed(4)}|${band.bandTop.toFixed(1)}|${band.bandBottom.toFixed(1)}|${band.H}`;
+    const runnerInBand = runnerInBandFor(screen()); // a phone's band is short: the runner stands lower, so that the aid sign and the "我" tag fit above
+    const key = `${frac.toFixed(4)}|${band.bandTop.toFixed(1)}|${band.bandBottom.toFixed(1)}|${band.H}|${runnerInBand}`;
     if (key === paddingKey) return;
     paddingKey = key;
-    stage.setPadding(lensShiftPadding({ runnerFrac: frac, viewportH: band.H, bandTop: band.bandTop, bandBottom: band.bandBottom, runnerInBand: 0.62 }));
+    stage.setPadding(lensShiftPadding({ runnerFrac: frac, viewportH: band.H, bandTop: band.bandTop, bandBottom: band.bandBottom, runnerInBand }));
   }
 
   /**
@@ -7282,7 +7556,7 @@ async function boot() {
       bandForFinish = sinceFinish !== null; // the panel is smaller at the finish: the free band for the camera is taller
       applyLayout();
     }
-    captions.render(sinceFinish === null ? captionAt(cues, km, { fallback: hudModel.headline }) : FINISH_CAPTION);
+    captions.render(sinceFinish === null ? captionAt(cues, km, { fallback: hudModel.headline }) : FINISH_CAPTION, { section: SECTION_COLORS[hudModel.sectionId] ?? FALLBACK_SECTION_COLOR });
     updateLabels(km);
     minimap.update(km);
     syncControls();
@@ -7318,7 +7592,8 @@ async function boot() {
         const eff = activeView();
         visibleM = Math.min(1200, Math.max(60, (FADE_END * farZ * Math.hypot(eff.backM, eff.heightM)) / foot.w));
       }
-      signs.update(projected.filter((p) => p.kind === 'sign'), animTime, { limitY: mine ? mine.y - ME_TAG_PX : undefined });
+      // On a phone the signs also stay under the HUD (the top of the free band).
+      signs.update(projected.filter((p) => p.kind === 'sign'), animTime, { limitY: mine ? mine.y - ME_TAG_PX : undefined, minTop: compactNow() ? band?.bandTop : undefined });
       labels.setObstacles([...obstacleRects, ...signs.rects()]);
       labels.update(projected.filter((p) => p.kind !== 'sign' && p.kind !== 'probe'));
     });
