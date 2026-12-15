@@ -1,0 +1,6 @@
+node_modules/
+dist/
+out/
+docs/official/
+.DS_Store
+*.part.mp4

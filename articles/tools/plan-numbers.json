@@ -1,0 +1,209 @@
+{
+  "generatedFrom": {
+    "weatherFetchedAt": "2026-12-15T10:44:06+08:00"
+  },
+  "targets": {
+    "3:15": {
+      "avgPace": "4:37",
+      "watchPace": "4:35",
+      "sections": [
+        {
+          "id": "city",
+          "pace": "4:34",
+          "deltaSec": -3.2
+        },
+        {
+          "id": "north",
+          "pace": "4:35",
+          "deltaSec": -1.8
+        },
+        {
+          "id": "viaduct",
+          "pace": "4:42",
+          "deltaSec": 4.4
+        },
+        {
+          "id": "river",
+          "pace": "4:38",
+          "deltaSec": 1.2
+        },
+        {
+          "id": "finish",
+          "pace": "4:40",
+          "deltaSec": 2.6
+        }
+      ],
+      "halves": {
+        "first": "1:37:01",
+        "second": "1:37:59"
+      },
+      "gels": {
+        "count": 9,
+        "km": [
+          5,
+          10,
+          12.5,
+          17.5,
+          22.5,
+          25,
+          30,
+          32.5,
+          37.5
+        ],
+        "gPerHour": 60.9
+      }
+    },
+    "3:30": {
+      "avgPace": "4:59",
+      "watchPace": "4:56",
+      "sections": [
+        {
+          "id": "city",
+          "pace": "4:55",
+          "deltaSec": -3.5
+        },
+        {
+          "id": "north",
+          "pace": "4:57",
+          "deltaSec": -1.9
+        },
+        {
+          "id": "viaduct",
+          "pace": "5:03",
+          "deltaSec": 4.8
+        },
+        {
+          "id": "river",
+          "pace": "5:00",
+          "deltaSec": 1.3
+        },
+        {
+          "id": "finish",
+          "pace": "5:01",
+          "deltaSec": 2.9
+        }
+      ],
+      "halves": {
+        "first": "1:44:29",
+        "second": "1:45:31"
+      },
+      "gels": {
+        "count": 9,
+        "km": [
+          5,
+          10,
+          12.5,
+          17.5,
+          22.5,
+          25,
+          30,
+          32.5,
+          37.5
+        ],
+        "gPerHour": 56.6
+      }
+    },
+    "3:45": {
+      "avgPace": "5:20",
+      "watchPace": "5:17",
+      "sections": [
+        {
+          "id": "city",
+          "pace": "5:16",
+          "deltaSec": -3.7
+        },
+        {
+          "id": "north",
+          "pace": "5:18",
+          "deltaSec": -2.1
+        },
+        {
+          "id": "viaduct",
+          "pace": "5:25",
+          "deltaSec": 5.1
+        },
+        {
+          "id": "river",
+          "pace": "5:21",
+          "deltaSec": 1.4
+        },
+        {
+          "id": "finish",
+          "pace": "5:23",
+          "deltaSec": 3.1
+        }
+      ],
+      "halves": {
+        "first": "1:51:56",
+        "second": "1:53:04"
+      },
+      "gels": {
+        "count": 10,
+        "km": [
+          5,
+          7.5,
+          12.5,
+          15,
+          20,
+          22.5,
+          27.5,
+          30,
+          35,
+          37.5
+        ],
+        "gPerHour": 58.7
+      }
+    },
+    "4:00": {
+      "avgPace": "5:41",
+      "watchPace": "5:39",
+      "sections": [
+        {
+          "id": "city",
+          "pace": "5:37",
+          "deltaSec": -4
+        },
+        {
+          "id": "north",
+          "pace": "5:39",
+          "deltaSec": -2.2
+        },
+        {
+          "id": "viaduct",
+          "pace": "5:47",
+          "deltaSec": 5.5
+        },
+        {
+          "id": "river",
+          "pace": "5:43",
+          "deltaSec": 1.4
+        },
+        {
+          "id": "finish",
+          "pace": "5:45",
+          "deltaSec": 3.3
+        }
+      ],
+      "halves": {
+        "first": "1:59:24",
+        "second": "2:00:36"
+      },
+      "gels": {
+        "count": 10,
+        "km": [
+          5,
+          7.5,
+          12.5,
+          15,
+          20,
+          22.5,
+          27.5,
+          30,
+          35,
+          37.5
+        ],
+        "gPerHour": 55
+      }
+    }
+  }
+}

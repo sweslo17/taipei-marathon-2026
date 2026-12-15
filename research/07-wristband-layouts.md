@@ -1,0 +1,60 @@
+# 07 配速手環：其他產品的版面
+
+日期：2026-12-15。目的：看別人怎麼排手環，只學版面做法。不複製任何圖樣、名稱或品牌。
+相關：`research/06-tech-feasibility.md` 的 B 節已經談過尺寸、字級和黏貼。這份只補「版面類型」。
+
+## 一、看過的來源
+
+| 來源 | 網址 | 學到什麼 |
+|---|---|---|
+| FindMyMarathon（FAQ） | https://findmymarathon.com/faq-paceband.php | 每英里或每公里一列。欄位是 Mile、Split、Elapsed。有三種版面：標準、大字、背面放高度圖。材質是防水合成紙。尺寸用手腕圍，以 0.5 英寸為單位 |
+| FindMyMarathon（範例結果） | https://findmymarathon.com/pacebandresult.php | 「大字」版把前半程放一面，後半程放另一面，換來更大的字 |
+| FindMyMarathon（高度圖） | https://findmymarathon.com/paceband-elevation.php | 賽道高度圖印在背面，或單獨做一條。配速依坡度模型調整，總時間不變 |
+| RunBundle | https://runbundle.com/tools/pace-band-generator | 分段距離可自訂。最多 80 列，超過就分成多條。有小、中、大三種寬度。可加標題和一句話 |
+| RunDida | https://rundida.com/zh/tools/pace-band-generator/ | 每 5 km、10 km 或每英里一列。小、中、大對應手腕 15、17、19 cm。黏貼邊留 15 mm。背面放補水和補給提醒。有「慢 5 分鐘」的備案版 |
+| marathonpacekm | https://marathonpacekm.pages.dev/printable-pace-band | 只有 10 個檢查點，字大。條長 194 mm、寬 38 mm，其中 24 mm 是空白重疊區，膠帶不會蓋到數字。字可以順著條排，或轉 90 度橫排 |
+| MarathonGuide | https://marathonguide.com/fitnesscalcs/pacebandcreator.cfm | 每英里、每 5 km 或每 1 km。另外附半馬時間。提醒地形要自己調整 |
+| Marathon Ballot | https://www.marathonballot.com/tools/pace-band-generator | 每公里配速依真實海拔調整（Minetti 2002 能量成本模型）。只支援七大賽事 |
+| 暫時刺青配速帶 | https://notonthehighstreet.com/artofyoursuccess/product/pacing-temporary-tattoo-marathon-kilometres-kms | 公里版約 141 × 29 mm，防水。這是賣場頁，不是品牌官網。留言說太小的數字在皮膚上會皺起來看不清 |
+
+## 二、沒有打開或找不到的
+
+- the5krunner 的評測：HTTP 403，打不開。
+- Races2Remember：首頁能開，但沒有配速手環內容。只有一篇 arXiv 論文（https://ar5iv.arxiv.org/html/1205.0057）提到它的「智慧配速帶」。
+- PaceTat 官網：沒有連上。只看到賣場的摘要。
+- MarathonGuide 的範例 PDF：404。
+- 開源的手環產生器：搜尋沒找到。
+- 臺灣或日本專用的產生器：沒找到。RunDida 的日文頁只是翻譯。
+
+## 三、看到的版面做法
+
+1. **列數有兩派。** 每 5 km 或關鍵點，約 10 到 12 列（RunDida、MarathonGuide、marathonpacekm）。或每公里一列（FindMyMarathon、RunBundle，最多 80 列）。
+2. **欄位有兩種。** 只放累計時間（多數）。或放分段加累計（FindMyMarathon）。
+3. **字要大。** 想要更大的字，就分成兩面（FindMyMarathon 大字版）。或只留 10 個檢查點（marathonpacekm）。
+4. **寬度在 28 到 38 mm。** 刺青帶 29 mm。marathonpacekm 38 mm。我們原本是 28 mm。
+5. **重疊區留空白，15 到 24 mm。** 膠帶不會蓋到數字。我們是 25 mm。
+6. **高度圖放在背面，或用坡度調整配速。** 沒有人把高度圖和列對齊畫在同一面。
+7. **背面放補給提醒。** RunDida 放補水和吃膠時間。
+8. **顏色只是裝飾。** 每一家都強調高對比、黑白也要清楚。
+
+## 四、對應到我們的五種樣式
+
+| 樣式 | 參考的做法 | 我們的取捨 |
+|---|---|---|
+| 關鍵點大字（28 mm） | 檢查點少、字大（marathonpacekm、RunDida） | 12 列。每列一個大字時間。原本的版面 |
+| 每公里完整版（40 mm） | 每公里一列（FindMyMarathon、RunBundle） | 分左右兩欄，共 44 列。時間字 9 pt。每 5 km 加粗。用 40 mm 寬換字級 |
+| 分段配速版（40 mm） | 分段加累計兩種欄位（FindMyMarathon） | 10 段。大字是手錶配速，小字是公里牌配速和段末累計時間。環東自成兩列 |
+| 地形圖版（28 mm） | 高度圖和坡度調整（FindMyMarathon、Marathon Ballot） | 高度圖和列放在同一面，用同一個公里比例。標上坡、下坡、水站、吃膠，每列有比平均快或慢幾秒 |
+| 極簡大字版（40 mm） | 少數檢查點（marathonpacekm） | 只有 10 km、半程、30 km、40 km、終點五列。時間字 26 pt |
+
+沒有採用的做法：
+
+- 雙面印刷。家用列印機和膠帶貼法都不方便。改用「一頁印兩種」，讓使用者各剪一條。
+- 依海拔重算配速。我們的模型已經有坡度和風的修正，不在手環上另外算。
+- 多種顏色。黑白列印最穩定。
+
+## 五、實作上的結論
+
+- 所有樣式共用同一個外框、黏貼區、虛線和校正線。每種樣式只決定條內的內容。
+- 每種樣式宣告最小字級。測試會檢查實際版面不低於宣告值。
+- 數字全部來自計畫物件。樣式只負責排版和格式。

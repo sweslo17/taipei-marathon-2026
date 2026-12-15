@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="572" viewBox="0 0 1000 572" role="img" aria-labelledby="t d" font-family="-apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Heiti TC', sans-serif">
+<title id="t">A/B/C 檢查點</title>
+<desc id="d">目標 3:30 的 A、B、C 三檔在 10 公里、半程、25、30、35 公里的累計晶片時間，並說明 30 公里的決定規則。</desc>
+<rect x="0.0" y="0.0" width="1000.0" height="572.0" fill="#ffffff"/>
+<text x="40.0" y="38.0" font-size="22" fill="#1f2933" text-anchor="start" font-weight="700">A／B／C 三檔目標的檢查點（目標 3:30，晶片時間）</text>
+<text x="40.0" y="64.0" font-size="14" fill="#5f6b76" text-anchor="start" font-weight="400">起跑前寫在手環上。賽中只查表，不心算。30 km 是決定點</text>
+<rect x="40.0" y="76.0" width="940.0" height="52.0" fill="#eef2f6"/>
+<text x="56.0" y="104.0" font-size="17" fill="#1f2933" text-anchor="start" font-weight="700">檢查點</text>
+<text x="276.0" y="104.0" font-size="17" fill="#1f2933" text-anchor="start" font-weight="700">A：3:30:00</text>
+<text x="516.0" y="104.0" font-size="17" fill="#1f2933" text-anchor="start" font-weight="700">B：3:34:12</text>
+<text x="756.0" y="104.0" font-size="17" fill="#1f2933" text-anchor="start" font-weight="700">C：3:38:24</text>
+<line x1="40.0" y1="128.0" x2="980.0" y2="128.0" stroke="#e3e7eb" stroke-width="1"/>
+<text x="56.0" y="160.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="700" font-variant-numeric="tabular-nums">10 km</text>
+<text x="276.0" y="160.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="400" font-variant-numeric="tabular-nums">0:49:11</text>
+<text x="516.0" y="160.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="400" font-variant-numeric="tabular-nums">0:50:11</text>
+<text x="756.0" y="160.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="400" font-variant-numeric="tabular-nums">0:51:10</text>
+<line x1="40.0" y1="180.0" x2="980.0" y2="180.0" stroke="#e3e7eb" stroke-width="1"/>
+<text x="56.0" y="212.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="700" font-variant-numeric="tabular-nums">半程 21.1 km</text>
+<text x="276.0" y="212.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="400" font-variant-numeric="tabular-nums">1:44:29</text>
+<text x="516.0" y="212.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="400" font-variant-numeric="tabular-nums">1:46:34</text>
+<text x="756.0" y="212.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="400" font-variant-numeric="tabular-nums">1:48:39</text>
+<line x1="40.0" y1="232.0" x2="980.0" y2="232.0" stroke="#e3e7eb" stroke-width="1"/>
+<text x="56.0" y="264.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="700" font-variant-numeric="tabular-nums">25 km</text>
+<text x="276.0" y="264.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="400" font-variant-numeric="tabular-nums">2:04:12</text>
+<text x="516.0" y="264.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="400" font-variant-numeric="tabular-nums">2:06:41</text>
+<text x="756.0" y="264.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="400" font-variant-numeric="tabular-nums">2:09:10</text>
+<rect x="40.0" y="284.0" width="940.0" height="52.0" fill="#fbeee6"/>
+<line x1="40.0" y1="284.0" x2="980.0" y2="284.0" stroke="#e3e7eb" stroke-width="1"/>
+<text x="56.0" y="316.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="700" font-variant-numeric="tabular-nums">30 km</text>
+<text x="276.0" y="316.0" font-size="18" fill="#c2410c" text-anchor="start" font-weight="700" font-variant-numeric="tabular-nums">2:28:56</text>
+<text x="516.0" y="316.0" font-size="18" fill="#c2410c" text-anchor="start" font-weight="700" font-variant-numeric="tabular-nums">2:31:55</text>
+<text x="756.0" y="316.0" font-size="18" fill="#c2410c" text-anchor="start" font-weight="700" font-variant-numeric="tabular-nums">2:34:54</text>
+<line x1="40.0" y1="336.0" x2="980.0" y2="336.0" stroke="#e3e7eb" stroke-width="1"/>
+<text x="56.0" y="368.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="700" font-variant-numeric="tabular-nums">35 km</text>
+<text x="276.0" y="368.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="400" font-variant-numeric="tabular-nums">2:53:54</text>
+<text x="516.0" y="368.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="400" font-variant-numeric="tabular-nums">2:57:23</text>
+<text x="756.0" y="368.0" font-size="18" fill="#1f2933" text-anchor="start" font-weight="400" font-variant-numeric="tabular-nums">3:00:52</text>
+<text x="40.0" y="442.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="400">30 km 落後 A 超過 90 秒：正式改成 B。還在計畫內而且感覺可以：維持，不要加速。</text>
+<text x="40.0" y="466.0" font-size="14" fill="#1f2933" text-anchor="start" font-weight="400">一個事件（抽筋、嘔吐、廁所超過 2 分鐘、撞牆前兆）降一級。降級後不再升回去，除非 37 km 後仍有餘力。</text>
+<text x="40.0" y="490.0" font-size="14" fill="#5f6b76" text-anchor="start" font-weight="400">B、C 是 A 的檢查點時間乘上 1.02、1.04（模型設定，間距是經驗取值，信心度低）。</text>
+</svg>

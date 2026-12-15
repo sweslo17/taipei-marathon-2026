@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="t d" font-family="-apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Heiti TC', sans-serif">
+<title id="t">目標 3:30 逐公里配速</title>
+<desc id="d">模型算出的 3:30 逐公里配速。多數公里在平均配速附近，中山橋、環東匝道和環東第二段上坡明顯變慢。</desc>
+<rect x="0.0" y="0.0" width="1200.0" height="560.0" fill="#ffffff"/>
+<text x="80.0" y="32.0" font-size="22" fill="#1f2933" text-anchor="start" font-weight="700">目標 3:30（晶片）的逐公里配速：模型輸出</text>
+<text x="80.0" y="56.0" font-size="14" fill="#5f6b76" text-anchor="start" font-weight="400">越往上越慢。虛線是全程平均 4:59/km（公里牌）。手錶上的平均配速約 4:56</text>
+<rect x="80.0" y="100.0" width="258.3" height="360.0" fill="#eef4fa"/><text x="209.2" y="122.0" font-size="14" fill="#2d5d86" text-anchor="middle" font-weight="600">市區</text>
+<rect x="338.3" y="100.0" width="268.7" height="360.0" fill="#f3f7ee"/><text x="472.7" y="122.0" font-size="14" fill="#4d6b2e" text-anchor="middle" font-weight="600">中山北路到堤頂</text>
+<rect x="607.0" y="100.0" width="157.6" height="360.0" fill="#fbeee6"/><text x="685.8" y="122.0" font-size="14" fill="#a3461a" text-anchor="middle" font-weight="600">環東高架</text>
+<rect x="764.6" y="100.0" width="312.6" height="360.0" fill="#eef3f8"/><text x="920.8" y="122.0" font-size="14" fill="#2f5b80" text-anchor="middle" font-weight="600">折返與河濱</text>
+<rect x="1077.1" y="100.0" width="92.9" height="360.0" fill="#f6f1fa"/><text x="1123.6" y="122.0" font-size="14" fill="#6b4a86" text-anchor="middle" font-weight="600">塔悠路到終點</text>
+<line x1="80.0" y1="428.8" x2="1170.0" y2="428.8" stroke="#e3e7eb" stroke-width="1"/><text x="72.0" y="432.8" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">4:50</text>
+<line x1="80.0" y1="382.8" x2="1170.0" y2="382.8" stroke="#e3e7eb" stroke-width="1"/><text x="72.0" y="386.8" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">4:55</text>
+<line x1="80.0" y1="336.7" x2="1170.0" y2="336.7" stroke="#e3e7eb" stroke-width="1"/><text x="72.0" y="340.7" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">5:00</text>
+<line x1="80.0" y1="290.7" x2="1170.0" y2="290.7" stroke="#e3e7eb" stroke-width="1"/><text x="72.0" y="294.7" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">5:05</text>
+<line x1="80.0" y1="244.6" x2="1170.0" y2="244.6" stroke="#e3e7eb" stroke-width="1"/><text x="72.0" y="248.6" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">5:10</text>
+<line x1="80.0" y1="198.5" x2="1170.0" y2="198.5" stroke="#e3e7eb" stroke-width="1"/><text x="72.0" y="202.5" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">5:15</text>
+<line x1="80.0" y1="152.5" x2="1170.0" y2="152.5" stroke="#e3e7eb" stroke-width="1"/><text x="72.0" y="156.5" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">5:20</text>
+<line x1="80.0" y1="349.5" x2="1170.0" y2="349.5" stroke="#1f2933" stroke-width="1.5" stroke-dasharray="6 5"/>
+<polyline points="80.0,304.9 105.8,304.9 105.8,384.0 131.7,384.0 131.7,381.7 157.5,381.7 157.5,379.4 183.3,379.4 183.3,377.2 209.2,377.2 209.2,401.9 235.0,401.9 235.0,399.6 260.8,399.6 260.8,397.4 286.7,397.4 286.7,395.1 312.5,395.1 312.5,392.8 338.3,392.8 338.3,390.6 364.2,390.6 364.2,388.3 390.0,388.3 390.0,386.1 415.8,386.1 415.8,228.2 441.7,228.2 441.7,404.5 467.5,404.5 467.5,379.3 493.3,379.3 493.3,377.1 519.2,377.1 519.2,374.8 545.0,374.8 545.0,372.6 570.8,372.6 570.8,370.3 596.6,370.3 596.6,148.6 622.5,148.6 622.5,342.6 648.3,342.6 648.3,184.4 674.1,184.4 674.1,326.4 700.0,326.4 700.0,373.1 725.8,373.1 725.8,370.8 751.6,370.8 751.6,404.5 777.5,404.5 777.5,352.3 803.3,352.3 803.3,350.0 829.1,350.0 829.1,347.8 855.0,347.8 855.0,345.5 880.8,345.5 880.8,343.3 906.6,343.3 906.6,341.0 932.5,341.0 932.5,338.8 958.3,338.8 958.3,336.5 984.1,336.5 984.1,334.3 1010.0,334.3 1010.0,332.0 1035.8,332.0 1035.8,329.8 1061.6,329.8 1061.6,327.5 1087.5,327.5 1087.5,325.2 1113.3,325.2 1113.3,323.0 1139.1,323.0 1139.1,320.7 1165.0,320.7 1165.0,319.4 1170.0,319.4" fill="none" stroke="#1f5f8b" stroke-width="2.5"/>
+<text x="86.0" y="294.9" font-size="13" fill="#c2410c" text-anchor="start" font-weight="600">第 1 km 擁擠 5:03</text>
+<text x="428.7" y="218.2" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="600">中山橋 5:12</text>
+<text x="609.6" y="138.6" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="600">環東匝道 5:20</text>
+<text x="661.2" y="174.4" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="600">第二段上坡 5:17</text>
+<line x1="80.0" y1="460.0" x2="1170.0" y2="460.0" stroke="#5f6b76" stroke-width="1"/>
+<line x1="80.0" y1="460.0" x2="80.0" y2="465.0" stroke="#5f6b76" stroke-width="1"/><text x="80.0" y="480.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">0</text>
+<line x1="209.2" y1="460.0" x2="209.2" y2="465.0" stroke="#5f6b76" stroke-width="1"/><text x="209.2" y="480.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">5</text>
+<line x1="338.3" y1="460.0" x2="338.3" y2="465.0" stroke="#5f6b76" stroke-width="1"/><text x="338.3" y="480.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">10</text>
+<line x1="467.5" y1="460.0" x2="467.5" y2="465.0" stroke="#5f6b76" stroke-width="1"/><text x="467.5" y="480.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">15</text>
+<line x1="596.6" y1="460.0" x2="596.6" y2="465.0" stroke="#5f6b76" stroke-width="1"/><text x="596.6" y="480.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">20</text>
+<line x1="725.8" y1="460.0" x2="725.8" y2="465.0" stroke="#5f6b76" stroke-width="1"/><text x="725.8" y="480.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">25</text>
+<line x1="855.0" y1="460.0" x2="855.0" y2="465.0" stroke="#5f6b76" stroke-width="1"/><text x="855.0" y="480.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">30</text>
+<line x1="984.1" y1="460.0" x2="984.1" y2="465.0" stroke="#5f6b76" stroke-width="1"/><text x="984.1" y="480.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">35</text>
+<line x1="1113.3" y1="460.0" x2="1113.3" y2="465.0" stroke="#5f6b76" stroke-width="1"/><text x="1113.3" y="480.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">40</text>
+<line x1="1170.0" y1="460.0" x2="1170.0" y2="465.0" stroke="#5f6b76" stroke-width="1"/><text x="1170.0" y="480.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">42.195</text>
+<text x="625.0" y="502.0" font-size="13" fill="#5f6b76" text-anchor="middle" font-weight="400">距離（km）</text>
+<text x="80.0" y="530.0" font-size="12" fill="#5f6b76" text-anchor="start" font-weight="400">計算：坡度成本（Minetti 2002，下坡效益打五折）、第 1 km 擁擠、前 5 km 慢 1%、後半慢 1%，解到總時間剛好 3:30:00。</text>
+<text x="80.0" y="548.0" font-size="12" fill="#5f6b76" text-anchor="start" font-weight="400">天氣：2026-12-15 10:44 預報，06~10 時平均風速 1.9 m/s，低於 4 m/s，所以沒有加入風的影響。預報更新後數字可能改變。</text>
+</svg>

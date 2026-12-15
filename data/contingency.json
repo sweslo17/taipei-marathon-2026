@@ -1,0 +1,185 @@
+{
+  "source": "research/05-fueling-contingency.md 意外狀況決策表與第 2.7 節",
+  "items": [
+    {
+      "id": "cramp-warning",
+      "situation": "抽筋前兆",
+      "signs": "小腿或大腿跳動、發緊",
+      "action": "縮短步幅，提高步頻。跑 2~3 分鐘觀察",
+      "paceChange": "立刻慢 10~20 秒/km。A 目標改 B",
+      "stopIf": null,
+      "confidence": "中"
+    },
+    {
+      "id": "cramp-full",
+      "situation": "完全抽筋",
+      "signs": "肌肉鎖死，不能跑",
+      "action": "停到路邊，靜態伸展 20~30 秒，重複到鬆開（1~3 分鐘）。走 30~60 秒",
+      "paceChange": "慢 10~15 秒/km，2~3 km 不回原速。抽筋 3 次就改跑走",
+      "stopIf": "無法行走、疑似拉傷、合併意識混亂或嘔吐",
+      "confidence": "中（伸展是高）"
+    },
+    {
+      "id": "fast-start",
+      "situation": "起跑太快",
+      "signs": "前 5 km 比計畫快 5 秒/km 以上，呼吸急促",
+      "action": "下一公里回到計畫配速",
+      "paceChange": "前 5 km 每公里快 10 秒以上時，到半程前每公里慢 3~5 秒",
+      "stopIf": null,
+      "confidence": "中"
+    },
+    {
+      "id": "behind-checkpoint",
+      "situation": "檢查點落後",
+      "signs": "10 km、半程、30 km 晚於計畫",
+      "action": "先看費力感。輕鬆才追",
+      "paceChange": "30 km 前每公里最多快 3 秒。追不回就降一級目標",
+      "stopIf": null,
+      "confidence": "低~中"
+    },
+    {
+      "id": "wall",
+      "situation": "撞牆前兆",
+      "signs": "同樣費力但每公里掉 10~15 秒、腿重、很餓、頭暈",
+      "action": "吃一包膠（20~30 g）配水。之後每站喝運動飲料",
+      "paceChange": "主動慢 20~30 秒/km。2~3 km 沒有好轉就改成跑 4 分鐘走 1 分鐘",
+      "stopIf": "站不穩、意識混亂、停下後仍暈或吐",
+      "confidence": "中"
+    },
+    {
+      "id": "side-stitch",
+      "situation": "側腹痛",
+      "signs": "肋骨下緣局部尖銳痛",
+      "action": "深而慢地呼吸，按壓痛點，身體略前彎，伸展痛的一側",
+      "paceChange": "慢 15~20 秒/km，持續 2~3 分鐘。緩解後回到配速",
+      "stopIf": "痛不退，而且合併胸痛或呼吸困難",
+      "confidence": "中"
+    },
+    {
+      "id": "nausea",
+      "situation": "噁心、腹脹",
+      "signs": "胃有水聲、想吐",
+      "action": "下一包膠延後 10~15 分鐘。只喝小口水",
+      "paceChange": "慢 10~15 秒/km 到緩解。之後吃半包膠配水",
+      "stopIf": "反覆嘔吐、嘔吐物帶血、合併頭痛與浮腫",
+      "confidence": "中"
+    },
+    {
+      "id": "toilet",
+      "situation": "需要上廁所",
+      "signs": "強烈便意",
+      "action": "找最近的流動廁所，越早越好",
+      "paceChange": "損失 1~4 分鐘。每公里最多追 3 秒，追不回就降一級目標",
+      "stopIf": "血便、劇烈腹痛",
+      "confidence": "低"
+    },
+    {
+      "id": "blister",
+      "situation": "水泡熱點",
+      "signs": "腳的某一點灼熱",
+      "action": "30 km 前到醫護站貼布或塗凡士林（1~2 分鐘）",
+      "paceChange": "不追時間",
+      "stopIf": "跑姿改變到關節痛",
+      "confidence": "低~中"
+    },
+    {
+      "id": "chafing",
+      "situation": "磨擦",
+      "signs": "腋下、大腿內側、乳頭刺痛",
+      "action": "到醫護站要凡士林",
+      "paceChange": "不變",
+      "stopIf": null,
+      "confidence": "低"
+    },
+    {
+      "id": "shoelace",
+      "situation": "鞋帶鬆",
+      "signs": "鞋子變鬆、鞋帶甩動",
+      "action": "停到路邊綁好，打雙結（20~30 秒）",
+      "paceChange": "不追時間",
+      "stopIf": null,
+      "confidence": "低"
+    },
+    {
+      "id": "dropped-gel",
+      "situation": "掉了能量膠",
+      "signs": null,
+      "action": "人多時不回頭撿。之後兩站各喝一杯運動飲料。備用膠提前吃",
+      "paceChange": "不變",
+      "stopIf": null,
+      "confidence": "低"
+    },
+    {
+      "id": "missed-station",
+      "situation": "錯過水站",
+      "signs": null,
+      "action": "下一站拿兩杯（水和運動飲料）。不要一次喝下兩倍的量",
+      "paceChange": "不變",
+      "stopIf": null,
+      "confidence": "低"
+    },
+    {
+      "id": "watch-failure",
+      "situation": "手錶或 GPS 失效",
+      "signs": "配速亂跳、距離不準、黑屏",
+      "action": "改用配速手環、大會公里牌和手動分段。28~31.5 km 在高架下方，GPS 本來就不準",
+      "paceChange": "以公里牌為準，依費力感跑",
+      "stopIf": null,
+      "confidence": "低"
+    },
+    {
+      "id": "heat",
+      "situation": "熱壓力",
+      "signs": "同配速心率比平常高 5~10 下並持續上升、頭痛、發冷起雞皮疙瘩",
+      "action": "每站喝水，並把水淋在頭、頸、前臂。跑陰影側",
+      "paceChange": "慢 10~20 秒/km，降一級目標",
+      "stopIf": "意識混亂、步態不穩、暈厥、持續嘔吐",
+      "confidence": "高"
+    },
+    {
+      "id": "cold-rain",
+      "situation": "冷雨、失溫",
+      "signs": "發抖停不下來、手指不靈活、講話含糊、動作笨拙",
+      "action": "只要能跑就繼續慢跑產熱。吃碳水。向醫護站要保溫毯。起跑前穿拋棄式雨衣，濕冷天戴薄手套，終點立刻換乾衣",
+      "paceChange": "不要改用走的，除非不得已",
+      "stopIf": "發抖停止但更冷、意識遲鈍、站不穩",
+      "confidence": "中"
+    },
+    {
+      "id": "overhydration",
+      "situation": "喝太多水（低血鈉）",
+      "signs": "腹脹、手指腫、頭痛、噁心",
+      "action": "停止喝水。找醫護",
+      "paceChange": "改用走的到醫護站",
+      "stopIf": "意識混亂、嘔吐、抽搐",
+      "confidence": "高"
+    },
+    {
+      "id": "cardiac",
+      "situation": "心臟紅旗",
+      "signs": "胸痛或胸悶、痛放射到手臂或下巴、心悸合併頭暈、快要暈倒",
+      "action": "立刻停下。叫醫護",
+      "paceChange": null,
+      "stopIf": "一律停賽",
+      "confidence": "高"
+    },
+    {
+      "id": "neuro",
+      "situation": "神經紅旗",
+      "signs": "意識混亂、步態蹣跚、講話含糊、抽搐",
+      "action": "立刻停下。叫醫護",
+      "paceChange": null,
+      "stopIf": "一律停賽",
+      "confidence": "高"
+    },
+    {
+      "id": "fall",
+      "situation": "跌倒",
+      "signs": "擦傷、撞擊",
+      "action": "移到路邊，檢查頭、手腕、膝蓋",
+      "paceChange": "走 30 秒再跑",
+      "stopIf": "撞到頭、頭暈、關節不能承重",
+      "confidence": "低"
+    }
+  ]
+}

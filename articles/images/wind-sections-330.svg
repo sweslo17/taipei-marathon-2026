@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="540" viewBox="0 0 1000 540" role="img" aria-labelledby="t d" font-family="-apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Heiti TC', sans-serif">
+<title id="t">風對五段配速的影響</title>
+<desc id="d">目標 3:30：無風預報下環東比平均慢約 5 秒，東北風 5 m/s 時慢約 9 秒；河濱與終點段在東北風時略快。</desc>
+<rect x="0.0" y="0.0" width="1000.0" height="540.0" fill="#ffffff"/>
+<text x="40.0" y="36.0" font-size="22" fill="#1f2933" text-anchor="start" font-weight="700">風對五段配速的影響（目標 3:30，模型輸出）</text>
+<text x="40.0" y="60.0" font-size="14" fill="#5f6b76" text-anchor="start" font-weight="400">每段平均配速比全程平均慢（正）或快（負）幾秒。總時間不變，風只改變時間花在哪裡</text>
+<line x1="90.0" y1="390.0" x2="970.0" y2="390.0" stroke="#e3e7eb" stroke-width="1"/>
+<text x="80.0" y="394.0" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">-8 秒</text>
+<line x1="90.0" y1="332.0" x2="970.0" y2="332.0" stroke="#e3e7eb" stroke-width="1"/>
+<text x="80.0" y="336.0" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">-4 秒</text>
+<line x1="90.0" y1="274.0" x2="970.0" y2="274.0" stroke="#5f6b76" stroke-width="1.5"/>
+<text x="80.0" y="278.0" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">0 秒</text>
+<line x1="90.0" y1="216.0" x2="970.0" y2="216.0" stroke="#e3e7eb" stroke-width="1"/>
+<text x="80.0" y="220.0" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">+4 秒</text>
+<line x1="90.0" y1="158.0" x2="970.0" y2="158.0" stroke="#e3e7eb" stroke-width="1"/>
+<text x="80.0" y="162.0" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">+8 秒</text>
+<line x1="90.0" y1="100.0" x2="970.0" y2="100.0" stroke="#e3e7eb" stroke-width="1"/>
+<text x="80.0" y="104.0" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">+12 秒</text>
+<rect x="129.0" y="274.0" width="46.0" height="50.3" fill="#8fb3d1"/><text x="152.0" y="340.3" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">−3.5</text>
+<rect x="181.0" y="274.0" width="46.0" height="82.6" fill="#c2410c"/><text x="204.0" y="372.6" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">−5.7</text>
+<text x="178.0" y="414.0" font-size="14" fill="#2d5d86" text-anchor="middle" font-weight="600">市區</text>
+<rect x="305.0" y="274.0" width="46.0" height="28.0" fill="#8fb3d1"/><text x="328.0" y="318.0" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">−1.9</text>
+<rect x="357.0" y="262.7" width="46.0" height="11.3" fill="#c2410c"/><text x="380.0" y="256.7" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">+0.8</text>
+<text x="354.0" y="414.0" font-size="14" fill="#4d6b2e" text-anchor="middle" font-weight="600">中山北路到堤頂</text>
+<rect x="481.0" y="204.8" width="46.0" height="69.2" fill="#8fb3d1"/><text x="504.0" y="198.8" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">+4.8</text>
+<rect x="533.0" y="145.6" width="46.0" height="128.4" fill="#c2410c"/><text x="556.0" y="139.6" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">+8.9</text>
+<text x="530.0" y="414.0" font-size="14" fill="#a3461a" text-anchor="middle" font-weight="600">環東高架</text>
+<rect x="657.0" y="255.6" width="46.0" height="18.4" fill="#8fb3d1"/><text x="680.0" y="249.6" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">+1.3</text>
+<rect x="709.0" y="274.0" width="46.0" height="2.9" fill="#c2410c"/><text x="732.0" y="292.9" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">−0.2</text>
+<text x="706.0" y="414.0" font-size="14" fill="#2f5b80" text-anchor="middle" font-weight="600">折返與河濱</text>
+<rect x="833.0" y="232.7" width="46.0" height="41.3" fill="#8fb3d1"/><text x="856.0" y="226.7" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">+2.9</text>
+<rect x="885.0" y="274.0" width="46.0" height="11.0" fill="#c2410c"/><text x="908.0" y="301.0" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">−0.8</text>
+<text x="882.0" y="414.0" font-size="14" fill="#6b4a86" text-anchor="middle" font-weight="600">塔悠路到終點</text>
+<rect x="90.0" y="434.0" width="16.0" height="16.0" fill="#8fb3d1"/>
+<text x="114.0" y="448.0" font-size="13" fill="#1f2933" text-anchor="start" font-weight="400">目前預報（2026-12-15 10:44，風速 &lt; 4 m/s：只算坡度）</text>
+<rect x="90.0" y="460.0" width="16.0" height="16.0" fill="#c2410c"/>
+<text x="114.0" y="474.0" font-size="13" fill="#1f2933" text-anchor="start" font-weight="400">假設東北風 5 m/s（18 km/h，約是過去 10 年 12 月中下旬清晨風速的第 90 百分位）</text>
+<text x="40.0" y="526.0" font-size="12" fill="#5f6b76" text-anchor="start" font-weight="400">風的成本參數信心度低：各研究對空氣阻力的估計相差約 3 倍。模型取保守值，東北風 5 m/s 時環東慢的秒數落在賽記描述的「每公里慢 5~13 秒」之內。</text>
+</svg>

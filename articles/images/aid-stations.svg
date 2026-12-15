@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="562" viewBox="0 0 1200 562" role="img" aria-labelledby="t d" font-family="-apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Heiti TC', sans-serif">
+<title id="t">2026 官方補給站內容</title>
+<desc id="d">15 個補給站的供應項目矩陣：每站都有水和運動飲料，海綿在 x.5 公里站，食物和鹽糖在整數站，大會能量膠只在 20 與 30 公里。另標出目標 3:30 的自備能量膠位置。</desc>
+<rect x="0.0" y="0.0" width="1200.0" height="562.0" fill="#ffffff"/>
+<text x="30.0" y="36.0" font-size="22" fill="#1f2933" text-anchor="start" font-weight="700">2026 官方補給站：每站有什麼</text>
+<text x="30.0" y="60.0" font-size="14" fill="#5f6b76" text-anchor="start" font-weight="400">5 km 起每 2.5 km 一站，共 15 站。大會能量膠只在 20、30 km。最後一列是模型為目標 3:30 排的自備膠位置</text>
+<rect x="200.0" y="74.0" width="64.7" height="378.0" fill="#f6f8fa"/>
+<text x="232.3" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">5</text>
+<text x="297.0" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">7.5</text>
+<rect x="329.3" y="74.0" width="64.7" height="378.0" fill="#f6f8fa"/>
+<text x="361.7" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">10</text>
+<text x="426.3" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">12.5</text>
+<rect x="458.7" y="74.0" width="64.7" height="378.0" fill="#f6f8fa"/>
+<text x="491.0" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">15</text>
+<text x="555.7" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">17.5</text>
+<rect x="588.0" y="74.0" width="64.7" height="378.0" fill="#f6f8fa"/>
+<text x="620.3" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">20</text>
+<text x="685.0" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">22.5</text>
+<rect x="717.3" y="74.0" width="64.7" height="378.0" fill="#f6f8fa"/>
+<text x="749.7" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">25</text>
+<text x="814.3" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">27.5</text>
+<rect x="846.7" y="74.0" width="64.7" height="378.0" fill="#f6f8fa"/>
+<text x="879.0" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">30</text>
+<text x="943.7" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">32.5</text>
+<rect x="976.0" y="74.0" width="64.7" height="378.0" fill="#f6f8fa"/>
+<text x="1008.3" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">35</text>
+<text x="1073.0" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">37.5</text>
+<rect x="1105.3" y="74.0" width="64.7" height="378.0" fill="#f6f8fa"/>
+<text x="1137.7" y="92.0" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="700">40</text>
+<text x="186.0" y="92.0" font-size="13" fill="#5f6b76" text-anchor="end" font-weight="400">km</text>
+<text x="186.0" y="127.0" font-size="14" fill="#1f2933" text-anchor="end" font-weight="400">水＋運動飲料</text>
+<circle cx="232.3" cy="122.0" r="9" fill="#1f2933"/>
+<circle cx="297.0" cy="122.0" r="9" fill="#1f2933"/>
+<circle cx="361.7" cy="122.0" r="9" fill="#1f2933"/>
+<circle cx="426.3" cy="122.0" r="9" fill="#1f2933"/>
+<circle cx="491.0" cy="122.0" r="9" fill="#1f2933"/>
+<circle cx="555.7" cy="122.0" r="9" fill="#1f2933"/>
+<circle cx="620.3" cy="122.0" r="9" fill="#1f2933"/>
+<circle cx="685.0" cy="122.0" r="9" fill="#1f2933"/>
+<circle cx="749.7" cy="122.0" r="9" fill="#1f2933"/>
+<circle cx="814.3" cy="122.0" r="9" fill="#1f2933"/>
+<circle cx="879.0" cy="122.0" r="9" fill="#1f2933"/>
+<circle cx="943.7" cy="122.0" r="9" fill="#1f2933"/>
+<circle cx="1008.3" cy="122.0" r="9" fill="#1f2933"/>
+<circle cx="1073.0" cy="122.0" r="9" fill="#1f2933"/>
+<circle cx="1137.7" cy="122.0" r="9" fill="#1f2933"/>
+<text x="186.0" y="171.0" font-size="14" fill="#1f2933" text-anchor="end" font-weight="400">海綿</text>
+<circle cx="232.3" cy="166.0" r="3" fill="#e3e7eb"/>
+<circle cx="297.0" cy="166.0" r="9" fill="#1f2933"/>
+<circle cx="361.7" cy="166.0" r="3" fill="#e3e7eb"/>
+<circle cx="426.3" cy="166.0" r="9" fill="#1f2933"/>
+<circle cx="491.0" cy="166.0" r="3" fill="#e3e7eb"/>
+<circle cx="555.7" cy="166.0" r="9" fill="#1f2933"/>
+<circle cx="620.3" cy="166.0" r="3" fill="#e3e7eb"/>
+<circle cx="685.0" cy="166.0" r="9" fill="#1f2933"/>
+<circle cx="749.7" cy="166.0" r="3" fill="#e3e7eb"/>
+<circle cx="814.3" cy="166.0" r="9" fill="#1f2933"/>
+<circle cx="879.0" cy="166.0" r="3" fill="#e3e7eb"/>
+<circle cx="943.7" cy="166.0" r="9" fill="#1f2933"/>
+<circle cx="1008.3" cy="166.0" r="3" fill="#e3e7eb"/>
+<circle cx="1073.0" cy="166.0" r="9" fill="#1f2933"/>
+<circle cx="1137.7" cy="166.0" r="3" fill="#e3e7eb"/>
+<text x="186.0" y="215.0" font-size="14" fill="#1f2933" text-anchor="end" font-weight="400">香蕉等食物</text>
+<circle cx="232.3" cy="210.0" r="3" fill="#e3e7eb"/>
+<circle cx="297.0" cy="210.0" r="3" fill="#e3e7eb"/>
+<circle cx="361.7" cy="210.0" r="9" fill="#1f2933"/>
+<circle cx="426.3" cy="210.0" r="9" fill="#1f2933"/>
+<circle cx="491.0" cy="210.0" r="9" fill="#1f2933"/>
+<circle cx="555.7" cy="210.0" r="3" fill="#e3e7eb"/>
+<circle cx="620.3" cy="210.0" r="9" fill="#1f2933"/>
+<circle cx="685.0" cy="210.0" r="3" fill="#e3e7eb"/>
+<circle cx="749.7" cy="210.0" r="9" fill="#1f2933"/>
+<circle cx="814.3" cy="210.0" r="3" fill="#e3e7eb"/>
+<circle cx="879.0" cy="210.0" r="9" fill="#1f2933"/>
+<circle cx="943.7" cy="210.0" r="3" fill="#e3e7eb"/>
+<circle cx="1008.3" cy="210.0" r="9" fill="#1f2933"/>
+<circle cx="1073.0" cy="210.0" r="3" fill="#e3e7eb"/>
+<circle cx="1137.7" cy="210.0" r="9" fill="#1f2933"/>
+<text x="186.0" y="259.0" font-size="14" fill="#1f2933" text-anchor="end" font-weight="400">鹽糖</text>
+<circle cx="232.3" cy="254.0" r="3" fill="#e3e7eb"/>
+<circle cx="297.0" cy="254.0" r="3" fill="#e3e7eb"/>
+<circle cx="361.7" cy="254.0" r="3" fill="#e3e7eb"/>
+<circle cx="426.3" cy="254.0" r="3" fill="#e3e7eb"/>
+<circle cx="491.0" cy="254.0" r="9" fill="#1f2933"/>
+<circle cx="555.7" cy="254.0" r="3" fill="#e3e7eb"/>
+<circle cx="620.3" cy="254.0" r="9" fill="#1f2933"/>
+<circle cx="685.0" cy="254.0" r="3" fill="#e3e7eb"/>
+<circle cx="749.7" cy="254.0" r="9" fill="#1f2933"/>
+<circle cx="814.3" cy="254.0" r="3" fill="#e3e7eb"/>
+<circle cx="879.0" cy="254.0" r="9" fill="#1f2933"/>
+<circle cx="943.7" cy="254.0" r="3" fill="#e3e7eb"/>
+<circle cx="1008.3" cy="254.0" r="9" fill="#1f2933"/>
+<circle cx="1073.0" cy="254.0" r="3" fill="#e3e7eb"/>
+<circle cx="1137.7" cy="254.0" r="9" fill="#1f2933"/>
+<text x="186.0" y="303.0" font-size="14" fill="#c2410c" text-anchor="end" font-weight="400">大會能量膠</text>
+<circle cx="232.3" cy="298.0" r="3" fill="#e3e7eb"/>
+<circle cx="297.0" cy="298.0" r="3" fill="#e3e7eb"/>
+<circle cx="361.7" cy="298.0" r="3" fill="#e3e7eb"/>
+<circle cx="426.3" cy="298.0" r="3" fill="#e3e7eb"/>
+<circle cx="491.0" cy="298.0" r="3" fill="#e3e7eb"/>
+<circle cx="555.7" cy="298.0" r="3" fill="#e3e7eb"/>
+<circle cx="620.3" cy="298.0" r="9" fill="#c2410c"/>
+<circle cx="685.0" cy="298.0" r="3" fill="#e3e7eb"/>
+<circle cx="749.7" cy="298.0" r="3" fill="#e3e7eb"/>
+<circle cx="814.3" cy="298.0" r="3" fill="#e3e7eb"/>
+<circle cx="879.0" cy="298.0" r="9" fill="#c2410c"/>
+<circle cx="943.7" cy="298.0" r="3" fill="#e3e7eb"/>
+<circle cx="1008.3" cy="298.0" r="3" fill="#e3e7eb"/>
+<circle cx="1073.0" cy="298.0" r="3" fill="#e3e7eb"/>
+<circle cx="1137.7" cy="298.0" r="3" fill="#e3e7eb"/>
+<text x="186.0" y="347.0" font-size="14" fill="#1f2933" text-anchor="end" font-weight="400">廁所</text>
+<circle cx="232.3" cy="342.0" r="3" fill="#e3e7eb"/>
+<circle cx="297.0" cy="342.0" r="9" fill="#1f2933"/>
+<circle cx="361.7" cy="342.0" r="9" fill="#1f2933"/>
+<circle cx="426.3" cy="342.0" r="3" fill="#e3e7eb"/>
+<circle cx="491.0" cy="342.0" r="9" fill="#1f2933"/>
+<circle cx="555.7" cy="342.0" r="9" fill="#1f2933"/>
+<circle cx="620.3" cy="342.0" r="9" fill="#1f2933"/>
+<circle cx="685.0" cy="342.0" r="9" fill="#1f2933"/>
+<circle cx="749.7" cy="342.0" r="9" fill="#1f2933"/>
+<circle cx="814.3" cy="342.0" r="9" fill="#1f2933"/>
+<circle cx="879.0" cy="342.0" r="9" fill="#1f2933"/>
+<circle cx="943.7" cy="342.0" r="9" fill="#1f2933"/>
+<circle cx="1008.3" cy="342.0" r="9" fill="#1f2933"/>
+<circle cx="1073.0" cy="342.0" r="9" fill="#1f2933"/>
+<circle cx="1137.7" cy="342.0" r="9" fill="#1f2933"/>
+<text x="186.0" y="391.0" font-size="14" fill="#1f2933" text-anchor="end" font-weight="400">醫護</text>
+<circle cx="232.3" cy="386.0" r="3" fill="#e3e7eb"/>
+<circle cx="297.0" cy="386.0" r="3" fill="#e3e7eb"/>
+<circle cx="361.7" cy="386.0" r="9" fill="#1f2933"/>
+<circle cx="426.3" cy="386.0" r="3" fill="#e3e7eb"/>
+<circle cx="491.0" cy="386.0" r="3" fill="#e3e7eb"/>
+<circle cx="555.7" cy="386.0" r="9" fill="#1f2933"/>
+<circle cx="620.3" cy="386.0" r="3" fill="#e3e7eb"/>
+<circle cx="685.0" cy="386.0" r="3" fill="#e3e7eb"/>
+<circle cx="749.7" cy="386.0" r="9" fill="#1f2933"/>
+<circle cx="814.3" cy="386.0" r="3" fill="#e3e7eb"/>
+<circle cx="879.0" cy="386.0" r="3" fill="#e3e7eb"/>
+<circle cx="943.7" cy="386.0" r="3" fill="#e3e7eb"/>
+<circle cx="1008.3" cy="386.0" r="3" fill="#e3e7eb"/>
+<circle cx="1073.0" cy="386.0" r="3" fill="#e3e7eb"/>
+<circle cx="1137.7" cy="386.0" r="3" fill="#e3e7eb"/>
+<line x1="30.0" y1="408.0" x2="1170.0" y2="408.0" stroke="#5f6b76" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="186.0" y="435.0" font-size="14" fill="#1f5f8b" text-anchor="end" font-weight="700">3:30 計畫：自備膠</text>
+<circle cx="232.3" cy="430.0" r="9" fill="#1f5f8b"/>
+<circle cx="297.0" cy="430.0" r="3" fill="#e3e7eb"/>
+<circle cx="361.7" cy="430.0" r="9" fill="#1f5f8b"/>
+<circle cx="426.3" cy="430.0" r="9" fill="#1f5f8b"/>
+<circle cx="491.0" cy="430.0" r="3" fill="#e3e7eb"/>
+<circle cx="555.7" cy="430.0" r="9" fill="#1f5f8b"/>
+<circle cx="620.3" cy="430.0" r="3" fill="#e3e7eb"/>
+<circle cx="685.0" cy="430.0" r="9" fill="#1f5f8b"/>
+<circle cx="749.7" cy="430.0" r="9" fill="#1f5f8b"/>
+<circle cx="814.3" cy="430.0" r="3" fill="#e3e7eb"/>
+<circle cx="879.0" cy="430.0" r="9" fill="#1f5f8b"/>
+<circle cx="943.7" cy="430.0" r="9" fill="#1f5f8b"/>
+<circle cx="1008.3" cy="430.0" r="3" fill="#e3e7eb"/>
+<circle cx="1073.0" cy="430.0" r="9" fill="#1f5f8b"/>
+<circle cx="1137.7" cy="430.0" r="3" fill="#e3e7eb"/>
+<text x="30.0" y="486.0" font-size="13" fill="#5f6b76" text-anchor="start" font-weight="400">0~5 km 沒有水站。食物包含香蕉、小番茄、餅乾類等，各站品項不同。</text>
+<text x="30.0" y="508.0" font-size="12" fill="#5f6b76" text-anchor="start" font-weight="400">資料：2026 官方「食物飲水供應表」與路線圖，由圖示判讀（信心：中高）。補給站位置以現場擺設為準。大會請跑者自備水杯，是否另備紙杯請看秩序冊。</text>
+<text x="30.0" y="528.0" font-size="12" fill="#5f6b76" text-anchor="start" font-weight="400">本圖為獨立整理，非官方圖表。</text>
+</svg>

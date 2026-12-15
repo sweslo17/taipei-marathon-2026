@@ -1,0 +1,291 @@
+{
+  "confidenceLevels": {
+    "高": "多個大樣本或原始數據直接支持",
+    "中": "單一研究或需要換算",
+    "低": "推導、經驗取值或證據互相矛盾"
+  },
+  "pacing": {
+    "watchFactor": {
+      "value": 1.008,
+      "source": "docs/design.md 第 6 節；research/02-course.md 第 8.4 節（手錶通常顯示 42.5~42.6 km）",
+      "confidence": "中",
+      "note": "手錶配速 = 公里牌配速 ÷ 1.008"
+    },
+    "startFirstKmFactor": {
+      "value": 1.03,
+      "source": "docs/plan.md 演算法第 2 點；research/02-course.md 第 4.3 節（0~2 km 人多）",
+      "confidence": "低",
+      "note": "第 1 公里的擁擠成本。經驗取值"
+    },
+    "startFirst5kFactor": {
+      "value": 1.01,
+      "source": "research/01-pacing-science.md 表 B：0~5 km 目標配速 +0% 到 +2%（Smyth 2018、Dong 2026、Deaner 2019）",
+      "confidence": "中",
+      "note": "0~5 km 比均衡配速慢 1%。確切值是取值"
+    },
+    "speedCapPct": {
+      "value": 2,
+      "source": "research/01-pacing-science.md 表 B：任一公里不快於目標配速 2%",
+      "confidence": "低",
+      "note": "我的取值"
+    },
+    "secondHalfSlowPct": {
+      "value": 1,
+      "range": [
+        0,
+        3
+      ],
+      "source": "research/01-pacing-science.md 表 B：計畫的前後半差 0%~3%（Deaner 2015 同組平均 7.6%）",
+      "confidence": "中",
+      "note": "預設後半慢 1%。模型調整線性疲勞的斜率，讓計畫的實際前後半差（含坡度、起跑和風）等於這個值"
+    },
+    "fatigueSlopeBound": {
+      "value": 0.1,
+      "source": "實作取值",
+      "confidence": "低",
+      "note": "線性疲勞係數 1 + a ×（距離比例 − 0.5）的 |a| 上限。0.1 表示終點比起點慢最多約 10%。強風造成前後半差無法吻合時，用上限並顯示警告"
+    },
+    "goalStepPct": {
+      "value": 2,
+      "source": "research/01-pacing-science.md 表 A：三檔目標間距 1.5%~2%",
+      "confidence": "低",
+      "note": "B 比 A 慢 2%，C 比 A 慢 4%"
+    },
+    "goalCheckpointsKm": {
+      "value": [
+        10,
+        21.0975,
+        25,
+        30,
+        35
+      ],
+      "source": "docs/plan.md；research/01-pacing-science.md 表 C（25 km、30 km 檢查點，Smyth 2022、Billat 2020）",
+      "confidence": "中"
+    },
+    "targetRangeSec": {
+      "value": [
+        10800,
+        16200
+      ],
+      "source": "docs/design.md 第 6 節：目標時間範圍 3:00~4:30",
+      "confidence": "高",
+      "note": "模型的適用範圍，不是生理數據"
+    }
+  },
+  "grade": {
+    "minettiCoefficients": {
+      "value": [
+        155.4,
+        -30.4,
+        -43.3,
+        46.3,
+        19.5,
+        3.6
+      ],
+      "source": "research/01-pacing-science.md 表 D：Minetti 2002，Cr(i) = 155.4i⁵ − 30.4i⁴ − 43.3i³ + 46.3i² + 19.5i + 3.6（J/kg/m）",
+      "confidence": "中",
+      "note": "係數由 i⁵ 到常數項。公式經二手來源確認"
+    },
+    "downhillBenefitFactor": {
+      "value": 0.5,
+      "source": "research/01-pacing-science.md 表 D：下坡效益取 Minetti 值的 0.5~0.6（Strava、Townshend 2010）",
+      "confidence": "低",
+      "note": "折扣是經驗取值"
+    },
+    "maxAbsGradePct": {
+      "value": 6,
+      "source": "research/01-pacing-science.md 表 D：只用於 ±6% 以內的路跑坡度",
+      "confidence": "低"
+    }
+  },
+  "wind": {
+    "thresholdMs": {
+      "value": 4,
+      "source": "research/01-pacing-science.md 表 F：風速低於 4 m/s 不調整（Yamashita 2024）",
+      "confidence": "中"
+    },
+    "dragShare": {
+      "value": 0.011,
+      "source": "research/01-pacing-science.md 表 F：無風時空氣阻力占比約 0.9%（範圍 0.9%~3%，Davies 1980、da Silva 2022）；逆風成本 = 占比 ×（(v+w)² − v²）/ v²",
+      "confidence": "低",
+      "note": "調校值 1.1%，在研究範圍 0.9%~3% 的下緣。選法：取讓 3:10~3:40 的正逆風 5 m/s 都至少慢 5% 的最小值（3:10 慢 5.0%、3:27:30 慢 5.6%、3:40 慢 6.1%），符合表 F「慢約 5%」和設計文件「效果要保守」。驗收檢查（風 5 m/s、風向 45°，21~26 km 比平均慢 5~13 秒/km，來自約 80 篇賽記）的結果：3:10 慢 8.8 秒，3:40 慢 10.7 秒，在範圍中間。占比 0.9%~3% 時這個檢查都通過（8.4~12 秒），所以賽記不能再縮小範圍。坡度本身讓這 6 公里慢約 6 秒/km"
+    },
+    "tailwindBenefitFactor": {
+      "value": 0.5,
+      "source": "research/01-pacing-science.md 表 F：順風效益取逆風成本的 0.5 倍以下",
+      "confidence": "低",
+      "note": "順風時用同一公式算出的節省量乘 0.5。風速超過跑速時相對風速以 0 計"
+    },
+    "draftingShare": {
+      "value": [
+        0.5,
+        0.7
+      ],
+      "source": "research/01-pacing-science.md 表 F：跟跑擋掉的阻力比例（Schickhofer 2021、da Silva 2022）",
+      "confidence": "中",
+      "note": "只供說明，模型沒有使用"
+    }
+  },
+  "temperature": {
+    "optimumC": {
+      "value": 6,
+      "source": "research/01-pacing-science.md 表 E：3:30 級男性最佳氣溫（El Helou 2012 表 S3）",
+      "confidence": "中"
+    },
+    "lossCoefficient": {
+      "value": 0.035,
+      "source": "research/01-pacing-science.md 表 E：速度損失 % ≈ 0.035 ×（T − 6）²，T 為 6~26°C（由 El Helou 2012 表 S3 擬合）",
+      "confidence": "中",
+      "note": "T 超出 6~26°C 時夾到範圍內"
+    },
+    "validRangeC": {
+      "value": [
+        6,
+        26
+      ],
+      "source": "research/01-pacing-science.md 表 E",
+      "confidence": "中"
+    },
+    "baselineTempC": {
+      "value": 15,
+      "source": "docs/design.md 第 6 節與第 12 節：使用者建立能力時的比賽氣溫，臺北 12 月常見值",
+      "confidence": "低",
+      "note": "使用者可以修改"
+    },
+    "relativeAdjustment": {
+      "value": "（1 − 損失(基準)）/（1 − 損失(比賽)）",
+      "source": "research/01-pacing-science.md 表 E",
+      "confidence": "低",
+      "note": "推導值。只提醒，不改目標時間"
+    }
+  },
+  "prediction": {
+    "riegelK": {
+      "value": 1.06,
+      "source": "research/01-pacing-science.md 第 8 節：Riegel 40~70 歲休閒跑者 1.05~1.06，Runner's World 計算器用 1.06",
+      "confidence": "高",
+      "note": "預測全馬平均偏快約 10 分鐘（Vickers 2016）。只作對照"
+    },
+    "vickersRiegelK": {
+      "value": 1.07,
+      "source": "research/01-pacing-science.md 第 8 節：Vickers 2016 Model 1 內的 Riegel 指數",
+      "confidence": "高"
+    },
+    "vickersIntercept": {
+      "value": 0.16018617,
+      "source": "research/01-pacing-science.md 表 A：Vickers & Vertosick 2016 補充資料",
+      "confidence": "高"
+    },
+    "vickersRiegelCoef": {
+      "value": 0.83076202,
+      "source": "research/01-pacing-science.md 表 A",
+      "confidence": "高"
+    },
+    "vickersMileageCoef": {
+      "value": 0.06423826,
+      "source": "research/01-pacing-science.md 表 A：乘以（週跑量英里 / 10）",
+      "confidence": "高"
+    },
+    "kmPerMile": {
+      "value": 1.609344,
+      "source": "定義值",
+      "confidence": "高"
+    }
+  },
+  "fueling": {
+    "carbPerHour": {
+      "value": 55,
+      "range": [
+        50,
+        60
+      ],
+      "source": "research/05-fueling-contingency.md 可參數化的補給規則 1：試過能量膠的跑者 50~60 g/h（Jeukendrup 2014）；docs/design.md 第 7 節使用者決定",
+      "confidence": "高",
+      "note": "使用者訓練時約 38 g/h。腸胃不適時退回訓練時的吃法"
+    },
+    "gelCarbG": {
+      "value": 22,
+      "source": "research/05-fueling-contingency.md 可參數化的補給規則（gel_g 預設 22）",
+      "confidence": "中",
+      "note": "依實際產品修改"
+    },
+    "gelWindowKm": {
+      "value": [
+        5,
+        37.5
+      ],
+      "source": "docs/design.md 第 7 節：5 km 起每 2.5 km 一站，最後一包不晚於 37.5 km",
+      "confidence": "中",
+      "note": "包數只算能量膠，沒有扣掉運動飲料的碳水"
+    },
+    "fluidMlPerHour": {
+      "value": [
+        400,
+        600
+      ],
+      "source": "research/05-fueling-contingency.md 可參數化的補給規則 4（體重 70 kg、出汗率 1.0 L/h 的例子）",
+      "confidence": "中",
+      "note": "硬規則：不可多於出汗量。賽後體重不可高於賽前"
+    },
+    "sodiumMgPerHour": {
+      "value": [
+        300,
+        600
+      ],
+      "source": "research/05-fueling-contingency.md 可參數化的補給規則 6",
+      "confidence": "中",
+      "note": "含膠與運動飲料。汗很鹹時用上限"
+    },
+    "caffeineMgPerKg": {
+      "value": 3,
+      "range": [
+        2,
+        6
+      ],
+      "source": "research/05-fueling-contingency.md 可參數化的補給規則 5",
+      "confidence": "高",
+      "note": "沒有試過就不要在比賽日使用"
+    },
+    "caffeineMaxMg": {
+      "value": 400,
+      "source": "research/05-fueling-contingency.md 可參數化的補給規則 5",
+      "confidence": "高"
+    },
+    "caffeinePreRaceMgPerKg": {
+      "value": 2,
+      "source": "research/05-fueling-contingency.md 可參數化的補給規則 5：賽前量上限 2 mg/kg，起跑前 45~60 分鐘",
+      "confidence": "中",
+      "note": "規則原文是取平常早上咖啡因量和 2 mg/kg 的較小值。沒有平常量的輸入，所以用上限"
+    },
+    "carbLoadGPerKgPerDay": {
+      "value": [
+        10,
+        12
+      ],
+      "source": "research/05-fueling-contingency.md 可參數化的補給規則 7：賽前 36~48 小時，可接受下限 8 g/kg",
+      "confidence": "高"
+    },
+    "breakfastGPerKg": {
+      "value": [
+        1.5,
+        2.5
+      ],
+      "source": "research/05-fueling-contingency.md 可參數化的補給規則 7：起跑前 3 小時吃 1.5~2.5 g/kg",
+      "confidence": "高"
+    },
+    "preRaceFluidMlPerKg": {
+      "value": [
+        5,
+        10
+      ],
+      "source": "research/05-fueling-contingency.md 可參數化的補給規則 7：起跑前 2~4 小時",
+      "confidence": "高"
+    },
+    "gelWithWater": {
+      "value": true,
+      "source": "research/05-fueling-contingency.md 第 1.6 節；docs/design.md 第 7 節",
+      "confidence": "中",
+      "note": "能量膠配水，不配運動飲料"
+    }
+  }
+}

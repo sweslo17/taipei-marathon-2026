@@ -1,0 +1,88 @@
+{
+  "updated": "2026-12-15",
+  "note": "Spectator groups for the 3D course page. basis = the research line that supports the spot, or 推測 (a plausible default with no source). side: left / right as seen running forward, null = not known (drawn on both sides).",
+  "spots": [
+    {
+      "id": "start-crowd",
+      "name": "起跑區",
+      "fromKm": 0,
+      "toKm": 0.6,
+      "side": null,
+      "size": 3,
+      "basis": "推測",
+      "note": "research/03-runner-reports.md:197 寫「前 600 公尺有人拿手機拍照錄影」，沒有說是觀眾還是跑者"
+    },
+    {
+      "id": "presidential-office",
+      "name": "總統府／凱道",
+      "fromKm": 9.3,
+      "toKm": 10.2,
+      "side": null,
+      "size": 2,
+      "basis": "推測"
+    },
+    {
+      "id": "zhongshan-north",
+      "name": "中山北路",
+      "fromKm": 11.6,
+      "toKm": 13.2,
+      "side": null,
+      "size": 2,
+      "basis": "推測"
+    },
+    {
+      "id": "ymca-29",
+      "name": "YMCA 加油團",
+      "fromKm": 29,
+      "toKm": 30,
+      "side": null,
+      "size": 2,
+      "basis": "research/03-runner-reports.md:298 約 29–30K 有 YMCA 加油團，有可樂。"
+    },
+    {
+      "id": "km34",
+      "name": "34K 加油點",
+      "fromKm": 33.8,
+      "toKm": 34.4,
+      "side": null,
+      "size": 1,
+      "basis": "research/03-runner-reports.md:377 加油團攻略：3:30 氣球約 9:18–9:20 通過 34K"
+    },
+    {
+      "id": "tudigong-35",
+      "name": "35K 土地公廟",
+      "fromKm": 34.8,
+      "toKm": 35.3,
+      "side": null,
+      "size": 1,
+      "basis": "research/03-runner-reports.md:133 35K 土地公廟很熱鬧，可以當心理目標點。"
+    },
+    {
+      "id": "nanjing-east",
+      "name": "南京東路加油區",
+      "fromKm": 40.3,
+      "toKm": 41.8,
+      "side": null,
+      "size": 3,
+      "basis": "research/03-runner-reports.md:562 家人加油點：南京東路比看台看得清楚。；:377 約 9:48–9:50 通過南京東路 40.5K"
+    },
+    {
+      "id": "stadium-stands",
+      "name": "田徑場看台",
+      "fromKm": 41.95,
+      "toKm": 42.195,
+      "side": null,
+      "size": 3,
+      "basis": "research/03-runner-reports.md:562 提到田徑場有看台（家人在看台和南京東路加油）"
+    }
+  ],
+  "quiet": [
+    {
+      "id": "viaduct-quiet",
+      "name": "環東高架",
+      "fromKm": 20.4,
+      "toKm": 26.5,
+      "basis": "research/03-runner-reports.md:287 環東上幾乎沒有（加油團）"
+    }
+  ]
+}

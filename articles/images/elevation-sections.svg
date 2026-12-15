@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="t d" font-family="-apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Heiti TC', sans-serif">
+<title id="t">高度剖面與五個路段</title>
+<desc id="d">臺北馬拉松全馬高度剖面，標出五個路段與中山橋、環東匝道、環東第二段上坡三個主要上坡，以及 26 公里的下匝道。</desc>
+<rect x="0.0" y="0.0" width="1200.0" height="520.0" fill="#ffffff"/>
+<text x="70.0" y="32.0" font-size="22" fill="#1f2933" text-anchor="start" font-weight="700">2026 臺北馬拉松全馬：高度剖面與五個路段</text>
+<text x="70.0" y="54.0" font-size="14" fill="#5f6b76" text-anchor="start" font-weight="400">相對起點的高度（公尺）。三段真正的上坡都在 13~23 km，其餘近乎平路</text>
+<rect x="70.0" y="90.0" width="260.7" height="340.0" fill="#eef4fa"/><text x="200.3" y="112.0" font-size="14" fill="#2d5d86" text-anchor="middle" font-weight="600">市區</text>
+<rect x="330.7" y="90.0" width="271.1" height="340.0" fill="#f3f7ee"/><text x="466.3" y="112.0" font-size="14" fill="#4d6b2e" text-anchor="middle" font-weight="600">中山北路到堤頂</text>
+<rect x="601.8" y="90.0" width="159.0" height="340.0" fill="#fbeee6"/><text x="681.3" y="112.0" font-size="14" fill="#a3461a" text-anchor="middle" font-weight="600">環東高架</text>
+<rect x="760.8" y="90.0" width="315.4" height="340.0" fill="#eef3f8"/><text x="918.6" y="112.0" font-size="14" fill="#2f5b80" text-anchor="middle" font-weight="600">折返與河濱</text>
+<rect x="1076.3" y="90.0" width="93.7" height="340.0" fill="#f6f1fa"/><text x="1123.1" y="112.0" font-size="14" fill="#6b4a86" text-anchor="middle" font-weight="600">塔悠路到終點</text>
+<line x1="70.0" y1="389.2" x2="1170.0" y2="389.2" stroke="#e3e7eb" stroke-width="1"/><text x="62.0" y="393.2" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">0</text>
+<line x1="70.0" y1="321.2" x2="1170.0" y2="321.2" stroke="#e3e7eb" stroke-width="1"/><text x="62.0" y="325.2" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">+10</text>
+<line x1="70.0" y1="253.2" x2="1170.0" y2="253.2" stroke="#e3e7eb" stroke-width="1"/><text x="62.0" y="257.2" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">+20</text>
+<line x1="70.0" y1="185.2" x2="1170.0" y2="185.2" stroke="#e3e7eb" stroke-width="1"/><text x="62.0" y="189.2" font-size="12" fill="#5f6b76" text-anchor="end" font-weight="400">+30</text>
+<polygon points="70.0,430.0 70.0,389.2 96.1,396.0 122.1,396.0 148.2,409.6 200.3,399.4 226.4,382.4 278.6,402.8 330.7,355.2 382.8,396.0 408.9,389.2 435.0,324.6 461.0,368.8 487.1,379.0 539.2,362.0 591.4,351.8 617.5,266.8 643.5,266.8 682.6,171.6 695.7,192.0 721.7,192.0 747.8,219.2 760.8,348.4 799.9,334.8 852.1,345.0 878.2,334.8 930.3,355.2 982.4,355.2 1034.6,368.8 1086.7,348.4 1112.8,348.4 1170.0,348.4 1170.0,430.0" fill="#dbe7f1"/>
+<polyline points="70.0,389.2 96.1,396.0 122.1,396.0 148.2,409.6 200.3,399.4 226.4,382.4 278.6,402.8 330.7,355.2 382.8,396.0 408.9,389.2 435.0,324.6 461.0,368.8 487.1,379.0 539.2,362.0 591.4,351.8 617.5,266.8 643.5,266.8 682.6,171.6 695.7,192.0 721.7,192.0 747.8,219.2 760.8,348.4 799.9,334.8 852.1,345.0 878.2,334.8 930.3,355.2 982.4,355.2 1034.6,368.8 1086.7,348.4 1112.8,348.4 1170.0,348.4" fill="none" stroke="#1f5f8b" stroke-width="2.5"/>
+<rect x="424.5" y="324.6" width="10.4" height="105.4" fill="#c2410c" opacity="0.25"/>
+<line x1="429.8" y1="320.6" x2="429.8" y2="288.6" stroke="#c2410c" stroke-width="1"/>
+<text x="429.8" y="284.6" font-size="13" fill="#c2410c" text-anchor="middle" font-weight="600">① 中山橋 +10 m</text>
+<rect x="601.8" y="292.3" width="7.8" height="137.7" fill="#c2410c" opacity="0.25"/>
+<line x1="605.7" y1="288.3" x2="605.7" y2="226.3" stroke="#c2410c" stroke-width="1"/>
+<text x="601.7" y="222.3" font-size="13" fill="#c2410c" text-anchor="end" font-weight="600">② 環東匝道 +12 m（約 4%）</text>
+<rect x="659.2" y="197.0" width="13.0" height="233.0" fill="#c2410c" opacity="0.25"/>
+<line x1="665.7" y1="193.0" x2="665.7" y2="161.0" stroke="#c2410c" stroke-width="1"/>
+<text x="661.7" y="157.0" font-size="13" fill="#c2410c" text-anchor="end" font-weight="600">③ 第二段上坡 +15 m</text>
+<rect x="747.8" y="219.2" width="13.0" height="210.8" fill="#1f5f8b" opacity="0.25"/>
+<line x1="754.3" y1="215.2" x2="754.3" y2="183.2" stroke="#1f5f8b" stroke-width="1"/>
+<text x="758.3" y="179.2" font-size="13" fill="#1f5f8b" text-anchor="start" font-weight="600">下匝道 −18 m</text>
+<line x1="70.0" y1="430.0" x2="1170.0" y2="430.0" stroke="#5f6b76" stroke-width="1"/>
+<line x1="70.0" y1="430.0" x2="70.0" y2="435.0" stroke="#5f6b76" stroke-width="1"/><text x="70.0" y="450.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">0</text>
+<line x1="200.3" y1="430.0" x2="200.3" y2="435.0" stroke="#5f6b76" stroke-width="1"/><text x="200.3" y="450.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">5</text>
+<line x1="330.7" y1="430.0" x2="330.7" y2="435.0" stroke="#5f6b76" stroke-width="1"/><text x="330.7" y="450.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">10</text>
+<line x1="461.0" y1="430.0" x2="461.0" y2="435.0" stroke="#5f6b76" stroke-width="1"/><text x="461.0" y="450.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">15</text>
+<line x1="591.4" y1="430.0" x2="591.4" y2="435.0" stroke="#5f6b76" stroke-width="1"/><text x="591.4" y="450.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">20</text>
+<line x1="721.7" y1="430.0" x2="721.7" y2="435.0" stroke="#5f6b76" stroke-width="1"/><text x="721.7" y="450.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">25</text>
+<line x1="852.1" y1="430.0" x2="852.1" y2="435.0" stroke="#5f6b76" stroke-width="1"/><text x="852.1" y="450.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">30</text>
+<line x1="982.4" y1="430.0" x2="982.4" y2="435.0" stroke="#5f6b76" stroke-width="1"/><text x="982.4" y="450.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">35</text>
+<line x1="1112.8" y1="430.0" x2="1112.8" y2="435.0" stroke="#5f6b76" stroke-width="1"/><text x="1112.8" y="450.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">40</text>
+<line x1="1170.0" y1="430.0" x2="1170.0" y2="435.0" stroke="#5f6b76" stroke-width="1"/><text x="1170.0" y="450.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">42.195</text>
+<text x="620.0" y="472.0" font-size="13" fill="#5f6b76" text-anchor="middle" font-weight="400">距離（km）</text>
+<text x="70.0" y="502.0" font-size="12" fill="#5f6b76" text-anchor="start" font-weight="400">資料：2025 官方標高圖讀值（誤差約 ±1 m，只看相對值）；上下坡位置由 2021 跑者軌跡推算（約 ±0.1 km）。示意圖，非官方圖。</text>
+</svg>

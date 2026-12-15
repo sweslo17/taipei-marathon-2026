@@ -1,0 +1,115 @@
+/* Pace wristband view. Physical units (mm, pt) on the sheet so the printout is the real size.
+   Shown only when body has .view-band (button "列印手環" or ?view=band).
+   The strips themselves are inline SVG drawn by render.js: their sizes are in the SVG, not here. */
+
+.band-view { display: none; }
+body.view-band > :not(.band-view) { display: none !important; }
+body.view-band .band-view { display: block; width: 100%; max-width: 980px; margin: 0 auto; padding: 14px; }
+
+/* ---------- Screen-only toolbar ---------- */
+.band-toolbar { margin-bottom: 10px; }
+.band-toolbar h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
+.band-toolbar p { margin: 0 0 0.6em; }
+.band-wrist { max-width: 16rem; margin: 10px 0; }
+.band-actions { display: flex; gap: 10px; margin-top: 10px; }
+.band-hint { margin-top: 10px; color: var(--ink-3); font-size: 0.8125rem; }
+.band-size, .band-legend { color: var(--ink-2); font-size: 0.9375rem; margin: 0 0 0.6em; }
+
+/* Style cards: one row that scrolls sideways on a phone and wraps on a wide screen. */
+.style-picker { margin: 14px 0 6px; }
+.style-set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.style-set legend { padding: 0; margin-bottom: 6px; font-weight: 800; font-size: 0.9375rem; }
+.style-cards {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 2px 10px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+@media (min-width: 900px) {
+  .style-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: visible; }
+  .style-card { width: auto; }
+}
+.style-card { flex: none; width: 11.5rem; position: relative; display: block; cursor: pointer; scroll-snap-align: start; }
+/* The radio is visually hidden but stays in the tab order. The card face shows the state. */
+.style-card input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.style-face {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+.style-card:hover .style-face { border-color: var(--line-strong); }
+.style-card input:checked + .style-face { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.style-card input:focus-visible + .style-face { outline: 2px solid var(--accent); outline-offset: 2px; }
+.style-preview { display: flex; justify-content: center; align-items: flex-start; min-height: 6rem; margin-bottom: 4px; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 6px 0; }
+.style-preview svg { display: block; max-width: 100%; height: auto; }
+.style-name { font-weight: 800; font-size: 1rem; }
+.style-best { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.35; }
+.style-desc { color: var(--ink-3); font-size: 0.78rem; line-height: 1.4; }
+.style-floor { color: var(--ink-2); font-size: 0.78rem; line-height: 1.4; font-weight: 600; }
+.style-now { color: var(--ink-3); font-size: 0.75rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.style-second { max-width: 26rem; margin: 10px 0; }
+.style-second select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+.style-picker.has-error .style-face, .style-second.has-error select { border-color: var(--danger); }
+
+/* ---------- Paper preview. Always white, like the paper. ---------- */
+.band-sheet {
+  padding: 8mm 4mm;
+  background: #fff;
+  color: #000;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  overflow-x: auto;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  page: band;
+}
+.band-pair { display: flex; justify-content: center; align-items: flex-start; gap: 10mm; }
+.band-fig { flex: none; margin: 0; }
+.band-fig figcaption { margin-top: 1.5mm; text-align: center; font-size: 8pt; font-weight: 600; color: #000; }
+
+/* The strip. Its size is set by the width and height attributes in millimetres. */
+.band-svg {
+  display: block;
+  flex: none;
+  background: #fff;
+  color: #000;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.band-calib { margin: 8mm auto 0; text-align: center; }
+.calib-line { position: relative; width: 100mm; max-width: 100%; height: 0; margin: 0 auto; border-top: 0.5mm solid #000; }
+.calib-line::before, .calib-line::after { content: ""; position: absolute; top: -2.5mm; height: 5mm; border-left: 0.5mm solid #000; }
+.calib-line::before { left: 0; }
+.calib-line::after { right: 0; }
+.band-calib p { margin: 2mm 0 0; font-size: 9pt; color: #000; }
+
+@page band { size: A4 portrait; margin: 8mm; }
+
+@media print {
+  html, body { background: #fff !important; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.view-band .band-view { max-width: none; margin: 0; padding: 0; }
+  .band-toolbar, .band-size, .band-legend { display: none; }
+  .band-sheet { padding: 0; border: 0; border-radius: 0; overflow: visible; }
+  .calib-line { max-width: none; }
+}

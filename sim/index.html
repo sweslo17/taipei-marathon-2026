@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>2026 臺北馬拉松 3D 賽道模擬</title>
+<!-- Run from the source: needs a web server (ES modules, JSON imports). `node scripts/serve.mjs`, then open /sim/index.html.
+     `node scripts/build.mjs` bundles this page into dist/sim/ (the data-copy and data-bundle attributes tell it how).
+     MapLibre GL JS and the map tiles load from the network; the info page does not depend on this page. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a5d8f'/%3E%3Ctext x='16' y='22.5' font-family='sans-serif' font-size='16' font-weight='700' text-anchor='middle' fill='%23fff'%3E42%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./sim.css" data-copy>
+</head>
+<body>
+<div id="map" role="img" aria-label="2026 臺北馬拉松賽道 3D 地圖"></div>
+
+<div id="hud" class="hud" aria-live="off">
+  <div class="hud-top" data-hud="bar">
+    <div class="km-block"><span class="km" data-hud="km">0.00</span><span class="km-unit">公里</span></div>
+    <div class="where">
+      <div class="road" data-hud="road">—</div>
+      <div class="section"><i class="dot"></i><span data-hud="section">—</span></div>
+    </div>
+    <dl class="times">
+      <div><dt>晶片時間</dt><dd data-hud="chip">0:00:00</dd></div>
+      <div><dt>時鐘</dt><dd data-hud="clock">06:31:00</dd></div>
+    </dl>
+    <i class="hud-caret" aria-hidden="true"></i>
+  </div>
+  <p class="hud-brief"><span>目標配速 <b data-hud="pace">—</b>/公里</span><span>晶片時間 <b data-hud="chip">0:00:00</b></span></p>
+  <div class="hud-body" data-hud="body">
+    <dl class="stats">
+      <div><dt>目標配速</dt><dd><span data-hud="pace">—</span><small>/公里</small></dd></div>
+      <div><dt>手錶配速</dt><dd><span data-hud="watch">—</span><small>/公里</small></dd></div>
+      <div><dt>坡度</dt><dd data-hud="grade">0%</dd></div>
+      <div class="deck-cell" data-hud="deck" hidden></div>
+    </dl>
+    <div class="aid">
+      <span data-hud="aid">—</span>
+      <span class="gel" data-hud="aidGel" data-gel="0" hidden></span>
+      <span class="cheer" data-hud="cheer" hidden>加油區</span>
+    </div>
+    <p class="aid-items" data-hud="aidItems"></p>
+    <div class="finish" data-hud="finish" hidden>
+      <b class="finish-title">完賽！</b>
+      <dl class="finish-times">
+        <div><dt>晶片時間</dt><dd data-hud="finishChip">0:00:00</dd></div>
+        <div><dt>槍響時間</dt><dd data-hud="finishGun">0:00:00</dd></div>
+        <div><dt>抵達時鐘</dt><dd data-hud="finishClock">00:00:00</dd></div>
+      </dl>
+      <button type="button" class="replay" data-hud="replay" hidden>再放一次</button>
+    </div>
+    <div class="callout" data-hud="callout" hidden></div>
+    <p class="headline" data-hud="headline"></p>
+  </div>
+  <div class="progress" aria-hidden="true"><i data-hud="progress"></i></div>
+  <p class="notice" data-hud="notice" hidden></p>
+</div>
+
+<aside id="minimap" class="minimap" aria-label="賽道小地圖">
+  <button type="button" class="mm-head" data-mm="toggle" aria-expanded="true" aria-label="賽道地圖" title="點一下收合或展開">
+    <svg class="mm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 L8 9 L13 14 L17 6 L21 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="11" r="2.4" fill="#c6ff00" stroke="#111" stroke-width="1"/></svg>
+    <span class="mm-title">賽道地圖</span>
+    <span class="mm-km" data-mm="km">0.0 公里</span>
+    <span class="mm-caret" aria-hidden="true"></span>
+  </button>
+  <canvas class="mm-canvas" data-mm="canvas" role="img" aria-label="全程路線，北方在上。點一下路線跳到那一公里"></canvas>
+  <p class="mm-legend" data-mm="legend"><i class="mm-dot"></i>水站<i class="mm-dot gel"></i>補給膠站<span class="mm-hint">點路線跳過去</span></p>
+</aside>
+
+<div id="labels" class="labels" aria-hidden="true"></div>
+<div id="signs" class="signs" aria-hidden="true"></div>
+
+<div id="captions" class="captions" aria-live="off" data-kind="">
+  <div class="cap-line" data-cap="line">
+    <p class="cap-now" data-cap="now"></p>
+    <span class="cap-pill" data-cap="dist"></span>
+    <i class="cap-caret" aria-hidden="true"></i>
+  </div>
+  <div class="cap-full">
+    <p class="cap-now" data-cap="now"></p>
+    <p class="cap-next" data-cap="next-row" hidden><span class="cap-dist" data-cap="dist"></span><span data-cap="next"></span></p>
+  </div>
+</div>
+
+<div id="controls" class="controls">
+  <div class="row row-main">
+    <button type="button" class="primary" data-ctl="play" aria-pressed="false">播放</button>
+    <button type="button" class="run" data-ctl="run" aria-pressed="false" title="按住前進，放開停止（鍵盤：↑ 或空白鍵）">按住前進</button>
+    <div class="seg" data-ctl="speeds" role="group" aria-label="播放速度"></div>
+    <div class="seg" data-ctl="views" role="group" aria-label="視角"></div>
+    <button type="button" class="cycle" data-ctl="speed-cycle" title="換下一個速度"><small>速度</small><b data-ctl="speed-label">×60</b></button>
+    <button type="button" class="cycle" data-ctl="view-cycle" title="換下一個視角"><small>視角</small><b data-ctl="view-label">跟跑</b></button>
+    <button type="button" class="more" data-ctl="more" aria-expanded="false" title="進度條和路段">更多</button>
+  </div>
+  <div class="sheet" data-ctl="sheet">
+  <div class="row row-scrub">
+    <input type="range" data-ctl="scrub" aria-label="路線位置（公里）">
+    <span class="scrub-km" data-ctl="scrub-km">0.0 / 42.195 公里</span>
+    <button type="button" class="reset-view" data-ctl="reset-view" title="回到預設視角（在地圖上連按兩下也可以）。滾輪縮放，拖曳旋轉" disabled>重設視角</button>
+  </div>
+  <div class="row row-jumps" data-ctl="jumps" role="group" aria-label="跳到路段"></div>
+  </div>
+</div>
+
+<div id="status" class="status" role="status">載入中…</div>
+<noscript><p class="status">這個頁面需要啟用 JavaScript。</p></noscript>
+<script type="module" src="./main.js" data-bundle></script>
+</body>
+</html>

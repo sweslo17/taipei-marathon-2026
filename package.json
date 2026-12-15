@@ -1,0 +1,12 @@
+{
+  "name": "taipei-marathon-2026",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/",
+    "serve": "node scripts/serve.mjs --root dist",
+    "serve:source": "node scripts/serve.mjs",
+    "weather": "node scripts/update-weather.mjs"
+  }
+}

@@ -1,0 +1,420 @@
+/* 3D course page. Dark HUD panels over the map; mobile first. */
+:root {
+  --ink: #f4f6f8;
+  --ink-2: #c3ccd5;
+  --panel: rgba(14, 20, 27, 0.76);
+  --panel-strong: rgba(14, 20, 27, 0.97); /* a panel that opens over the picture */
+  --panel-line: rgba(255, 255, 255, 0.14);
+  --accent: #ffd54a;
+  --sec: #2563eb;
+  --font: system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --gap: 8px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: #0e141b; color: var(--ink); font: 14px/1.4 var(--font); overflow: hidden; }
+#map { position: fixed; inset: 0; }
+/* the camera follows the runner; a drag orbits it (see camera-control.js), so the browser must not pan or zoom the page */
+body:not(.record) #map { touch-action: none; cursor: grab; }
+body:not(.record) #map.dragging { cursor: grabbing; }
+
+/* ---------- HUD ---------- */
+.hud {
+  position: fixed;
+  top: calc(var(--gap) + var(--safe-top));
+  left: var(--gap);
+  width: min(440px, calc(100vw - 2 * var(--gap)));
+  padding: 10px 12px 12px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  pointer-events: auto; /* a drag or a scroll on the panel must not move the map camera behind it */
+}
+.hud dl, .hud dd, .hud dt, .hud p { margin: 0; }
+.hud, .captions, .controls { z-index: 3; }
+.hud-brief, .hud-caret { display: none; }
+.hud-top { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+.km-block { display: flex; align-items: baseline; gap: 4px; }
+.km { font: 700 34px/1 var(--mono); letter-spacing: -0.02em; }
+.km-unit { color: var(--ink-2); font-size: 12px; }
+.where { min-width: 0; }
+.road { font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.section { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sec); flex: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5); }
+.times { display: grid; gap: 2px; text-align: right; }
+.times div { display: flex; gap: 6px; justify-content: flex-end; align-items: baseline; }
+.times dt { color: var(--ink-2); font-size: 11px; }
+.times dd { font: 600 14px var(--mono); }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 6px; margin-top: 8px; }
+.stats > div { background: rgba(255, 255, 255, 0.07); border-radius: 8px; padding: 4px 8px; }
+.stats dt { color: var(--ink-2); font-size: 11px; }
+.stats dd { font: 700 16px var(--mono); }
+.stats small { font: 400 11px var(--font); color: var(--ink-2); margin-left: 2px; }
+.deck-cell { align-self: center; color: #1b1300; background: var(--accent) !important; font-weight: 700; font-size: 12px; white-space: nowrap; }
+
+.aid { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; }
+.gel { padding: 1px 8px; border-radius: 99px; font-weight: 700; font-size: 12px; background: rgba(255, 255, 255, 0.14); }
+.gel[data-gel="1"] { background: var(--accent); color: #1b1300; }
+.cheer { padding: 1px 8px; border-radius: 99px; font-weight: 700; font-size: 12px; background: #ff4081; color: #fff; }
+.cheer[hidden] { display: none; }
+
+.callout { margin-top: 8px; display: grid; gap: 4px; }
+.callout-item { padding: 5px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.12); border-left: 4px solid var(--accent); font-size: 13px; }
+.callout-item b { margin-right: 2px; }
+.callout-item.kind-turnaround { border-color: #ff4081; }
+.callout-item.kind-gate { border-color: #ff5252; }
+.callout-item.kind-bottleneck { border-color: #ffab40; }
+.callout-item.kind-climb, .callout-item.kind-descent { border-color: #69f0ae; }
+.callout-item.kind-section { border-color: var(--sec); }
+
+.headline { margin-top: 8px; color: var(--ink-2); font-size: 12.5px; }
+.progress { margin-top: 8px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--sec); }
+.notice { margin-top: 6px; color: #ffb4a8; font-size: 12px; }
+
+/* ---------- site bar inside the HUD (sim/site-ui.js): the title, the two page tabs, the target, an "about" fold-out ----------
+   Same shapes and wording as the info page. The current tab uses the info page's dark-mode blue, so the tabs look the same on both pages. */
+.hud-site { position: relative; display: flex; align-items: center; gap: 8px; margin: -2px 0 8px; padding-bottom: 7px; border-bottom: 1px solid var(--panel-line); font-size: 12px; }
+.hud-site-body, .hud-pill { display: none; }
+.hud-site .site-title { flex: none; color: var(--ink); font-size: 12.5px; font-weight: 800; text-decoration: none; }
+.site-tabs { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: rgba(255, 255, 255, 0.09); }
+.site-tabs a, .site-tabs span { display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px; border-radius: 7px; color: var(--ink-2); font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.site-tabs a:hover { color: var(--ink); }
+.site-tabs [aria-current="page"] { background: #6cc0ee; color: #06222f; font-weight: 700; }
+.hud-target { flex: none; margin-left: auto; color: var(--ink); font-size: 12px; text-decoration: none; white-space: nowrap; }
+.hud-target b { font: 700 12.5px var(--mono); }
+.hud-target:hover { text-decoration: underline; }
+.hud-about { flex: none; }
+.hud-about summary { padding: 4px 2px; color: var(--ink-2); cursor: pointer; list-style: none; }
+.hud-about summary::-webkit-details-marker { display: none; }
+.hud-about[open] summary { color: var(--ink); }
+.hud-about-body {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 2; max-height: 60vh; overflow: auto; padding: 8px 10px;
+  border-radius: 10px; background: var(--panel-strong); border: 1px solid var(--panel-line); color: var(--ink-2); font-size: 12px; line-height: 1.5;
+}
+.hud-about-body p { margin: 0 0 6px; }
+.hud-about-body a { color: #6cc0ee; }
+body.record .hud-site, body.record .hud-pill { display: none; }
+
+/* ---------- landmark and pacer labels ---------- */
+.labels { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.label {
+  position: absolute; left: 0; top: 0; padding: 2px 9px; border-radius: 99px; white-space: nowrap;
+  font: 700 13px/1.35 var(--font); color: #fff; background: rgba(14, 20, 27, 0.8); border: 1px solid rgba(255, 255, 255, 0.35);
+  visibility: hidden; will-change: transform;
+}
+.label::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 7px; margin-left: -1px; background: rgba(255, 255, 255, 0.7); }
+.label-pacer { background: #ffd000; color: #241a00; border-color: #fff; }
+.label-pacer::after { background: #fff; }
+body.record .label { font-size: 16px; padding: 3px 11px; }
+
+/* ---------- running captions: the reminder for now, and the next one with its distance ---------- */
+.captions {
+  position: fixed; z-index: 3; margin: 0; padding: 8px 14px 9px; border-radius: 12px; overflow: hidden;
+  --kind: var(--accent);
+  background: rgba(14, 20, 27, 0.84); border: 1px solid var(--panel-line); border-left: 6px solid var(--kind);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); pointer-events: auto;
+}
+.captions p { margin: 0; }
+.cap-now { font-weight: 700; line-height: 1.3; color: var(--ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.cap-next { margin-top: 4px; color: var(--ink-2); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap-next[hidden] { display: none; }
+.cap-dist { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 99px; background: var(--accent); color: #1b1300; font-weight: 700; }
+.captions[data-kind="turnaround"], .captions[data-kind="final"] { --kind: #ff4081; }
+.captions[data-kind="aid"] { --kind: #42a5f5; }
+.captions[data-kind="cheer"] { --kind: #ff4081; }
+.captions[data-kind="bottleneck"] { --kind: #ffab40; }
+.cap-line, .cap-pill { display: none; } /* the one-line strip of a phone */
+/* wide screen, with controls: a panel in the top right corner, clear of the runner */
+.captions[data-dock="side"] { top: calc(var(--gap) + var(--safe-top)); right: var(--gap); width: min(430px, calc(100vw - 460px - 2 * var(--gap))); height: 128px; }
+.captions[data-dock="side"] .cap-now { font-size: 19px; -webkit-line-clamp: 3; }
+.captions[data-dock="side"] .cap-next { font-size: 15px; }
+/* bottom strip: recordings and phones. Fixed height, so that the camera band never moves when the text changes. */
+.captions[data-dock="bottom"] { left: 50%; transform: translateX(-50%); bottom: var(--cap-bottom, 30px); width: min(900px, calc(100vw - 2 * var(--gap))); height: 112px; }
+.captions[data-dock="bottom"] .cap-now { font-size: 26px; }
+.captions[data-dock="bottom"] .cap-next { font-size: 20px; }
+
+/* ---------- controls ---------- */
+.controls {
+  position: fixed;
+  left: var(--gap);
+  right: var(--gap);
+  bottom: calc(var(--gap) + var(--safe-bottom) + 22px); /* clear of the attribution line */
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  display: grid;
+  gap: 8px;
+}
+.cycle, .more { display: none; } /* phones: one button each instead of the full rows */
+.sheet { display: grid; gap: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.seg { display: inline-flex; border-radius: 8px; overflow: hidden; border: 1px solid var(--panel-line); }
+.seg button { border: 0; border-radius: 0; }
+.seg button + button { border-left: 1px solid var(--panel-line); }
+.controls button {
+  font: 600 14px var(--font);
+  min-height: 40px;
+  padding: 0 12px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--panel-line);
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.controls button:hover { background: rgba(255, 255, 255, 0.2); }
+.controls button:disabled { opacity: 0.45; cursor: default; }
+.controls button:disabled:hover { background: rgba(255, 255, 255, 0.1); }
+.controls button[aria-pressed="true"] { background: var(--accent); color: #1b1300; border-color: var(--accent); }
+.controls button.primary { min-width: 76px; }
+.controls button.run { touch-action: none; user-select: none; -webkit-user-select: none; min-width: 100px; }
+.controls :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row-scrub { flex-wrap: nowrap; }
+.row-scrub input[type="range"] { flex: 1; min-width: 0; height: 28px; accent-color: var(--accent); }
+.scrub-km { font: 12px var(--mono); color: var(--ink-2); white-space: nowrap; }
+.reset-view { flex: none; white-space: nowrap; }
+.controls button.reset-view { min-height: 32px; font-size: 13px; }
+.row-jumps button { flex: 1 1 auto; min-width: 0; font-size: 12.5px; padding: 0 8px; border-bottom: 3px solid var(--sec); }
+
+/* ---------- status line ---------- */
+.status {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  max-width: min(520px, 90vw);
+  text-align: center;
+}
+.status[hidden] { display: none; }
+.status.error { background: rgba(120, 20, 20, 0.9); }
+
+/* ---------- map attribution: always visible, also in recordings ---------- */
+.maplibregl-ctrl-attrib { background: rgba(255, 255, 255, 0.85) !important; font-size: 11px; max-width: 100vw; }
+.maplibregl-ctrl-bottom-right { z-index: 5; }
+
+/* ---------- record mode: compact HUD, no controls ---------- */
+body.record .controls { display: none; }
+body.record .hud { padding: 8px 10px 9px; width: min(430px, calc(100vw - 2 * var(--gap))); }
+body.record .km { font-size: 30px; }
+body.record .headline { font-size: 12px; }
+body.record .captions { border-left-width: 8px; }
+body.record .status { display: none; }
+body.record .maplibregl-ctrl-bottom-right { right: 0; }
+.label-me { background: #c6ff00; color: #1a2600; border-color: #fff; font-size: 20px; font-weight: 800; padding: 1px 12px; border-radius: 999px; }
+.label-me::after { background: #c6ff00; width: 4px; height: 10px; margin-left: -2px; }
+body.record .label-me { font-size: 22px; }
+
+/* ---------- aid station signs (size in em: a phone changes the font size only) ---------- */
+.signs { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; font: 700 16px/1.2 var(--font); }
+.sign { position: absolute; left: 0; top: 0; visibility: hidden; will-change: transform; --tone: #1e88e5; --tone-ink: #fff; }
+.sign[data-tone="official-gel"] { --tone: #f5a300; --tone-ink: #2b1b00; }
+.sign[data-tone="plan-gel"] { --tone: #e53935; --tone-ink: #fff; }
+.sign-body { display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
+.sign-ic { display: inline-block; line-height: 0; }
+.aid-ic { width: 2.9em; height: 2.9em; display: block; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)); }
+
+.sign-big { font-size: 16px; }
+.sign-top { display: flex; align-items: center; justify-content: center; gap: 0.4em; }
+.sign-eat {
+  display: inline-flex; align-items: center; gap: 0.2em; padding: 0.02em 0.65em 0.02em 0.15em; border-radius: 99px;
+  background: #e53935; color: #fff; border: 0.14em solid #fff; box-shadow: 0 0.2em 0.9em rgba(0, 0, 0, 0.5);
+  font-size: 1.55em; font-weight: 900; letter-spacing: 0.04em; transform-origin: 50% 100%; white-space: nowrap;
+}
+.sign-eat .aid-ic { width: 1.5em; height: 1.5em; }
+.sign-drink { padding: 0.1em 0.7em; border-radius: 99px; background: #1e88e5; color: #fff; border: 0.12em solid #fff; font-size: 1.2em; font-weight: 800; box-shadow: 0 0.15em 0.6em rgba(0, 0, 0, 0.35); white-space: nowrap; }
+.sign-drink-water { background: #00a6d6; }
+.sign-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.1em 0.15em; max-width: 27em; padding: 0.3em 0.45em 0.25em; border-radius: 1em; background: rgba(255, 255, 255, 0.97); border: 0.14em solid var(--tone); box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.35); }
+.sign-item { display: flex; flex-direction: column; align-items: center; gap: 0.02em; min-width: 3.3em; padding: 0.05em 0.2em; border-radius: 0.6em; color: #1c2733; font-size: 0.82em; font-weight: 800; white-space: nowrap; }
+.sign-item .aid-ic { width: 2.9em; height: 2.9em; }
+.sign-item-gel { background: #ffb300; color: #2b1b00; box-shadow: 0 0 0 0.12em #fff, 0 0 0 0.24em #ffb300; margin: 0 0.25em; }
+.sign-foot { display: flex; align-items: center; justify-content: center; gap: 0.4em; }
+.sign-food { max-width: 24em; padding: 0.05em 0.7em; border-radius: 99px; background: rgba(255, 244, 200, 0.97); color: #5d4300; font-size: 0.8em; font-weight: 700; border: 1px solid #f0c24b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sign-badge { display: inline-block; min-width: 2.4em; padding: 0.02em 0.5em; border-radius: 99px; background: var(--tone); color: var(--tone-ink); border: 0.12em solid #fff; text-align: center; font-weight: 900; font-size: 1.9em; line-height: 1.15; box-shadow: 0 0.12em 0.5em rgba(0, 0, 0, 0.4); }
+.sign-dist { padding: 0.05em 0.6em; border-radius: 99px; background: rgba(14, 20, 27, 0.88); color: #fff; font-size: 0.85em; font-weight: 700; white-space: nowrap; }
+.sign-dist:empty { display: none; }
+.sign-big .sign-body { transform-origin: 50% 100%; }
+.sign-big .sign-body::after { content: ""; width: 0; height: 0; border: 0.45em solid transparent; border-top: 0.65em solid var(--tone); border-bottom: 0; }
+
+.sign-compact { font-size: 13px; }
+.sign-compact .sign-body { flex-direction: row; gap: 0.3em; padding: 0.2em 0.45em 0.2em 0.2em; border-radius: 99px; background: rgba(255, 255, 255, 0.95); border: 0.2em solid var(--tone); box-shadow: 0 0.12em 0.5em rgba(0, 0, 0, 0.35); }
+.sign-compact .sign-badge { font-size: 1.15em; border-width: 0; min-width: 0; padding: 0.05em 0.5em; box-shadow: none; }
+.sign-compact .sign-row { display: inline-flex; gap: 0.1em; }
+.sign-compact .aid-ic { width: 1.8em; height: 1.8em; filter: none; }
+.sign-eat-dot { padding: 0 0.45em; border-radius: 99px; background: #e53935; color: #fff; font-size: 1em; font-weight: 900; }
+
+body.record .sign-big { font-size: 17px; }
+body.compact .sign-big { font-size: 15px; }
+body.compact .sign-compact { font-size: 11px; }
+
+.aid-items { margin: 4px 0 0; color: var(--ink-2); font-size: 12.5px; line-height: 1.35; }
+.aid-items:empty { display: none; }
+.callout-item.kind-aid { border-color: #42a5f5; }
+
+/* At the finish the banner has the times and the rest of the panel steps aside: more of the sky shows. */
+.hud.finished .aid, .hud.finished .aid-items, .hud.finished .headline, .hud.finished .callout, .hud.finished .stats, .hud.finished .times { display: none; }
+.hud.finished .hud-top { grid-template-columns: auto 1fr; }
+.finish { margin-top: 8px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; }
+.finish[hidden] { display: none; }
+.finish-title { font-size: 22px; letter-spacing: 0.04em; color: #ffd54f; text-shadow: 0 0 12px rgba(255, 193, 7, 0.55); }
+.finish-times { display: flex; gap: 14px; flex-wrap: wrap; margin: 0; }
+.finish-times dt { font-size: 11px; color: var(--ink-2); }
+.finish-times dd { margin: 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.replay { grid-column: 1 / -1; justify-self: start; padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(255, 213, 79, 0.7); background: rgba(255, 213, 79, 0.18); color: #ffe082; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.replay:hover { background: rgba(255, 213, 79, 0.3); }
+.replay[hidden] { display: none; }
+body.record .replay { display: none; }
+body.compact .finish-title { font-size: 18px; }
+body.compact .finish-times dd { font-size: 14px; }
+
+/* ---------- minimap: the whole course, north up. Right edge, under the caption strip; folds to its header ---------- */
+.minimap {
+  position: fixed; z-index: 3; right: var(--gap); top: var(--mm-top, calc(var(--gap) + var(--safe-top)));
+  padding: 4px 6px 6px; border-radius: 12px; background: var(--panel); border: 1px solid var(--panel-line);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); pointer-events: auto; max-width: calc(100vw - 2 * var(--gap));
+}
+.mm-head {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 2px 2px 3px; border: 0; background: none; color: var(--ink);
+  font: 700 12px/1.3 var(--font); cursor: pointer; text-align: left;
+}
+.mm-head:disabled { cursor: default; color: var(--ink); }
+.mm-km { margin-left: auto; color: var(--ink-2); font: 600 11px var(--mono); }
+.mm-caret { width: 7px; height: 7px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg) translate(-1px, -1px); flex: none; }
+.minimap.collapsed .mm-caret { transform: rotate(-135deg); }
+.mm-canvas { display: block; cursor: pointer; touch-action: manipulation; }
+.minimap.collapsed .mm-canvas, .minimap.collapsed .mm-legend { display: none; }
+.mm-legend { display: flex; align-items: center; gap: 4px; margin: 3px 0 0; color: var(--ink-2); font-size: 10.5px; line-height: 1.2; }
+.mm-dot { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #e8eef5; border: 1px solid rgba(0, 0, 0, 0.55); margin-left: 6px; }
+.mm-dot:first-child { margin-left: 0; }
+.mm-dot.gel { background: #ffc107; border-color: #1b1300; width: 9px; height: 9px; }
+.mm-hint { margin-left: auto; opacity: 0.8; }
+/* recordings: top right, clear of the HUD on the left and of the caption strip along the bottom; nothing to click */
+body.record .minimap { top: calc(var(--gap) + var(--safe-top)); pointer-events: none; padding: 3px 5px 5px; }
+body.record .mm-hint, body.record .mm-caret { display: none; }
+
+/* ---------- compact layout: phones, portrait and landscape (body.compact is set from core/screen-class.js) ----------
+   Slim bars in the default state, so that the 3D view keeps most of the screen: the HUD is two lines, the caption is one line,
+   the controls are one row, the minimap is a small round button. A tap opens the full panel over the picture, one at a time. */
+body.compact {
+  --bar-h: 56px;
+  --strip-h: 38px;
+  --ctl-bottom: calc(var(--gap) + var(--safe-bottom) + 36px); /* room for a two-line attribution */
+}
+/* HUD: km and road on the first line, target pace and chip time on the second; a tap on the bar opens the rest */
+body.compact .hud { padding: 6px 10px 0; width: calc(100vw - 2 * var(--gap)); }
+body.compact .hud-top { grid-template-columns: auto 1fr auto auto; gap: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; } /* km, road, link to the info page, caret */
+body.compact .km { font-size: 26px; }
+body.compact .road { font-size: 15px; }
+body.compact .section, body.compact .times { display: none; }
+body.compact .hud-caret { display: block; width: 8px; height: 8px; margin: 0 4px 3px 0; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg); }
+body.compact .hud.open .hud-caret { transform: rotate(-135deg) translate(-2px, -2px); }
+body.compact .hud-brief { display: flex; flex-wrap: nowrap; gap: 14px; margin: 3px 0 0; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+body.compact .hud-brief b { font: 700 13px var(--mono); color: var(--ink); }
+body.compact .progress { margin: 6px -10px 0; border-radius: 0 0 11px 11px; }
+body.compact .hud-body {
+  display: none; position: absolute; left: -1px; top: calc(100% + 6px); z-index: 1; width: min(440px, calc(100vw - 2 * var(--gap)));
+  max-height: calc(100vh - 150px); overflow: auto; padding: 8px 10px 10px; border-radius: 12px;
+  background: var(--panel-strong); border: 1px solid var(--panel-line);
+}
+body.compact .hud.open .hud-body { display: block; }
+/* an open panel is above the other bars, the round minimap button included */
+body.compact .hud.open, body.compact .captions.open, body.compact .controls.open { z-index: 5; }
+body.compact .hud-body, body.compact .cap-full, body.compact .sheet { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+body.compact .hud-body .stats { margin-top: 0; }
+/* site bar on a phone: a link in the slim bar, the full row inside the panel that opens on a tap */
+body.compact .hud-site-top { display: none; }
+body.compact .hud-site-body { display: flex; margin: 0 0 8px; }
+body.compact .hud.finished .hud-site-body { display: none; } /* at the finish the banner is in the panel: keep it small (the pill in the bar still links to the info page) */
+body.compact .hud-site .site-title { display: none; }
+body.compact .site-tabs a, body.compact .site-tabs span { min-height: 34px; padding: 0 12px; font-size: 13.5px; }
+body.compact .hud-target { font-size: 13px; }
+body.compact .hud-about summary { padding: 8px 4px; font-size: 13px; }
+body.compact .hud-about-body { position: static; margin-top: 8px; max-height: none; }
+body.compact .hud-pill {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 11px; border-radius: 99px; border: 1px solid rgba(108, 192, 238, 0.7);
+  color: #6cc0ee; font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+/* at the finish the banner is in the bar itself */
+body.compact .hud.finished .hud-top { grid-template-columns: auto 1fr auto auto; }
+body.compact .hud.finished .hud-brief { display: none; }
+body.compact .hud.finished .hud-body { display: block; position: static; width: auto; max-height: none; overflow: visible; padding: 0; border: 0; background: none; }
+
+/* captions: one line over the control bar (portrait) or beside the HUD (landscape); a tap shows the full text over it */
+body.compact .captions { overflow: visible; padding: 0; }
+body.compact .captions[data-dock="strip"] { left: var(--gap); right: var(--gap); width: auto; transform: none; bottom: calc(var(--ctl-bottom) + var(--bar-h) + 8px); height: var(--strip-h); }
+body.compact .captions[data-dock="top"] { top: calc(var(--gap) + var(--safe-top)); right: calc(var(--gap) + 44px + 8px); left: calc(var(--gap) + 320px + 8px); width: auto; height: var(--strip-h); }
+body.compact .cap-line { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 10px 0 12px; cursor: pointer; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
+body.compact .cap-line .cap-now { display: block; flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.compact .cap-pill { display: inline-block; flex: none; padding: 0 8px; border-radius: 99px; background: var(--accent); color: #1b1300; font: 700 12.5px/1.45 var(--font); white-space: nowrap; }
+body.compact .cap-pill:empty { display: none; }
+.cap-caret { display: none; }
+body.compact .cap-caret { display: block; flex: none; width: 7px; height: 7px; margin-top: 3px; border-left: 2px solid var(--ink-2); border-top: 2px solid var(--ink-2); transform: rotate(45deg); }
+body.compact .captions.open .cap-caret { transform: rotate(225deg); margin-top: -3px; }
+body.compact .cap-full {
+  display: none; position: absolute; left: -1px; right: -1px; bottom: calc(100% + 6px); padding: 8px 12px 9px; border-radius: 12px;
+  background: var(--panel-strong); border: 1px solid var(--panel-line); border-left: 6px solid var(--kind);
+}
+body.compact .captions[data-dock="top"] .cap-full { bottom: auto; top: calc(100% + 6px); }
+body.compact .captions.open .cap-full { display: block; }
+body.compact .cap-full .cap-now { font-size: 16px; }
+body.compact .cap-full .cap-next { font-size: 14px; margin-top: 4px; }
+
+/* controls: one row (play, hold to run, speed, view, more); "更多" opens the scrubber and the section jumps as a sheet over the row */
+body.compact .controls { left: var(--gap); right: var(--gap); bottom: var(--ctl-bottom); padding: 6px; gap: 0; }
+body.compact .controls button { min-height: 44px; }
+body.compact .row-main { flex-wrap: nowrap; gap: 6px; }
+body.compact .row-main .seg { display: none; }
+body.compact .row-main > button { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+body.compact .controls button.primary { flex-grow: 1.15; min-width: 0; }
+body.compact .controls button.run { flex-grow: 1.5; min-width: 0; }
+body.compact .controls button.more { flex-grow: 0.9; }
+body.compact .cycle { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.05; }
+body.compact .more { display: block; }
+.cycle small { font: 500 10px var(--font); color: var(--ink-2); }
+.cycle b { font: 700 15px var(--font); }
+body.compact .controls button.more[aria-expanded="true"] { background: var(--accent); color: #1b1300; border-color: var(--accent); }
+body.compact .sheet {
+  display: none; position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); max-height: calc(100vh - 140px); overflow: auto; padding: 8px; border-radius: 12px;
+  background: var(--panel-strong); border: 1px solid var(--panel-line);
+}
+body.compact .controls.open .sheet { display: grid; }
+body.compact .row-scrub { flex-wrap: wrap; }
+body.compact .row-scrub input[type="range"] { flex: 1 1 100%; }
+body.compact .row-scrub .scrub-km { flex: 1; }
+
+/* minimap: a small round button; a tap opens the panel under the HUD (portrait) or in the corner (landscape) */
+body.compact .minimap.collapsed { width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+body.compact .minimap.collapsed .mm-head { width: 100%; height: 100%; padding: 0; justify-content: center; border-radius: 50%; }
+body.compact .minimap.collapsed .mm-title, body.compact .minimap.collapsed .mm-km, body.compact .minimap.collapsed .mm-caret { display: none; }
+.mm-icon { display: none; }
+body.compact .minimap.collapsed .mm-icon { display: block; width: 26px; height: 26px; color: var(--ink); }
+body.compact .mm-head { font-size: 12px; }
+
+/* landscape phone: short and wide. The HUD is narrower, so that the caption strip fits beside it; the bars are a little slimmer. */
+@media (min-width: 601px) {
+  body.compact { --bar-h: 48px; --ctl-bottom: calc(var(--gap) + var(--safe-bottom) + 22px); }
+  body.compact .hud { width: 320px; }
+  body.compact .progress { margin-top: 4px; }
+  body.compact .controls { padding: 4px 6px; }
+  body.compact .controls button { min-height: 40px; }
+  body.compact .hud-body { width: min(440px, calc(100vw - 2 * var(--gap))); }
+  body.compact .row-scrub { flex-wrap: nowrap; }
+  body.compact .row-scrub input[type="range"] { flex: 1 1 0; }
+  body.compact .row-scrub .scrub-km { flex: none; }
+}

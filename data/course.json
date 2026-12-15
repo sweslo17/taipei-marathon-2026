@@ -1,0 +1,1261 @@
+{
+  "name": "2026 臺北馬拉松 全程馬拉松",
+  "raceDate": "2026-12-20",
+  "startClock": "06:30",
+  "distanceKm": 42.195,
+  "source": "research/02-course.md 第 2.2、3.2、3.3、4.3、5.2、6 節。0~38.6 km 由 2021 跑者軌跡推算（誤差約 ±0.1 km），38.6 km 後用幾何計算。補給站是 2026 官方供應表和路線圖（使用者在 2026-12-15 提供）",
+  "headingConvention": "行進方向的羅盤方位角，0 = 北，90 = 東",
+  "flagLabels": {
+    "crowded": "擁擠",
+    "turn": "轉彎",
+    "sharpTurn": "急彎",
+    "uturn": "折返",
+    "climb": "上坡",
+    "descent": "下坡",
+    "exposed": "無遮蔽",
+    "narrow": "路窄",
+    "gpsPoor": "GPS 可能不準",
+    "halfMarathon": "與半馬同路"
+  },
+  "gradesNote": "坡度只採用第 3.2 節列出的主要上下坡，其他路段視為 0%。官方標高圖的小起伏（例如 10 km 的小凸起、28.1 km 水門短下坡）沒有放進模型",
+  "grades": [
+    {
+      "fromKm": 0,
+      "toKm": 13.6,
+      "gradePct": 0,
+      "riseM": 0,
+      "name": "平路"
+    },
+    {
+      "fromKm": 13.6,
+      "toKm": 14,
+      "gradePct": 2.5,
+      "riseM": 10,
+      "name": "中山橋上橋"
+    },
+    {
+      "fromKm": 14,
+      "toKm": 15,
+      "gradePct": -0.8,
+      "riseM": -8,
+      "name": "中山橋下橋到北安路"
+    },
+    {
+      "fromKm": 15,
+      "toKm": 20.4,
+      "gradePct": 0,
+      "riseM": 0,
+      "name": "平路"
+    },
+    {
+      "fromKm": 20.4,
+      "toKm": 20.7,
+      "gradePct": 4,
+      "riseM": 12,
+      "name": "環東匝道第一段"
+    },
+    {
+      "fromKm": 20.7,
+      "toKm": 21.4,
+      "gradePct": 0.571,
+      "riseM": 4,
+      "name": "匝道後段"
+    },
+    {
+      "fromKm": 21.4,
+      "toKm": 22.6,
+      "gradePct": -0.25,
+      "riseM": -3,
+      "name": "環東第一平台"
+    },
+    {
+      "fromKm": 22.6,
+      "toKm": 23.1,
+      "gradePct": 3,
+      "riseM": 15,
+      "name": "環東第二段上坡（升到最高層）"
+    },
+    {
+      "fromKm": 23.1,
+      "toKm": 26,
+      "gradePct": -0.19,
+      "riseM": -5.5,
+      "name": "環東高架平台"
+    },
+    {
+      "fromKm": 26,
+      "toKm": 26.5,
+      "gradePct": -3.6,
+      "riseM": -18,
+      "name": "經貿一路匝道下坡"
+    },
+    {
+      "fromKm": 26.5,
+      "toKm": 42.195,
+      "gradePct": 0,
+      "riseM": 0,
+      "name": "平路"
+    }
+  ],
+  "segments": [
+    {
+      "fromKm": 0,
+      "toKm": 1.37,
+      "road": "仁愛路四段",
+      "headingDeg": 272,
+      "gradePct": 0,
+      "notes": "起跑後直線。快車道加公車專用道，有貓眼石。人多，不要推擠",
+      "flags": [
+        "crowded",
+        "gpsPoor"
+      ]
+    },
+    {
+      "fromKm": 1.37,
+      "toKm": 1.45,
+      "road": "仁愛敦南圓環",
+      "headingDeg": 272,
+      "gradePct": 0,
+      "notes": "繞圓環，小 S 彎",
+      "flags": [
+        "turn",
+        "crowded"
+      ]
+    },
+    {
+      "fromKm": 1.45,
+      "toKm": 4.5,
+      "road": "仁愛路四段到一段",
+      "headingDeg": 272,
+      "gradePct": 0,
+      "notes": "林蔭大道，有樹蔭。2.5 km 穿過建國高架下方",
+      "flags": []
+    },
+    {
+      "fromKm": 4.5,
+      "toKm": 4.56,
+      "road": "景福門圓環（中山南路，逆向）",
+      "headingDeg": 180,
+      "gradePct": 0,
+      "notes": "左轉。第 1 次經過景福門",
+      "flags": [
+        "turn"
+      ]
+    },
+    {
+      "fromKm": 4.56,
+      "toKm": 5.29,
+      "road": "信義路一段",
+      "headingDeg": 120,
+      "gradePct": 0,
+      "notes": "左轉進信義路。5 km 第 1 個水站，很擠",
+      "flags": [
+        "turn",
+        "crowded"
+      ]
+    },
+    {
+      "fromKm": 5.29,
+      "toKm": 5.63,
+      "road": "杭州南路（逆向）",
+      "headingDeg": 209,
+      "gradePct": 0,
+      "notes": "右轉。全馬右轉愛國東路，半馬直行",
+      "flags": [
+        "turn"
+      ]
+    },
+    {
+      "fromKm": 5.63,
+      "toKm": 6.28,
+      "road": "愛國東路",
+      "headingDeg": 293,
+      "gradePct": 0,
+      "notes": "右轉。中正紀念堂南側",
+      "flags": [
+        "turn"
+      ]
+    },
+    {
+      "fromKm": 6.28,
+      "toKm": 7.27,
+      "road": "愛國西路",
+      "headingDeg": 286,
+      "gradePct": 0,
+      "notes": "直行過南門",
+      "flags": []
+    },
+    {
+      "fromKm": 7.27,
+      "toKm": 8.39,
+      "road": "中華路一段",
+      "headingDeg": 14,
+      "gradePct": 0,
+      "notes": "右轉。7.5 km 海綿站加廁所",
+      "flags": [
+        "turn"
+      ]
+    },
+    {
+      "fromKm": 8.39,
+      "toKm": 8.78,
+      "road": "忠孝西路一段",
+      "headingDeg": 90,
+      "gradePct": 0,
+      "notes": "北門前右轉。臺北車站前，高樓多，GPS 可能飄",
+      "flags": [
+        "turn",
+        "gpsPoor"
+      ]
+    },
+    {
+      "fromKm": 8.78,
+      "toKm": 9.58,
+      "road": "重慶南路一段",
+      "headingDeg": 180,
+      "gradePct": 0,
+      "notes": "右轉，往總統府",
+      "flags": [
+        "turn",
+        "gpsPoor"
+      ]
+    },
+    {
+      "fromKm": 9.58,
+      "toKm": 10.02,
+      "road": "凱達格蘭大道（逆向）",
+      "headingDeg": 101,
+      "gradePct": 0,
+      "notes": "總統府前左轉。10 km 水站、醫護、廁所",
+      "flags": [
+        "turn"
+      ]
+    },
+    {
+      "fromKm": 10.02,
+      "toKm": 10.77,
+      "road": "中山南路（逆向）",
+      "headingDeg": 16,
+      "gradePct": 0,
+      "notes": "景福門左轉。半馬從這裡併入，快的半馬跑者會從後面超車",
+      "flags": [
+        "turn",
+        "halfMarathon"
+      ]
+    },
+    {
+      "fromKm": 10.77,
+      "toKm": 11.56,
+      "road": "中山北路一段",
+      "headingDeg": 22,
+      "gradePct": 0,
+      "notes": "11.06 km 穿過市民大道高架下",
+      "flags": [
+        "halfMarathon"
+      ]
+    },
+    {
+      "fromKm": 11.56,
+      "toKm": 12.85,
+      "road": "中山北路二段",
+      "headingDeg": 358,
+      "gradePct": 0,
+      "notes": "12.5 km 海綿站。楓香林蔭",
+      "flags": [
+        "halfMarathon"
+      ]
+    },
+    {
+      "fromKm": 12.85,
+      "toKm": 13.9,
+      "road": "中山北路三段",
+      "headingDeg": 10,
+      "gradePct": 0.71,
+      "notes": "13.6 km 起開始上橋。橋前有醫護站加廁所",
+      "flags": [
+        "halfMarathon"
+      ]
+    },
+    {
+      "fromKm": 13.9,
+      "toKm": 14.11,
+      "road": "中山橋",
+      "headingDeg": 47,
+      "gradePct": 0.77,
+      "notes": "第一個明顯坡，橋頂約 14.0 km。橋北端有多層高架，GPS 可能短暫失準",
+      "flags": [
+        "climb",
+        "halfMarathon",
+        "gpsPoor"
+      ]
+    },
+    {
+      "fromKm": 14.11,
+      "toKm": 14.46,
+      "road": "中山北路四段（快車道內側兩線）",
+      "headingDeg": 32,
+      "gradePct": -0.8,
+      "notes": "下坡，右彎。全馬走快車道內側兩線",
+      "flags": [
+        "descent",
+        "turn",
+        "halfMarathon"
+      ]
+    },
+    {
+      "fromKm": 14.46,
+      "toKm": 15.7,
+      "road": "北安路",
+      "headingDeg": 83,
+      "gradePct": -0.35,
+      "notes": "右轉，緩下後平。15 km 水站加廁所",
+      "flags": [
+        "descent",
+        "turn",
+        "halfMarathon"
+      ]
+    },
+    {
+      "fromKm": 15.7,
+      "toKm": 16.87,
+      "road": "明水路（逆向）",
+      "headingDeg": 92,
+      "gradePct": 0,
+      "notes": "16.2 km 穿過大直橋下",
+      "flags": [
+        "halfMarathon"
+      ]
+    },
+    {
+      "fromKm": 16.87,
+      "toKm": 18.3,
+      "road": "樂群一路（逆向）",
+      "headingDeg": 94,
+      "gradePct": 0,
+      "notes": "17.5 km 醫護、海綿、廁所",
+      "flags": [
+        "halfMarathon"
+      ]
+    },
+    {
+      "fromKm": 18.3,
+      "toKm": 18.68,
+      "road": "樂群一路東段",
+      "headingDeg": 71,
+      "gradePct": 0,
+      "notes": "微左，接堤頂大道",
+      "flags": [
+        "halfMarathon"
+      ]
+    },
+    {
+      "fromKm": 18.68,
+      "toKm": 19.2,
+      "road": "堤頂大道二段",
+      "headingDeg": 129,
+      "gradePct": 0,
+      "notes": "大右彎，河堤內側道路",
+      "flags": [
+        "turn",
+        "halfMarathon"
+      ]
+    },
+    {
+      "fromKm": 19.2,
+      "toKm": 20.4,
+      "road": "堤頂大道一段",
+      "headingDeg": 179,
+      "gradePct": 0,
+      "notes": "20 km 水站加廁所。半馬往南上麥帥一橋，全馬上環東匝道",
+      "flags": [
+        "halfMarathon"
+      ]
+    },
+    {
+      "fromKm": 20.4,
+      "toKm": 21.2,
+      "road": "環東匝道（逆向）",
+      "headingDeg": 170,
+      "gradePct": 1.86,
+      "notes": "上坡。20.4~20.7 km 爬升約 12 m，之後緩上到 21.4 km",
+      "flags": [
+        "climb",
+        "exposed"
+      ]
+    },
+    {
+      "fromKm": 21.2,
+      "toKm": 21.55,
+      "road": "匝道彎段",
+      "headingDeg": 127,
+      "gradePct": 0.22,
+      "notes": "第 3 層高架，大左彎。路面可能橫向傾斜",
+      "flags": [
+        "turn",
+        "exposed",
+        "gpsPoor"
+      ]
+    },
+    {
+      "fromKm": 21.55,
+      "toKm": 21.84,
+      "road": "匝道併入環東",
+      "headingDeg": 66,
+      "gradePct": -0.25,
+      "notes": "左彎，近平，微下",
+      "flags": [
+        "turn",
+        "exposed",
+        "gpsPoor"
+      ]
+    },
+    {
+      "fromKm": 21.84,
+      "toKm": 23,
+      "road": "環東大道（逆向）",
+      "headingDeg": 59,
+      "gradePct": 0.87,
+      "notes": "22.5 km 海綿站加廁所。22.6~23.1 km 第二段上坡。冬季東北季風時是正逆風，沒有遮蔽",
+      "flags": [
+        "climb",
+        "exposed"
+      ]
+    },
+    {
+      "fromKm": 23,
+      "toKm": 23.5,
+      "road": "環東大道",
+      "headingDeg": 113,
+      "gradePct": 0.45,
+      "notes": "右彎。全程最高點約 23.1~23.5 km",
+      "flags": [
+        "turn",
+        "exposed"
+      ]
+    },
+    {
+      "fromKm": 23.5,
+      "toKm": 24.9,
+      "road": "環東大道",
+      "headingDeg": 92,
+      "gradePct": -0.19,
+      "notes": "高架平台，微下",
+      "flags": [
+        "exposed"
+      ]
+    },
+    {
+      "fromKm": 24.9,
+      "toKm": 25.7,
+      "road": "環東大道",
+      "headingDeg": 54,
+      "gradePct": -0.19,
+      "notes": "左彎，微下。25 km 醫護、水站、廁所",
+      "flags": [
+        "turn",
+        "exposed"
+      ]
+    },
+    {
+      "fromKm": 25.7,
+      "toKm": 25.98,
+      "road": "環東大道",
+      "headingDeg": 90,
+      "gradePct": -0.19,
+      "notes": "右彎，微下",
+      "flags": [
+        "turn",
+        "exposed"
+      ]
+    },
+    {
+      "fromKm": 25.98,
+      "toKm": 26.55,
+      "road": "經貿一路匝道（逆向）",
+      "headingDeg": 139,
+      "gradePct": -3.16,
+      "notes": "下坡。26.0~26.5 km 下降約 18 m",
+      "flags": [
+        "descent",
+        "turn"
+      ]
+    },
+    {
+      "fromKm": 26.55,
+      "toKm": 26.8,
+      "road": "經貿一路（逆向）",
+      "headingDeg": 151,
+      "gradePct": 0,
+      "notes": "大樓間，風小。26.8 km 全馬折返點",
+      "flags": [
+        "uturn"
+      ]
+    },
+    {
+      "fromKm": 26.8,
+      "toKm": 27.61,
+      "road": "經貿一路（順向）",
+      "headingDeg": 329,
+      "gradePct": 0,
+      "notes": "與下匝道的跑者對向。27.5 km 海綿站加廁所",
+      "flags": [
+        "uturn"
+      ]
+    },
+    {
+      "fromKm": 27.61,
+      "toKm": 27.75,
+      "road": "港東街",
+      "headingDeg": 111,
+      "gradePct": 0,
+      "notes": "右轉，急彎，會減速",
+      "flags": [
+        "sharpTurn",
+        "gpsPoor"
+      ]
+    },
+    {
+      "fromKm": 27.75,
+      "toKm": 28.17,
+      "road": "港東街",
+      "headingDeg": 137,
+      "gradePct": 0,
+      "notes": "在環東高架正下方",
+      "flags": [
+        "gpsPoor"
+      ]
+    },
+    {
+      "fromKm": 28.17,
+      "toKm": 29,
+      "road": "南湖左岸河濱",
+      "headingDeg": 308,
+      "gradePct": 0,
+      "notes": "基1號水門短下坡加急彎窄口，進河濱。車道窄、彎多",
+      "flags": [
+        "sharpTurn",
+        "narrow",
+        "gpsPoor"
+      ]
+    },
+    {
+      "fromKm": 29,
+      "toKm": 29.6,
+      "road": "南湖左岸河濱",
+      "headingDeg": 236,
+      "gradePct": 0,
+      "notes": "左彎。29.3 km 穿過南湖大橋下",
+      "flags": [
+        "turn",
+        "narrow",
+        "gpsPoor"
+      ]
+    },
+    {
+      "fromKm": 29.6,
+      "toKm": 31.2,
+      "road": "南湖左岸河濱",
+      "headingDeg": 263,
+      "gradePct": 0,
+      "notes": "30 km 水站加廁所。在環東高架下方，GPS 可能飄，可擋雨",
+      "flags": [
+        "narrow",
+        "gpsPoor"
+      ]
+    },
+    {
+      "fromKm": 31.2,
+      "toKm": 32.2,
+      "road": "成美左岸河濱",
+      "headingDeg": 237,
+      "gradePct": 0,
+      "notes": "左彎。31.5 km 穿過成功橋下",
+      "flags": [
+        "turn",
+        "narrow"
+      ]
+    },
+    {
+      "fromKm": 32.2,
+      "toKm": 33.5,
+      "road": "成美左岸河濱",
+      "headingDeg": 253,
+      "gradePct": 0,
+      "notes": "32.5 km 海綿站加廁所。33.3 km 彩虹橋",
+      "flags": [
+        "narrow"
+      ]
+    },
+    {
+      "fromKm": 33.5,
+      "toKm": 33.9,
+      "road": "河道大彎",
+      "headingDeg": 315,
+      "gradePct": 0,
+      "notes": "右彎約 90°，由往西轉往北",
+      "flags": [
+        "turn",
+        "narrow"
+      ]
+    },
+    {
+      "fromKm": 33.9,
+      "toKm": 35.3,
+      "road": "觀山河濱",
+      "headingDeg": 348,
+      "gradePct": 0,
+      "notes": "35 km 水站加廁所。35.3 km 穿過民權大橋下",
+      "flags": [
+        "narrow"
+      ]
+    },
+    {
+      "fromKm": 35.3,
+      "toKm": 36,
+      "road": "觀山河濱",
+      "headingDeg": 21,
+      "gradePct": 0,
+      "notes": "微右",
+      "flags": [
+        "narrow"
+      ]
+    },
+    {
+      "fromKm": 36,
+      "toKm": 36.5,
+      "road": "觀山河濱",
+      "headingDeg": 349,
+      "gradePct": 0,
+      "notes": "36.15 km 穿過國道 1 號下",
+      "flags": [
+        "narrow"
+      ]
+    },
+    {
+      "fromKm": 36.5,
+      "toKm": 36.75,
+      "road": "河道彎",
+      "headingDeg": 279,
+      "gradePct": 0,
+      "notes": "左彎約 90°，進迎風河濱公園",
+      "flags": [
+        "turn",
+        "narrow"
+      ]
+    },
+    {
+      "fromKm": 36.75,
+      "toKm": 37.3,
+      "road": "迎風河濱公園",
+      "headingDeg": 236,
+      "gradePct": 0,
+      "notes": "約 37.3 km 迎風折返點，180° 掉頭",
+      "flags": [
+        "uturn",
+        "narrow"
+      ]
+    },
+    {
+      "fromKm": 37.3,
+      "toKm": 37.9,
+      "road": "迎風河濱公園（回程）",
+      "headingDeg": 95,
+      "gradePct": 0,
+      "notes": "37.5 km 海綿站加廁所",
+      "flags": [
+        "uturn",
+        "narrow"
+      ]
+    },
+    {
+      "fromKm": 37.9,
+      "toKm": 38.61,
+      "road": "觀山河濱（回程）",
+      "headingDeg": 180,
+      "gradePct": 0,
+      "notes": "右彎約 90°，再穿過國道 1 號下",
+      "flags": [
+        "turn",
+        "narrow"
+      ]
+    },
+    {
+      "fromKm": 38.61,
+      "toKm": 40.15,
+      "road": "塔悠路",
+      "headingDeg": 175,
+      "gradePct": 0,
+      "notes": "出基6號水門，右轉再馬上左轉，短上坡。40 km 水站、醫護、廁所",
+      "flags": [
+        "sharpTurn"
+      ]
+    },
+    {
+      "fromKm": 40.15,
+      "toKm": 41.96,
+      "road": "南京東路五段到四段（逆向）",
+      "headingDeg": 270,
+      "gradePct": 0,
+      "notes": "右轉。半馬人潮在此並行，以分隔島分開。最後直線約 1.8 km",
+      "flags": [
+        "turn",
+        "halfMarathon"
+      ]
+    },
+    {
+      "fromKm": 41.96,
+      "toKm": 42.195,
+      "road": "臺北田徑場",
+      "headingDeg": 180,
+      "gradePct": 0,
+      "notes": "左轉進場，上跑道到終點",
+      "flags": [
+        "turn"
+      ]
+    }
+  ],
+  "elevation": [
+    {
+      "km": 0,
+      "m": 36
+    },
+    {
+      "km": 1,
+      "m": 35
+    },
+    {
+      "km": 2,
+      "m": 35
+    },
+    {
+      "km": 3,
+      "m": 33
+    },
+    {
+      "km": 5,
+      "m": 34.5
+    },
+    {
+      "km": 6,
+      "m": 37
+    },
+    {
+      "km": 8,
+      "m": 34
+    },
+    {
+      "km": 10,
+      "m": 41
+    },
+    {
+      "km": 12,
+      "m": 35
+    },
+    {
+      "km": 13,
+      "m": 36
+    },
+    {
+      "km": 14,
+      "m": 45.5
+    },
+    {
+      "km": 15,
+      "m": 39
+    },
+    {
+      "km": 16,
+      "m": 37.5
+    },
+    {
+      "km": 18,
+      "m": 40
+    },
+    {
+      "km": 20,
+      "m": 41.5
+    },
+    {
+      "km": 21,
+      "m": 54
+    },
+    {
+      "km": 22,
+      "m": 54
+    },
+    {
+      "km": 23.5,
+      "m": 68
+    },
+    {
+      "km": 24,
+      "m": 65
+    },
+    {
+      "km": 25,
+      "m": 65
+    },
+    {
+      "km": 26,
+      "m": 61
+    },
+    {
+      "km": 26.5,
+      "m": 42
+    },
+    {
+      "km": 28,
+      "m": 44
+    },
+    {
+      "km": 30,
+      "m": 42.5
+    },
+    {
+      "km": 31,
+      "m": 44
+    },
+    {
+      "km": 33,
+      "m": 41
+    },
+    {
+      "km": 35,
+      "m": 41
+    },
+    {
+      "km": 37,
+      "m": 39
+    },
+    {
+      "km": 39,
+      "m": 42
+    },
+    {
+      "km": 40,
+      "m": 42
+    },
+    {
+      "km": 42.195,
+      "m": 42
+    }
+  ],
+  "elevationNote": "2025 官方標高圖讀值，誤差 ±1 m。絕對高度偏高，只用相對值",
+  "aidStations": [
+    {
+      "km": 5,
+      "place": "信義路一段尾（近杭州南路口）",
+      "water": true,
+      "sports": true,
+      "sponge": false,
+      "gel": false,
+      "salt": false,
+      "food": [],
+      "toilet": false,
+      "medical": false
+    },
+    {
+      "km": 7.5,
+      "place": "中華路一段（西門附近）",
+      "water": true,
+      "sports": true,
+      "sponge": true,
+      "gel": false,
+      "salt": false,
+      "food": [],
+      "toilet": true,
+      "medical": false
+    },
+    {
+      "km": 10,
+      "place": "凱達格蘭大道／景福門",
+      "water": true,
+      "sports": true,
+      "sponge": false,
+      "gel": false,
+      "salt": false,
+      "food": [
+        "香蕉",
+        "小番茄",
+        "巧克力餅乾",
+        "捲心酥",
+        "花生巧克力牛軋糖",
+        "蘇打餅",
+        "梅乾",
+        "仙楂餅"
+      ],
+      "toilet": true,
+      "medical": true
+    },
+    {
+      "km": 12.5,
+      "place": "中山北路二段",
+      "water": true,
+      "sports": true,
+      "sponge": true,
+      "gel": false,
+      "salt": false,
+      "food": [
+        "香蕉",
+        "小番茄",
+        "花生巧克力牛軋糖",
+        "蘇打餅",
+        "梅乾",
+        "仙楂餅",
+        "郭元益造型餅乾"
+      ],
+      "toilet": false,
+      "medical": false
+    },
+    {
+      "km": 15,
+      "place": "北安路（忠烈祠前）",
+      "water": true,
+      "sports": true,
+      "sponge": false,
+      "gel": false,
+      "salt": true,
+      "food": [
+        "香蕉",
+        "小番茄",
+        "巧克力餅乾",
+        "方塊酥",
+        "花生巧克力牛軋糖",
+        "蘇打餅",
+        "梅乾",
+        "仙楂餅"
+      ],
+      "toilet": true,
+      "medical": false
+    },
+    {
+      "km": 17.5,
+      "place": "樂群一路",
+      "water": true,
+      "sports": true,
+      "sponge": true,
+      "gel": false,
+      "salt": false,
+      "food": [],
+      "toilet": true,
+      "medical": true
+    },
+    {
+      "km": 20,
+      "place": "堤頂大道一段",
+      "water": true,
+      "sports": true,
+      "sponge": false,
+      "gel": true,
+      "salt": true,
+      "food": [
+        "香蕉",
+        "小番茄",
+        "巧克力餅乾",
+        "方塊酥",
+        "捲心酥",
+        "花生巧克力牛軋糖",
+        "蘇打餅",
+        "煎餅",
+        "梅乾",
+        "仙楂餅"
+      ],
+      "toilet": true,
+      "medical": false
+    },
+    {
+      "km": 22.5,
+      "place": "環東大道（高架上）",
+      "water": true,
+      "sports": true,
+      "sponge": true,
+      "gel": false,
+      "salt": false,
+      "food": [],
+      "toilet": true,
+      "medical": false
+    },
+    {
+      "km": 25,
+      "place": "環東大道（高架上）",
+      "water": true,
+      "sports": true,
+      "sponge": false,
+      "gel": false,
+      "salt": true,
+      "food": [
+        "香蕉",
+        "小番茄",
+        "巧克力餅乾",
+        "方塊酥",
+        "捲心酥",
+        "花生巧克力牛軋糖",
+        "蘇打餅",
+        "煎餅",
+        "梅乾",
+        "仙楂餅"
+      ],
+      "toilet": true,
+      "medical": true
+    },
+    {
+      "km": 27.5,
+      "place": "經貿一路回程／港東街",
+      "water": true,
+      "sports": true,
+      "sponge": true,
+      "gel": false,
+      "salt": false,
+      "food": [],
+      "toilet": true,
+      "medical": false
+    },
+    {
+      "km": 30,
+      "place": "南湖左岸河濱",
+      "water": true,
+      "sports": true,
+      "sponge": false,
+      "gel": true,
+      "salt": true,
+      "food": [
+        "香蕉",
+        "小番茄",
+        "巧克力餅乾",
+        "方塊酥",
+        "捲心酥",
+        "花生巧克力牛軋糖",
+        "蘇打餅",
+        "煎餅",
+        "梅乾",
+        "仙楂餅"
+      ],
+      "toilet": true,
+      "medical": false
+    },
+    {
+      "km": 32.5,
+      "place": "成美左岸河濱（彩虹橋東側）",
+      "water": true,
+      "sports": true,
+      "sponge": true,
+      "gel": false,
+      "salt": false,
+      "food": [],
+      "toilet": true,
+      "medical": false
+    },
+    {
+      "km": 35,
+      "place": "觀山河濱",
+      "water": true,
+      "sports": true,
+      "sponge": false,
+      "gel": false,
+      "salt": true,
+      "food": [
+        "香蕉",
+        "小番茄",
+        "巧克力餅乾",
+        "方塊酥",
+        "捲心酥",
+        "花生巧克力牛軋糖",
+        "蘇打餅",
+        "煎餅",
+        "梅乾",
+        "仙楂餅"
+      ],
+      "toilet": true,
+      "medical": false
+    },
+    {
+      "km": 37.5,
+      "place": "迎風狗運動公園（折返後）",
+      "water": true,
+      "sports": true,
+      "sponge": true,
+      "gel": false,
+      "salt": false,
+      "food": [],
+      "toilet": true,
+      "medical": false
+    },
+    {
+      "km": 40,
+      "place": "塔悠路，南京東路口前",
+      "water": true,
+      "sports": true,
+      "sponge": false,
+      "gel": false,
+      "salt": true,
+      "food": [
+        "香蕉",
+        "小番茄",
+        "巧克力餅乾",
+        "捲心酥",
+        "蘇打餅",
+        "煎餅",
+        "梅乾",
+        "仙楂餅"
+      ],
+      "toilet": true,
+      "medical": false
+    }
+  ],
+  "aidStationsNote": "2026 官方「全/半程馬拉松組食物飲水供應表」與 2026 官方路線圖（docs/official/）。由圖示判讀，信心：中高。大會能量膠（Betery 能量果膠）只在 20、30 km（2025 年是 20、25、30 km）。鹽糖品牌是淨極勁。大會請跑者自備水杯。路線圖另外標出不在水站的醫護站：起點、中山橋前、環東過基隆河處、堤頂大道／塔悠路一帶、終點。補給站位置以現場實際擺設為準。",
+  "cutoffs": [
+    {
+      "no": 1,
+      "place": "凱達格蘭大道-中山南路（景福門圓環）",
+      "km": 10,
+      "clock": "07:48",
+      "fromGunSec": 4680
+    },
+    {
+      "no": 2,
+      "place": "中山北路-中山橋尾",
+      "km": 14.1,
+      "clock": "08:19",
+      "fromGunSec": 6540
+    },
+    {
+      "no": 3,
+      "place": "堤頂大道-環東堤頂出口",
+      "km": 20.4,
+      "clock": "09:09",
+      "fromGunSec": 9540
+    },
+    {
+      "no": 4,
+      "place": "全馬折返點",
+      "km": 26.8,
+      "clock": "09:59",
+      "fromGunSec": 12540
+    },
+    {
+      "no": 5,
+      "place": "基6號塔悠疏散門",
+      "km": 38.6,
+      "clock": "11:31",
+      "fromGunSec": 18060
+    },
+    {
+      "no": 6,
+      "place": "塔悠路（南京東路五段路口）",
+      "km": 40,
+      "clock": "11:42",
+      "fromGunSec": 18720
+    },
+    {
+      "no": 7,
+      "place": "臺北田徑場（終點）",
+      "km": 42.195,
+      "clock": "12:00",
+      "fromGunSec": 19800
+    }
+  ],
+  "sections": [
+    {
+      "id": "city",
+      "name": "起跑與古城",
+      "fromKm": 0,
+      "toKm": 10
+    },
+    {
+      "id": "north",
+      "name": "中山北路到堤頂大道",
+      "fromKm": 10,
+      "toKm": 20.4
+    },
+    {
+      "id": "viaduct",
+      "name": "環東",
+      "fromKm": 20.4,
+      "toKm": 26.5
+    },
+    {
+      "id": "river",
+      "name": "折返與河濱",
+      "fromKm": 26.5,
+      "toKm": 38.6
+    },
+    {
+      "id": "finish",
+      "name": "塔悠路到終點",
+      "fromKm": 38.6,
+      "toKm": 42.195
+    }
+  ],
+  "bottlenecks": [
+    {
+      "fromKm": 0,
+      "toKm": 2,
+      "issue": "人多。不要推擠。仁愛路有貓眼石",
+      "years": "2020–2025",
+      "confidence": "高"
+    },
+    {
+      "fromKm": 5,
+      "toKm": 5,
+      "issue": "第一個水站幾乎一定壅擠",
+      "years": "2024、2025",
+      "confidence": "中"
+    },
+    {
+      "fromKm": 10,
+      "toKm": 20.4,
+      "issue": "全馬與半馬共用路線。快的半馬跑者會從後面超車",
+      "years": "2025",
+      "confidence": "高"
+    },
+    {
+      "fromKm": 14.1,
+      "toKm": 15.7,
+      "issue": "中山橋尾到北安路分流：全馬走快車道內側兩線，半馬走機慢車道",
+      "years": "2025、2026",
+      "confidence": "高"
+    },
+    {
+      "fromKm": 20.4,
+      "toKm": 25.98,
+      "issue": "環東部分路面橫向傾斜。內側較平，但有貓眼石",
+      "years": "2023",
+      "confidence": "低"
+    },
+    {
+      "fromKm": 27.6,
+      "toKm": 28.17,
+      "issue": "港東街急轉、基1 水門入口。急彎加窄口",
+      "years": null,
+      "confidence": "低"
+    },
+    {
+      "fromKm": 28.2,
+      "toKm": 38.6,
+      "issue": "河濱自行車道彎多、路窄，小心推擠",
+      "years": "2020、2023",
+      "confidence": "中"
+    },
+    {
+      "fromKm": 37.3,
+      "toKm": 37.3,
+      "issue": "迎風折返點，180° 掉頭",
+      "years": "2025",
+      "confidence": "中"
+    },
+    {
+      "fromKm": 38.61,
+      "toKm": 38.61,
+      "issue": "基6 水門出口：右轉再左轉",
+      "years": null,
+      "confidence": "低"
+    },
+    {
+      "fromKm": 40,
+      "toKm": 40.15,
+      "issue": "全馬與半馬匯集。工作人員會分流，但要小心相撞",
+      "years": "2020",
+      "confidence": "中"
+    }
+  ]
+}
