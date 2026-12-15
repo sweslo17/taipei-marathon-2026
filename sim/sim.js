@@ -293,12 +293,12 @@ exports.maxHeadingStep = maxHeadingStep;
 // Everything that depends on figure size reads these numbers, so this is the one place to tune them.
 //
 // chase view at 1280x720: the viewer ("me") fills about 12 to 15 percent of the screen height and the others
-// about three quarters of that. The first-person view stays life size.
+// about two thirds of that. The first-person view stays life size.
 
 /** Drawn size of a figure, as a multiple of a 1.8 m runner. self = the viewer, pack = everybody else. */
 const FIGURE_SCALE = {
-  chase: { self: 6, pack: 4.5 },
-  overview: { self: 9, pack: 6.5 },
+  chase: { self: 6, pack: 4 },
+  overview: { self: 9, pack: 5.8 },
   low: { self: 1, pack: 1 },
 };
 
