@@ -1,10 +1,12 @@
 # 圖片計畫
 
-每一篇有 1 張 16:9 封面和 2~4 張內文圖。圖片放在 `articles/images/`。文章的 Markdown 已經用相對路徑 `images/<檔名>` 引用所有圖片。
+每一篇有 1 張 16:9 封面和 2~4 張內文圖。圖片放在 `articles/images/`。文章的 Markdown 已經用相對路徑 `images/<檔名>` 引用所有圖片（第 1、2 篇引用 `.svg`，貼到 Medium 時改用同名 `.png`）。
+
+**目前只剩 3 張 AI 封面（`cover-01/02/03.png`）還沒有。** 其餘的圖片都已經完成，見下表。
 
 來源類型：
 
-- **(a) 截圖**：之後從網站或 3D 試跑擷取。3D 試跑還在完成中，**現在不要擷取**。
+- **(a) 截圖**：從已上線的網站（https://sweslo17.github.io/taipei-marathon-2026/）擷取，已完成。
 - **(b) SVG 圖表**：現在已經由 `articles/tools/charts.mjs` 產生（不用任何套件的 Node 程式）。
 - **(c) AI 生成圖**：用下面的提示詞產生。
 
@@ -12,18 +14,20 @@
 
 | 檔名 | 文章 | 類型 | 狀態 |
 |---|---|---|---|
-| cover-01.png | 01 | (c) | 待生成 |
-| elevation-sections.svg | 01 | (b) | 已產生 |
-| pace-curve-330.svg | 01 | (b) | 已產生 |
-| wind-sections-330.svg | 01 | (b) | 已產生 |
-| cover-02.png | 02 | (c) | 待生成 |
-| aid-stations.svg | 02 | (b) | 已產生 |
-| abc-checkpoints-330.svg | 02 | (b) | 已產生 |
-| cover-03.png | 03 | (c) | 待生成 |
-| screenshot-site-summary.png | 03 | (a) | 網站上線後擷取 |
-| screenshot-wristband.png | 03 | (a) | 網站上線後擷取 |
-| screenshot-sim-viaduct.png | 03 | (a) | 3D 試跑完成後擷取 |
-| tables/*.html → 表格截圖 | 01~03 | 表格 | HTML 已產生，待截圖 |
+| cover-01.png | 01 | (c) | **待生成** |
+| elevation-sections.svg / .png | 01 | (b) | 已完成（PNG 1600 px 寬） |
+| pace-curve-330.svg / .png | 01 | (b) | 已完成（PNG 1600 px 寬） |
+| wind-sections-330.svg / .png | 01 | (b) | 已完成（PNG 1600 px 寬） |
+| screenshot-sim-start.png | 01（補充） | (a) | 已完成（1280 × 720，km 0.3） |
+| screenshot-sim-riverside.png | 01（補充） | (a) | 已完成（1280 × 720，km 36） |
+| cover-02.png | 02 | (c) | **待生成** |
+| aid-stations.svg / .png | 02 | (b) | 已完成（PNG 1600 px 寬） |
+| abc-checkpoints-330.svg / .png | 02 | (b) | 已完成（PNG 1600 px 寬） |
+| cover-03.png | 03 | (c) | **待生成** |
+| screenshot-site-summary.png | 03 | (a) | 已完成（1280 px 寬，淺色主題） |
+| screenshot-wristband.png | 03 | (a) | 已完成（一條手環加校正線，2× 解析度） |
+| screenshot-sim-viaduct.png | 03 | (a) | 已完成（1280 × 720，km 22.8） |
+| images/tables/*.png（11 張） | 01~03 | 表格 | 已完成（2× 解析度，寬度貼合表格） |
 
 ## 重新產生 (b) 圖表與表格
 
@@ -36,7 +40,9 @@ node articles/tools/tables.mjs         # 每個 Markdown 表格 → articles/tab
 node articles/tools/count.mjs          # 各篇字數
 ```
 
-SVG 用系統的中文字型。Medium 不接受 SVG 上傳：發布到 Medium 前，先用瀏覽器開啟 SVG 並截圖成 PNG（寬 1600 px 以上），或用 `rsvg-convert -w 1600 x.svg -o x.png`。
+SVG 用系統的中文字型。Medium 不接受 SVG 上傳，所以每張 SVG 旁邊已經有同名的 PNG（寬 1600 px、白底，用 Chrome 渲染，中文字型正常，沒有裁切）。重新產生 SVG 之後，要把 PNG 也重做：用瀏覽器載入 SVG，視窗寬 1600 px，截整張圖。`rsvg-convert -w 1600 -b white x.svg -o x.png` 也可以，但中文字型要用該機器有的字型。
+
+重新產生截圖與表格 PNG 的做法見下方「截圖規格」和「表格截圖」。
 
 ---
 
@@ -78,7 +84,28 @@ SVG 用系統的中文字型。Medium 不接受 SVG 上傳：發布到 Medium �
 - 替代文字：風對五段配速的影響
 - 圖說：圖 3：如果吹東北風 5 m/s，模型會把更多時間放在環東（3:30 從 +4.8 秒變成 +8.9 秒），市區和終點段相對變快。風的參數信心度低，這張圖只說明方向。
 
+### screenshot-sim-start.png（補充，a，已完成）
+
+- 位置：「三、逐段攻略」的「1. 市區（0~10 km）：忍住」標題之後、第一個重點之前。
+- 替代文字：3D 試跑：起跑後 0.3 km 的擁擠人群
+- 圖說：3D 試跑停在 0.3 km，仁愛路四段。起跑後的前幾百公尺就是這麼擠。畫面是示意地圖，人物是方塊示意，不是實景。
+- 網址：`https://sweslo17.github.io/taipei-marathon-2026/sim/?t=3:30:00&view=chase&km=0.3`
+- 視窗：1280 × 720，跟跑視角，暫停，字幕「國父紀念館（右側）」在畫面中。
+- Markdown：`![3D 試跑：起跑後 0.3 km 的擁擠人群](images/screenshot-sim-start.png)`
+
+### screenshot-sim-riverside.png（補充，a，已完成）
+
+- 位置：「三、逐段攻略」的「4. 折返與河濱（26.5~38.6 km）：比賽從這裡開始」標題之後、第一個重點之前。
+- 替代文字：3D 試跑：觀山河濱 36 km 的自行車道
+- 圖說：3D 試跑停在 36 km，觀山河濱。河濱自行車道窄，掉速的跑者會擋路。畫面是示意地圖，不是實景。
+- 網址：`https://sweslo17.github.io/taipei-marathon-2026/sim/?t=3:30:00&view=chase&km=36`
+- 視窗：1280 × 720，跟跑視角，暫停，字幕「河濱自行車道窄……」在畫面中。
+- Markdown：`![3D 試跑：觀山河濱 36 km 的自行車道](images/screenshot-sim-riverside.png)`
+- 這兩張補充圖目前還沒有放進第 1 篇的 Markdown。要用的話，把上面的 Markdown 貼到指定位置，並在下一行加斜體圖說。
+
 ### 表格截圖（第 1 篇）
+
+PNG 在 `images/tables/`（同檔名，副檔名 .png）。
 
 | HTML | 內容 |
 |---|---|
@@ -114,6 +141,8 @@ SVG 用系統的中文字型。Medium 不接受 SVG 上傳：發布到 Medium �
 
 ### 表格截圖（第 2 篇）
 
+PNG 在 `images/tables/`（同檔名，副檔名 .png）。`02-table-04` 較寬，截圖時把卡片寬度放大到 1200 px，所以圖片寬 2400 px。
+
 | HTML | 內容 |
 |---|---|
 | tables/02-table-01.html | 補給站表 |
@@ -137,34 +166,38 @@ SVG 用系統的中文字型。Medium 不接受 SVG 上傳：發布到 Medium �
 - 提示詞 2："[art direction] A simple low-poly 3D map of a riverside city at dawn, grey block buildings, a raised viaduct and a coral route ribbon running along it, one small abstract runner marker on the ribbon."
 - 中文說明：俯看手腕上的紙手環，旁邊的手機顯示抽象的配速曲線（不可有可讀文字）。或是灰色方塊建築的低多邊形 3D 地圖，一條珊瑚色路線沿著高架。
 
-### screenshot-site-summary.png（內文，a，網站上線後擷取）
+### screenshot-site-summary.png（內文，a，已完成）
 
 - 位置：「它做什麼」開頭。
 - 替代文字：網站首頁：輸入目標時間後的摘要
 - 圖說：圖 1：輸入目標時間 3:30:00 後的摘要區。
-- 網址：`https://sweslo17.github.io/taipei-marathon-2026/?t=3:30:00#summary`
-- 視窗：1280 × 800，桌面版。截輸入區下緣到摘要區結束。
+- 網址：`https://sweslo17.github.io/taipei-marathon-2026/?t=3:30:00#summary`（網站用 `t` 參數帶目標時間，其他參數有 `wrist`、`style`、`style2`）
+- 視窗：寬 1280，淺色主題（`prefers-color-scheme: light`），桌面版。圖從「摘要」標題開始，到「開始 3D 試跑」按鈕為止（1x，約 1280 × 676）。
 - 擷取前：清掉瀏覽器的 localStorage，確認其他輸入是預設值，天氣是最新預報。
 
-### screenshot-wristband.png（內文，a，網站上線後擷取）
+### screenshot-wristband.png（內文，a，已完成）
 
 - 位置：「它做什麼」第 3 點之前。
 - 替代文字：配速手環列印頁：關鍵點大字版
 - 圖說：圖 2：配速手環的列印頁，依手腕圍調整長度，附 100 mm 校正線。
 - 網址：`https://sweslo17.github.io/taipei-marathon-2026/?t=3:30:00&wrist=170&style=key-points&view=band`
-- 視窗：1280 × 900。截一條手環加上校正線。也可以印出來拍照，但不要出現號碼布或個人資料。
+- 視窗：1280 × 900，淺色主題。網頁的列印版面有兩條一樣的手環（一條備用）。截圖時把第二條隱藏，只留一條手環加上 100 mm 校正線，裁成 600 px 寬、2× 解析度（1200 × 1700）。
+- 目標 3:30:00、手腕圍 170 mm、樣式「關鍵點大字」，手環窄到 28 mm 寬，所以圖是窄長的。
 
-### screenshot-sim-viaduct.png（內文，a，3D 試跑完成後擷取）
+### screenshot-sim-viaduct.png（內文，a，已完成）
 
 - 位置：「它做什麼」第 4 點之後。
 - 替代文字：3D 試跑：環東高架上坡段
 - 圖說：圖 3：3D 試跑停在約 22.8 km，環東第二段上坡前。畫面是示意地圖，不是實景。
-- 網址：`https://sweslo17.github.io/taipei-marathon-2026/sim/index.html?target=3:30:00&view=chase&km=22.8`（部署路徑請在網站上線後確認）
-- 視窗：1280 × 720，跟跑視角，暫停狀態，字幕要在畫面中。
-- 也可以用專案的截圖程式：`node scripts/shoot-sim.mjs --km 22.8 --width 1280 --height 720 --view chase --query target=3:30:00`
-- 備選：`--km 20.5`（環東匝道）或 `--km 36`（河濱北端），可以換成第 1 篇的補充圖。
+- 網址：`https://sweslo17.github.io/taipei-marathon-2026/sim/?t=3:30:00&view=chase&km=22.8`（3D 試跑也接受 `target=`，兩個參數都可以）
+- 視窗：1280 × 720，跟跑視角，暫停狀態（網址不要加 `play=1`），字幕「22.6~23.1 公里是第二段上坡……」在畫面中。
+- 擷取方式：載入頁面後等 `window.sim.ready`，執行 `window.sim.seek(22.8, { animTime: 0.35 })`，再等 3.5 秒讓地圖圖磚載完。
+- 也可以用專案的截圖程式在本機擷取：`node scripts/shoot-sim.mjs --km 22.8 --width 1280 --height 720 --view chase --query target=3:30:00`
+- 另外兩張（起跑、河濱）用同一組設定，只換 `km`，見第 1 篇。
 
 ### 表格截圖（第 3 篇）
+
+PNG 在 `images/tables/`（同檔名，副檔名 .png）。
 
 | HTML | 內容 |
 |---|---|

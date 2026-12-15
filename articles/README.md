@@ -8,8 +8,9 @@
 | 02-fueling-and-contingency.md | 補給與應變篇 | 約 3,450 |
 | 03-the-tool.md | 工具篇 | 約 1,350 |
 | IMAGES.md | 圖片計畫、AI 提示詞、截圖規格 | — |
-| images/*.svg | 5 張已產生的圖表 | — |
+| images/*.svg、images/*.png | 5 張圖表（SVG 與 1600 px 寬的 PNG）、5 張截圖 | — |
 | tables/*.html | 每個表格的截圖用 HTML | — |
+| images/tables/*.png | 11 張表格截圖（Medium 用） | — |
 | tools/*.mjs | 產生數字、圖表、表格與字數的程式 | — |
 
 字數用 `node articles/tools/count.mjs` 計算，不含網址、圖片與參考資料。
@@ -84,8 +85,8 @@
 3. **水杯。** 官方供應表註記請跑者自備水杯，是否提供紙杯未確認。第 2 篇「一、2026 官方補給站」和清單有寫到。秩序冊公布後修改。
 4. **配速員。** 2026 各配速列車的時間尚未確認（第 1 篇第五節）。
 5. **補給站。** 對照 2026 秩序冊的最終版本，特別是大會能量膠的位置（20、30 km）。如果有變，`data/course.json` 也要更新，再重跑工具。
-6. **網站與 3D 試跑網址。** 確認 https://sweslo17.github.io/taipei-marathon-2026/ 和 3D 試跑的實際路徑可以開啟，再擷取截圖。
-7. **Medium 表格。** Medium 會把 Markdown 表格變成純文字。每個表格用 `tables/*.html` 截圖後以圖片貼上，並在圖片下方保留一行文字摘要。運動視界的編輯器若支援表格可以直接貼。
+6. **網站與 3D 試跑網址。** 網站在 https://sweslo17.github.io/taipei-marathon-2026/ ，3D 試跑在 https://sweslo17.github.io/taipei-marathon-2026/sim/ ，2026-12-15 已確認可以開啟，截圖也已擷取。天氣或模型更新後，截圖裡的數字可能過時：發布前再看一次 `screenshot-site-summary.png` 和 `screenshot-wristband.png`，數字不同就重新擷取（做法見 `IMAGES.md`）。
+7. **Medium 表格。** Medium 會把 Markdown 表格變成純文字。每個表格已經有截圖（`images/tables/*.png`），以圖片貼上，並在圖片下方保留一行文字摘要。運動視界的編輯器若支援表格可以直接貼。天氣或模型更新後，重跑 `tables.mjs`，再重新截圖。
 
 ## 5. 研究與資料之間的矛盾（文章已依下列方式處理）
 
@@ -117,3 +118,33 @@ node articles/tools/count.mjs
 - 每篇都有一行「本文是跑者的獨立整理，與賽事主辦單位無關」。
 - 第 2 篇有「一般運動科學資訊，不是個人醫療建議」。
 - 文章沒有使用大會的路線圖、供應表圖片或標誌。補給站圖是由數字重新繪製。
+
+## 8. 圖片清單
+
+SVG 圖表在 Medium 要改貼同名的 PNG。表格截圖在 `images/tables/`。只剩 3 張 AI 封面還沒有（提示詞在 `IMAGES.md`）。
+
+| 圖片 | 文章 | 位置 |
+|---|---|---|
+| images/cover-01.png | 01 | 標題下方（**待生成**） |
+| images/elevation-sections.svg / .png | 01 | 「一、賽道全貌」開頭 |
+| images/screenshot-sim-start.png | 01 | 「三、逐段攻略」「1. 市區」標題後（補充圖，尚未放進文章） |
+| images/screenshot-sim-riverside.png | 01 | 「三、逐段攻略」「4. 折返與河濱」標題後（補充圖，尚未放進文章） |
+| images/pace-curve-330.svg / .png | 01 | 「四、配速表」表 2 之後 |
+| images/wind-sections-330.svg / .png | 01 | 「四、配速表」最後 |
+| images/tables/01-table-01.png | 01 | 「一、賽道全貌」的五個路段表 |
+| images/tables/01-table-02.png、01-table-03.png | 01 | 「四、配速表」的表 1、表 2 |
+| images/cover-02.png | 02 | 標題下方（**待生成**） |
+| images/aid-stations.svg / .png | 02 | 「一、2026 官方補給站」開頭 |
+| images/abc-checkpoints-330.svg / .png | 02 | 「五、A／B／C 目標」開頭 |
+| images/tables/02-table-01.png | 02 | 「一、2026 官方補給站」的補給站表 |
+| images/tables/02-table-02.png | 02 | 「二、吃多少」「碳水」的每小時碳水分級 |
+| images/tables/02-table-03.png | 02 | 「三、吃膠時程」 |
+| images/tables/02-table-04.png | 02 | 「四、出狀況怎麼辦」的決策表（寬 2400 px） |
+| images/tables/02-table-05.png | 02 | 「五、A／B／C 目標」的檢查點表 |
+| images/tables/02-table-06.png | 02 | 「六、賽前幾天和比賽早晨」的早晨時程 |
+| images/tables/02-table-07.png | 02 | 「八、比賽日天氣」的預報表（更新天氣後重做） |
+| images/cover-03.png | 03 | 標題下方（**待生成**） |
+| images/screenshot-site-summary.png | 03 | 「它做什麼」開頭 |
+| images/screenshot-wristband.png | 03 | 「它做什麼」第 3 點之前 |
+| images/screenshot-sim-viaduct.png | 03 | 「它做什麼」第 4 點之後 |
+| images/tables/03-table-01.png | 03 | 「哪些是證據，哪些是估計」的表 |
