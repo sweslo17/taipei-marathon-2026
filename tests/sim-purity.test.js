@@ -7,7 +7,7 @@ const dir = new URL('../sim/core/', import.meta.url);
 const files = readdirSync(dir).filter((f) => f.endsWith('.js'));
 
 test('sim/core has the expected modules', () => {
-  for (const f of ['geo', 'route-model', 'heading', 'playback', 'player', 'lookup', 'events', 'hud-model', 'camera-rig', 'layout-math', 'record-plan', 'scene-data', 'style', 'palette', 'mesh', 'figure', 'models', 'pack', 'runner-scene', 'placement', 'landmarks', 'crowd', 'scene-statics', 'cues', 'tour', 'scale', 'spacing', 'aid-icons', 'aid-signs', 'sign-layout', 'fade', 'view-offset', 'crowd-scene', 'fireworks', 'finale', 'minimap', 'screen-class']) {
+  for (const f of ['geo', 'route-model', 'heading', 'playback', 'player', 'lookup', 'events', 'hud-model', 'camera-rig', 'layout-math', 'record-plan', 'scene-data', 'style', 'palette', 'mesh', 'figure', 'models', 'pack', 'runner-scene', 'placement', 'landmarks', 'crowd', 'scene-statics', 'cues', 'tour', 'scale', 'spacing', 'aid-icons', 'aid-signs', 'sign-layout', 'fade', 'view-offset', 'crowd-scene', 'fireworks', 'finale', 'minimap', 'screen-class', 'text-fit', 'cue-short', 'cue-icons']) {
     assert.ok(files.includes(`${f}.js`), f);
   }
 });

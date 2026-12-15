@@ -40,9 +40,10 @@ export function clearOf(box, obstacles, { viewW, lowestY }) {
  * @param {Array<{ left, top, right, bottom }>} frame.obstacles HUD, caption strip, controls
  * @param {number} frame.viewW
  * @param {number} frame.lowestY the sign stays above this screen height (the viewer's head tag)
+ * @param {number} [frame.minTop] the top edge of the sign stays under this screen height (under the HUD, on a phone)
  * @returns {{ x: number, y: number, scale: number, free: boolean }} (x, y) is the middle of the bottom edge
  */
-export function fitSign(want, { obstacles, viewW, lowestY }) {
+export function fitSign(want, { obstacles, viewW, lowestY, minTop = 0 }) {
   // First keep clear of everything. When the free band is too small (a phone), the sign may cover the top of the
   // viewer's head tag, and then the figure's head, before it covers anything else.
   let last = null;
@@ -52,7 +53,7 @@ export function fitSign(want, { obstacles, viewW, lowestY }) {
       const h = want.h * scale;
       const limit = lowestY + slack;
       const x = Math.min(Math.max(want.x, w / 2 + EDGE_PX), Math.max(viewW - w / 2 - EDGE_PX, w / 2 + EDGE_PX));
-      const top = EDGE_PX + MOTION_PX;
+      const top = Math.max(EDGE_PX, minTop) + MOTION_PX;
       const y = Math.min(Math.max(want.y, top + h), Math.max(limit, top + h));
       const spot = clearOf({ x, y, w, h }, obstacles, { viewW, lowestY: Math.max(limit, top + h) });
       last = { x: spot.x, y: spot.y, scale, free: spot.free && spot.y <= Math.max(limit, top + h) + 0.5 };

@@ -71,3 +71,16 @@ test('when only a sliver is free above the viewer, the sign reaches a little low
   assert.ok(box.top >= phoneHud.bottom - 0.5, `the sign stays under the HUD line: ${box.top}`);
   assert.ok(box.bottom <= 188 + LOWEST_SLACK_PX + 0.5);
 });
+
+test('minTop: a pole top behind the HUD of a phone puts the whole sign under the HUD, and the default leaves the wide screens alone', () => {
+  const phoneHud = { left: 8, top: 8, right: 312, bottom: 66 };
+  const want = { x: 160, y: 30, w: 200, h: 80 };
+  const frame = { obstacles: [phoneHud], viewW: 320, lowestY: 300 };
+  const under = fitSign(want, { ...frame, minTop: 72 });
+  assert.ok(boxOf({ x: under.x, y: under.y, w: want.w * under.scale, h: want.h * under.scale }).top >= 72 + MOTION_PX - 0.5, JSON.stringify(under));
+  assert.ok(under.free);
+  const plain = fitSign(want, frame);
+  const defaultTop = EDGE_PX + MOTION_PX;
+  assert.ok(boxOf({ x: plain.x, y: plain.y, w: want.w * plain.scale, h: want.h * plain.scale }).top >= defaultTop - 0.5);
+  assert.deepEqual(fitSign(want, { ...frame, minTop: 0 }), plain, 'no minTop is the same as 0');
+});

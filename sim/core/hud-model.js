@@ -9,6 +9,14 @@ import { stationSpec, contentsLine, planText } from './aid-signs.js';
 import { clamp } from './geo.js';
 
 const DECK_SHOWN_MIN_M = 3; // below this the running surface is "at ground level"
+/** A grade of this size (percent, up or down) is a climb or a descent worth a word: the grade cues and the colour of the grade on a phone. */
+export const NOTABLE_GRADE_PCT = 2;
+
+/** 'up' on a climb, 'down' on a descent, 'flat' otherwise. */
+export const slopeOf = (gradePct) => (gradePct >= NOTABLE_GRADE_PCT ? 'up' : gradePct <= -NOTABLE_GRADE_PCT ? 'down' : 'flat');
+
+/** "中山北路四段（快車道內側兩線）" -> "中山北路四段": the road without its note, for the one-line HUD of a phone. */
+export const roadShortOf = (road) => road.replace(/（.*?）/g, '').trim() || road;
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -58,6 +66,7 @@ export function buildHud({ km: rawKm, plan, fuel, course, strategy, deckM = 0 })
     kmText: km.toFixed(2),
     progress: km / course.distanceKm,
     road: segmentAt(course, km).road,
+    roadShort: roadShortOf(segmentAt(course, km).road),
     sectionId: section.id,
     sectionName: section.name,
     headline: strategy.sections[section.id]?.headline ?? '',
@@ -67,6 +76,7 @@ export function buildHud({ km: rawKm, plan, fuel, course, strategy, deckM = 0 })
     clockText: clockText(gunSec),
     gradePct: grade,
     gradeText: signedPct(grade),
+    slope: slopeOf(grade),
     deckM,
     deckText: deckM >= DECK_SHOWN_MIN_M ? `高架 +${Math.round(deckM)} 公尺` : '',
     nextAid: aid && {

@@ -37,7 +37,7 @@ body:not(.record) #map.dragging { cursor: grabbing; }
 }
 .hud dl, .hud dd, .hud dt, .hud p { margin: 0; }
 .hud, .captions, .controls { z-index: 3; }
-.hud-brief, .hud-caret { display: none; }
+.hud-brief, .road-short { display: none; } /* the one-line values and the short road of a phone */
 .hud-top { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
 .km-block { display: flex; align-items: baseline; gap: 4px; }
 .km { font: 700 34px/1 var(--mono); letter-spacing: -0.02em; }
@@ -130,7 +130,7 @@ body.record .label { font-size: 16px; padding: 3px 11px; }
 .captions[data-kind="aid"] { --kind: #42a5f5; }
 .captions[data-kind="cheer"] { --kind: #ff4081; }
 .captions[data-kind="bottleneck"] { --kind: #ffab40; }
-.cap-line, .cap-pill { display: none; } /* the one-line strip of a phone */
+.cap-band { display: none; } /* the fixed band of a phone (body.compact) */
 /* wide screen, with controls: a panel in the top right corner, clear of the runner */
 .captions[data-dock="side"] { top: calc(var(--gap) + var(--safe-top)); right: var(--gap); width: min(430px, calc(100vw - 460px - 2 * var(--gap))); height: 128px; }
 .captions[data-dock="side"] .cap-now { font-size: 19px; -webkit-line-clamp: 3; }
@@ -260,6 +260,7 @@ body.record .label-me { font-size: 22px; }
 .sign-eat-dot { padding: 0 0.45em; border-radius: 99px; background: #e53935; color: #fff; font-size: 1em; font-weight: 900; }
 
 body.record .sign-big { font-size: 17px; }
+body.compact .sign { transform-origin: 50% 100%; } /* a scaled sign stays where the layout put it (core/sign-layout.js measures from the bottom edge) */
 body.compact .sign-big { font-size: 15px; }
 body.compact .sign-compact { font-size: 11px; }
 
@@ -275,13 +276,12 @@ body.compact .sign-compact { font-size: 11px; }
 .finish-title { font-size: 22px; letter-spacing: 0.04em; color: #ffd54f; text-shadow: 0 0 12px rgba(255, 193, 7, 0.55); }
 .finish-times { display: flex; gap: 14px; flex-wrap: wrap; margin: 0; }
 .finish-times dt { font-size: 11px; color: var(--ink-2); }
+.finish-times em { font-style: normal; } /* the part of a label that a phone leaves out */
 .finish-times dd { margin: 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .replay { grid-column: 1 / -1; justify-self: start; padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(255, 213, 79, 0.7); background: rgba(255, 213, 79, 0.18); color: #ffe082; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .replay:hover { background: rgba(255, 213, 79, 0.3); }
 .replay[hidden] { display: none; }
 body.record .replay { display: none; }
-body.compact .finish-title { font-size: 18px; }
-body.compact .finish-times dd { font-size: 14px; }
 
 /* ---------- minimap: the whole course, north up. Right edge, under the caption strip; folds to its header ---------- */
 .minimap {
@@ -309,75 +309,98 @@ body.record .minimap { top: calc(var(--gap) + var(--safe-top)); pointer-events: 
 body.record .mm-hint, body.record .mm-caret { display: none; }
 
 /* ---------- compact layout: phones, portrait and landscape (body.compact is set from core/screen-class.js) ----------
-   Slim bars in the default state, so that the 3D view keeps most of the screen: the HUD is two lines, the caption is one line,
-   the controls are one row, the minimap is a small round button. A tap opens the full panel over the picture, one at a time. */
+   Nothing opens over the picture except the sheet of the "更多" button and the minimap panel. The HUD is one fixed block of two rows,
+   the reminder is one fixed band of two lines, the controls are one row, the minimap is a small round button.
+   Heights: the HUD, the band and the control row together stay under 40% of a 320 x 568 screen, so the 3D view keeps 60%. */
 body.compact {
-  --bar-h: 56px;
-  --strip-h: 38px;
-  --ctl-bottom: calc(var(--gap) + var(--safe-bottom) + 36px); /* room for a two-line attribution */
+  --hud-h: 56px; /* the HUD block; in a landscape phone the caption band beside it has the same height */
+  --band-h: 52px; /* the caption band: two lines of the action, or the action and the next reminder */
+  --bar-h: 50px; /* the control row */
+  --ctl-bottom: calc(var(--gap) + var(--safe-bottom) + 28px); /* room for the map attribution: two lines of small type */
 }
-/* HUD: km and road on the first line, target pace and chip time on the second; a tap on the bar opens the rest */
-body.compact .hud { padding: 6px 10px 0; width: calc(100vw - 2 * var(--gap)); }
-body.compact .hud-top { grid-template-columns: auto 1fr auto auto; gap: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; } /* km, road, link to the info page, caret */
-body.compact .km { font-size: 26px; }
-body.compact .road { font-size: 15px; }
-body.compact .section, body.compact .times { display: none; }
-body.compact .hud-caret { display: block; width: 8px; height: 8px; margin: 0 4px 3px 0; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg); }
-body.compact .hud.open .hud-caret { transform: rotate(-135deg) translate(-2px, -2px); }
-body.compact .hud-brief { display: flex; flex-wrap: nowrap; gap: 14px; margin: 3px 0 0; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
-body.compact .hud-brief b { font: 700 13px var(--mono); color: var(--ink); }
-body.compact .progress { margin: 6px -10px 0; border-radius: 0 0 11px 11px; }
-body.compact .hud-body {
-  display: none; position: absolute; left: -1px; top: calc(100% + 6px); z-index: 1; width: min(440px, calc(100vw - 2 * var(--gap)));
-  max-height: calc(100vh - 150px); overflow: auto; padding: 8px 10px 10px; border-radius: 12px;
-  background: var(--panel-strong); border: 1px solid var(--panel-line);
+body.compact .maplibregl-ctrl-attrib { font-size: 9.5px; line-height: 1.2; }
+
+/* HUD: row 1 is the km and the road (and the small link to the info page), row 2 is target pace, watch pace, grade and chip time */
+body.compact .hud { width: calc(100vw - 2 * var(--gap)); min-height: var(--hud-h); padding: 4px 10px 0; }
+body.compact .hud-top { grid-template-columns: auto 1fr auto; gap: 8px; min-height: 26px; }
+body.compact .km { font-size: 23px; }
+body.compact .km-unit, body.compact .section, body.compact .times, body.compact .road { display: none; }
+body.compact .road-short { display: block; font-size: 14.5px; }
+body.compact .hud-brief { display: flex; align-items: baseline; gap: 9px; margin: 1px 0 0; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+body.compact .hud-brief i, body.compact .hud-brief em { font-style: normal; }
+body.compact .hud-brief em { display: none; }
+body.compact .hud-brief b { font: 700 14px var(--mono); color: var(--ink); }
+body.compact .hud-brief .hb-chip { margin-left: auto; }
+body.compact .hud-brief [data-slope="up"] { color: #ff8a65; }
+body.compact .hud-brief [data-slope="down"] { color: #4fc3f7; }
+body.compact .progress { margin: 4px -10px 0; height: 3px; border-radius: 0 0 11px 11px; }
+body.compact .hud-body { display: none; }
+body.compact .hud-pill {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px; border-radius: 99px; border: 1px solid rgba(108, 192, 238, 0.7);
+  color: #6cc0ee; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap;
 }
-body.compact .hud.open .hud-body { display: block; }
-/* an open panel is above the other bars, the round minimap button included */
-body.compact .hud.open, body.compact .captions.open, body.compact .controls.open { z-index: 5; }
-body.compact .hud-body, body.compact .cap-full, body.compact .sheet { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-body.compact .hud-body .stats { margin-top: 0; }
-/* site bar on a phone: a link in the slim bar, the full row inside the panel that opens on a tap */
-body.compact .hud-site-top { display: none; }
-body.compact .hud-site-body { display: flex; margin: 0 0 8px; }
-body.compact .hud.finished .hud-site-body { display: none; } /* at the finish the banner is in the panel: keep it small (the pill in the bar still links to the info page) */
+@media (min-width: 380px) and (max-width: 600px) { /* a wider portrait phone: the HUD has room for the unit and the full labels */
+  body.compact .km-unit { display: inline; }
+  body.compact .hud-brief em { display: inline; }
+  body.compact .hud-brief { gap: 12px; }
+}
+/* at the finish the three times take the place of the values row (the title is in the caption band), and the replay button takes the place of the link */
+body.compact .hud.finished .hud-brief { display: none; }
+body.compact .hud.finished .hud-top { grid-template-columns: auto 1fr auto; }
+body.compact .hud.finished .hud-body { display: block; }
+body.compact .hud.finished .finish { display: block; margin: 1px 0 0; }
+body.compact .finish-title, body.compact .finish-times em { display: none; }
+body.compact .finish-times { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+body.compact .finish-times div { display: flex; align-items: baseline; gap: 4px; }
+body.compact .finish-times dd { font: 700 14px var(--mono); }
+body.compact .replay { position: absolute; top: 4px; right: 10px; z-index: 1; padding: 0 12px; min-height: 28px; }
+body.compact .hud.can-replay .hud-pill { display: none; }
+
+body.compact .hud-site-top { display: none; } /* the pill in the HUD bar links to the info page; the full row is in the sheet below */
+/* the sheet of the "更多" button also holds the site row (the tabs, the target time, the "about" fold-out) */
+body.compact .hud-site-body { display: flex; flex-wrap: wrap; row-gap: 4px; margin: 0; padding: 0; border: 0; }
 body.compact .hud-site .site-title { display: none; }
 body.compact .site-tabs a, body.compact .site-tabs span { min-height: 34px; padding: 0 12px; font-size: 13.5px; }
 body.compact .hud-target { font-size: 13px; }
 body.compact .hud-about summary { padding: 8px 4px; font-size: 13px; }
 body.compact .hud-about-body { position: static; margin-top: 8px; max-height: none; }
-body.compact .hud-pill {
-  display: inline-flex; align-items: center; min-height: 32px; padding: 0 11px; border-radius: 99px; border: 1px solid rgba(108, 192, 238, 0.7);
-  color: #6cc0ee; font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap;
-}
-/* at the finish the banner is in the bar itself */
-body.compact .hud.finished .hud-top { grid-template-columns: auto 1fr auto auto; }
-body.compact .hud.finished .hud-brief { display: none; }
-body.compact .hud.finished .hud-body { display: block; position: static; width: auto; max-height: none; overflow: visible; padding: 0; border: 0; background: none; }
 
-/* captions: one line over the control bar (portrait) or beside the HUD (landscape); a tap shows the full text over it */
-body.compact .captions { overflow: visible; padding: 0; }
-body.compact .captions[data-dock="strip"] { left: var(--gap); right: var(--gap); width: auto; transform: none; bottom: calc(var(--ctl-bottom) + var(--bar-h) + 8px); height: var(--strip-h); }
-body.compact .captions[data-dock="top"] { top: calc(var(--gap) + var(--safe-top)); right: calc(var(--gap) + 44px + 8px); left: calc(var(--gap) + 320px + 8px); width: auto; height: var(--strip-h); }
-body.compact .cap-line { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 10px 0 12px; cursor: pointer; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
-body.compact .cap-line .cap-now { display: block; flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body.compact .cap-pill { display: inline-block; flex: none; padding: 0 8px; border-radius: 99px; background: var(--accent); color: #1b1300; font: 700 12.5px/1.45 var(--font); white-space: nowrap; }
-body.compact .cap-pill:empty { display: none; }
-.cap-caret { display: none; }
-body.compact .cap-caret { display: block; flex: none; width: 7px; height: 7px; margin-top: 3px; border-left: 2px solid var(--ink-2); border-top: 2px solid var(--ink-2); transform: rotate(45deg); }
-body.compact .captions.open .cap-caret { transform: rotate(225deg); margin-top: -3px; }
-body.compact .cap-full {
-  display: none; position: absolute; left: -1px; right: -1px; bottom: calc(100% + 6px); padding: 8px 12px 9px; border-radius: 12px;
-  background: var(--panel-strong); border: 1px solid var(--panel-line); border-left: 6px solid var(--kind);
-}
-body.compact .captions[data-dock="top"] .cap-full { bottom: auto; top: calc(100% + 6px); }
-body.compact .captions.open .cap-full { display: block; }
-body.compact .cap-full .cap-now { font-size: 16px; }
-body.compact .cap-full .cap-next { font-size: 14px; margin-top: 4px; }
+/* captions: a fixed band over the control bar (portrait) or beside the HUD (landscape). Line 1: the action, 17 px bold. Line 2: the next reminder. */
+body.compact .captions { padding: 0; }
+body.compact .captions[data-dock="strip"] { left: var(--gap); right: var(--gap); width: auto; transform: none; bottom: calc(var(--ctl-bottom) + var(--bar-h) + 6px); height: var(--band-h); }
+body.compact .captions[data-dock="top"] { top: calc(var(--gap) + var(--safe-top)); left: calc(var(--gap) + 320px + 8px); right: calc(var(--gap) + 44px + 8px); width: auto; height: var(--hud-h); }
+body.compact .cap-wide { display: none; }
+body.compact .cap-band { display: flex; align-items: center; gap: 9px; height: 100%; padding: 0 10px 0 8px; }
+.cap-badge { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.14); color: var(--kind); }
+.cap-badge .cue-ic { width: 20px; height: 20px; }
+.cap-lines { flex: 1; min-width: 0; }
+.cap-act { font: 800 17px/1.25 var(--font); color: var(--ink); max-height: 2.5em; overflow: hidden; overflow-wrap: anywhere; text-wrap: balance; }
+.cap-nxt { display: flex; align-items: center; gap: 7px; margin-top: 1px; font: 600 14px/1.25 var(--font); color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+.cap-nxt[hidden] { display: none; }
+.cap-chip { flex: none; padding: 0 7px; border-radius: 99px; background: var(--accent); color: #1b1300; font-weight: 700; }
+.cap-chip:empty { display: none; }
+.cap-nxt-text { min-width: 0; overflow: hidden; }
+.captions.two-line .cap-nxt { display: none; }
+@media (min-width: 380px) { .cap-act { font-size: 18px; } }
+/* an urgent cue (eat a gel, a climb, a sharp turn, the decision point) has its own colour, a framed band and a filled badge */
+.captions { --tone: var(--accent); --tone-ink: #1b1300; --tone-bg: rgba(255, 213, 74, 0.18); --flash: var(--sec); }
+.captions[data-tone="urgent"] { --flash: var(--tone); }
+.captions[data-icon="gel"] { --tone: #ffb300; --tone-bg: rgba(255, 179, 0, 0.2); }
+.captions[data-icon="climb"] { --tone: #ff7043; --tone-ink: #1b0800; --tone-bg: rgba(255, 112, 67, 0.22); }
+.captions[data-icon="turn"] { --tone: #ff4081; --tone-ink: #fff; --tone-bg: rgba(255, 64, 129, 0.22); }
+.captions[data-icon="decision"] { --tone: #ef5350; --tone-ink: #fff; --tone-bg: rgba(239, 83, 80, 0.26); }
+.captions[data-icon="flag"] { --tone: #ffd54a; --tone-bg: rgba(255, 213, 74, 0.2); }
+body.compact .captions[data-tone="urgent"] { border: 2px solid var(--tone); background: linear-gradient(var(--tone-bg), var(--tone-bg)), var(--panel-strong); }
+body.compact .captions[data-tone="urgent"] .cap-badge { background: var(--tone); color: var(--tone-ink); }
+/* the flash: one pass of the tone colour when the cue changes. The veil is over the text for 600 ms at most. */
+.captions::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--flash); opacity: 0; pointer-events: none; }
+body.compact .captions.flash::after { animation: cap-flash 600ms ease-out; }
+@keyframes cap-flash { from { opacity: 0.55; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { body.compact .captions.flash::after { animation: none; } }
 
-/* controls: one row (play, hold to run, speed, view, more); "更多" opens the scrubber and the section jumps as a sheet over the row */
-body.compact .controls { left: var(--gap); right: var(--gap); bottom: var(--ctl-bottom); padding: 6px; gap: 0; }
-body.compact .controls button { min-height: 44px; }
+/* controls: one row (play, hold to run, speed, view, more); "更多" opens the scrubber, the section jumps and the site row as a sheet over the row */
+body.compact .controls { left: var(--gap); right: var(--gap); bottom: var(--ctl-bottom); padding: 3px 6px; gap: 0; z-index: 5; }
+body.compact .controls button { min-height: 42px; }
 body.compact .row-main { flex-wrap: nowrap; gap: 6px; }
 body.compact .row-main .seg { display: none; }
 body.compact .row-main > button { flex: 1 1 0; min-width: 0; padding: 0 4px; }
@@ -391,7 +414,7 @@ body.compact .more { display: block; }
 body.compact .controls button.more[aria-expanded="true"] { background: var(--accent); color: #1b1300; border-color: var(--accent); }
 body.compact .sheet {
   display: none; position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); max-height: calc(100vh - 140px); overflow: auto; padding: 8px; border-radius: 12px;
-  background: var(--panel-strong); border: 1px solid var(--panel-line);
+  background: var(--panel-strong); border: 1px solid var(--panel-line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
 body.compact .controls.open .sheet { display: grid; }
 body.compact .row-scrub { flex-wrap: wrap; }
@@ -405,15 +428,15 @@ body.compact .minimap.collapsed .mm-title, body.compact .minimap.collapsed .mm-k
 .mm-icon { display: none; }
 body.compact .minimap.collapsed .mm-icon { display: block; width: 26px; height: 26px; color: var(--ink); }
 body.compact .mm-head { font-size: 12px; }
+body.compact .minimap:not(.collapsed) { z-index: 5; background: var(--panel-strong); }
 
-/* landscape phone: short and wide. The HUD is narrower, so that the caption strip fits beside it; the bars are a little slimmer. */
+/* landscape phone: short and wide. The HUD is narrower, so that the caption band fits beside it; the bars are a little slimmer. */
 @media (min-width: 601px) {
   body.compact { --bar-h: 48px; --ctl-bottom: calc(var(--gap) + var(--safe-bottom) + 22px); }
+  body.compact .maplibregl-ctrl-attrib { font-size: 11px; }
   body.compact .hud { width: 320px; }
-  body.compact .progress { margin-top: 4px; }
-  body.compact .controls { padding: 4px 6px; }
+  body.compact .sign-big { font-size: 13px; }
   body.compact .controls button { min-height: 40px; }
-  body.compact .hud-body { width: min(440px, calc(100vw - 2 * var(--gap))); }
   body.compact .row-scrub { flex-wrap: nowrap; }
   body.compact .row-scrub input[type="range"] { flex: 1 1 0; }
   body.compact .row-scrub .scrub-km { flex: none; }

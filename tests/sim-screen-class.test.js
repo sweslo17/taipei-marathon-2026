@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COMPACT_MEDIA, MIN_FREE_FRACTION, captionDock, freeFraction, isCompact, minimapBox } from '../sim/core/screen-class.js';
+import { COMPACT_MEDIA, MIN_FREE_FRACTION, captionDock, freeFraction, isCompact, minFreeFraction, minimapBox, runnerInBand } from '../sim/core/screen-class.js';
 import { SPEEDS, nextSpeed } from '../sim/core/playback.js';
 
 test('a phone in portrait and a phone in landscape are compact; a laptop and a tablet are not', () => {
@@ -35,7 +35,10 @@ test('the minimap box: fixed on a wide screen and in a recording, fitted to the 
 test('freeFraction: the band over the screen height', () => {
   assert.equal(freeFraction({ height: 800, bandTop: 100, bandBottom: 500 }), 0.5);
   assert.equal(freeFraction({ height: 800, bandTop: 500, bandBottom: 100 }), 0, 'never negative');
-  assert.ok(MIN_FREE_FRACTION > 0.5 && MIN_FREE_FRACTION < 0.7);
+  assert.deepEqual(MIN_FREE_FRACTION, { portrait: 0.6, landscape: 0.5 });
+  assert.equal(minFreeFraction({ width: 390, height: 844 }), 0.6);
+  assert.equal(minFreeFraction({ width: 320, height: 568 }), 0.6);
+  assert.equal(minFreeFraction({ width: 844, height: 390 }), 0.5);
 });
 
 test('nextSpeed cycles through the speeds, then the tour, then the first again', () => {
@@ -45,4 +48,12 @@ test('nextSpeed cycles through the speeds, then the tour, then the first again',
   assert.deepEqual(seen, [...SPEEDS, 'tour']);
   assert.equal(nextSpeed('tour'), SPEEDS[0]);
   assert.equal(nextSpeed(7), SPEEDS[0], 'an unknown speed starts at the first');
+});
+
+test('runnerInBand: wide screens and recordings keep 0.62, a phone stands lower, a landscape phone lowest', () => {
+  assert.equal(runnerInBand({ width: 1280, height: 720 }), 0.62);
+  assert.equal(runnerInBand({ width: 390, height: 844, record: true }), 0.62);
+  assert.equal(runnerInBand({ width: 1280, height: 720, record: true }), 0.62);
+  assert.equal(runnerInBand({ width: 390, height: 844 }), 0.72);
+  assert.equal(runnerInBand({ width: 844, height: 390 }), 0.85);
 });

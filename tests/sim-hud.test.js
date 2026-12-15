@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildHud, clockText, distanceText } from '../sim/core/hud-model.js';
+import { buildHud, clockText, distanceText, slopeOf, NOTABLE_GRADE_PCT } from '../sim/core/hud-model.js';
 import { plan, fuel, course, strategy, route } from './sim-fixtures.js';
 
 const hud = (km) => buildHud({ km, plan, fuel, course, strategy, deckM: route.pointAt(km).deckM });
@@ -88,4 +88,12 @@ test('HUD chip time rises with km and clock time follows chip time', () => {
     prev = parse(h.chipText);
     assert.equal(parse(h.clockText), 6 * 3600 + 30 * 60 + 60 + parse(h.chipText));
   }
+});
+
+test('slope: a climb or a descent of 2 percent or more is named, the rest is flat', () => {
+  assert.equal(NOTABLE_GRADE_PCT, 2);
+  assert.deepEqual([slopeOf(4), slopeOf(2), slopeOf(1.99), slopeOf(0), slopeOf(-1.99), slopeOf(-2), slopeOf(-3.6)], ['up', 'up', 'flat', 'flat', 'flat', 'down', 'down']);
+  assert.equal(hud(20.5).slope, 'up', 'the viaduct ramp');
+  assert.equal(hud(26.2).slope, 'down', 'the way down');
+  assert.equal(hud(10).slope, 'flat');
 });

@@ -126,7 +126,7 @@ test('the last km says so', () => {
 
 test('with no cue for now, the fallback text is shown', () => {
   const none = captionAt([], 5, { fallback: '穩定巡航' });
-  assert.deepEqual(none.now, { text: '穩定巡航', kind: 'general' });
+  assert.deepEqual(none.now, { text: '穩定巡航', kind: 'general', short: '穩定巡航', brief: '穩定巡航', bare: '穩定巡航', tone: 'info', icon: 'note' });
   assert.equal(none.next, null);
 });
 

@@ -10,7 +10,7 @@ import path from 'node:path';
 import { startServer } from './serve.mjs';
 import { launchBrowser, Page } from './lib/cdp.mjs';
 import { createArgs } from './lib/args.mjs';
-import { MIN_FREE_FRACTION, freeFraction } from '../sim/core/screen-class.js';
+import { freeFraction, minFreeFraction } from '../sim/core/screen-class.js';
 import { SPEEDS, nextSpeed } from '../sim/core/playback.js';
 
 const args = createArgs();
@@ -30,8 +30,8 @@ const errsCheck = (page, what) => {
 };
 const fmt = (o) => `zoom ${o.zoom.toFixed(2)}, yaw ${o.yawDeg.toFixed(1)}, pitch ${o.pitchDeg.toFixed(1)}`;
 
-async function open({ mobile = false, landscape = false, query = '' } = {}) {
-  const size = landscape ? { width: 844, height: 390, mobile: true } : mobile ? { width: 390, height: 844, mobile: true } : { width: 1280, height: 720 };
+async function open({ mobile = false, landscape = false, size: wh = null, query = '' } = {}) {
+  const size = wh ? { width: wh[0], height: wh[1], mobile: true } : landscape ? { width: 844, height: 390, mobile: true } : mobile ? { width: 390, height: 844, mobile: true } : { width: 1280, height: 720 };
   const page = await Page.open(cdp, { ...size, deviceScaleFactor: 1 });
   await page.goto(`${local.url}sim/index.html?view=chase&terrain=0&km=9.6${query}`);
   await page.eval('window.sim.ready');
@@ -258,36 +258,70 @@ try {
   await page.close();
 
   // ---------------- the compact layout: phones in portrait and in landscape ----------------
+  // Nothing opens over the picture except the sheet of the "更多" button and the minimap panel: the HUD is one fixed block and the
+  // reminder is one fixed band (the action in large type, then the next reminder with its distance).
   const shown = (page, sel) => page.eval(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return Boolean(e) && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0; })()`);
   const classOn = (page, sel, cls) => page.eval(`document.querySelector(${JSON.stringify(sel)}).classList.contains(${JSON.stringify(cls)})`);
   const open_ = (page) => page.eval(`({ hud: document.querySelector('#hud').classList.contains('open'), cap: document.querySelector('#captions').classList.contains('open'), ctl: document.querySelector('#controls').classList.contains('open'), mm: !document.querySelector('#minimap').classList.contains('collapsed') })`);
   const tapSel = (page, sel) => page.eval(`document.querySelector(${JSON.stringify(sel)}).click()`);
-  const HUD_BAR = '#hud [data-hud="bar"]';
-  const CAP_LINE = '#captions [data-cap="line"]';
+  const textOf = (page, sel) => page.eval(`(document.querySelector(${JSON.stringify(sel)})?.textContent ?? '').replace(/\\s+/g, ' ').trim()`);
+  const styleOf = (page, sel, prop, pseudo = null) => page.eval(`getComputedStyle(document.querySelector(${JSON.stringify(sel)}), ${JSON.stringify(pseudo)}).${prop}`);
+  /** What is cut off in the band right now: the action (clipped by height) or the next line (clipped by width). */
+  const clipped = (page) => page.eval(`(() => {
+    const act = document.querySelector('.cap-act');
+    const row = document.querySelector('.cap-nxt');
+    const next = document.querySelector('.cap-nxt-text');
+    const rowShown = getComputedStyle(row).display !== 'none' && !row.hidden;
+    return { act: act.scrollHeight > act.clientHeight + 1, next: rowShown && next.scrollWidth > next.clientWidth + 1, brief: document.querySelector('.hud-brief').scrollWidth > document.querySelector('.hud-brief').clientWidth + 1 };
+  })()`);
   const MM_BTN = '#minimap [data-mm="toggle"]';
   const MORE = '[data-ctl="more"]';
 
-  for (const [label, opts, W, H] of [['portrait 390x844', { mobile: true }, 390, 844], ['landscape 844x390', { landscape: true }, 844, 390]]) {
-    const tag = label.startsWith('portrait') ? 'phone' : 'landscape';
+  for (const [label, opts, W, H, tag] of [
+    ['portrait 390x844', { mobile: true }, 390, 844, 'phone'],
+    ['portrait 320x568', { size: [320, 568] }, 320, 568, 'small'],
+    ['landscape 844x390', { landscape: true }, 844, 390, 'landscape'],
+  ]) {
     page = await open(opts);
     await page.eval('window.sim.seek(4.8, { animTime: 0.35 })');
     await settle(page, 500);
     const st = await state(page);
+    const need = minFreeFraction({ width: W, height: H });
+    const freeNow = freeFraction({ height: st.band.H, bandTop: st.band.bandTop, bandBottom: st.band.bandBottom });
     check(`${label}: the compact layout is on`, st.compact === true && (await classOn(page, 'body', 'compact')));
-    check(`${label}: the 3D view keeps at least ${Math.round(MIN_FREE_FRACTION * 100)}% of the height free`, freeFraction({ height: st.band.H, bandTop: st.band.bandTop, bandBottom: st.band.bandBottom }) >= MIN_FREE_FRACTION, `${(freeFraction({ height: st.band.H, bandTop: st.band.bandTop, bandBottom: st.band.bandBottom }) * 100).toFixed(1)}%`);
+    check(`${label}: the 3D view keeps at least ${Math.round(need * 100)}% of the height free`, freeNow >= need, `${(freeNow * 100).toFixed(1)}%`);
     const hudR = await rectOf('#hud');
     const capR = await rectOf('#captions');
     const ctlR = await rectOf('#controls');
     const mmR = await rectOf('#minimap');
     check(`${label}: nothing is outside the screen`, [hudR, capR, ctlR, mmR].every((r) => r.x0 >= -0.5 && r.y0 >= -0.5 && r.x1 <= W + 0.5 && r.y1 <= H + 0.5), JSON.stringify({ hudR, capR, ctlR, mmR }));
-    check(`${label}: the slim bars do not overlap each other`, !overlaps(hudR, capR) && !overlaps(hudR, ctlR) && !overlaps(hudR, mmR) && !overlaps(capR, ctlR) && !overlaps(capR, mmR) && !overlaps(ctlR, mmR), JSON.stringify({ hudR, capR, ctlR, mmR }));
-    check(`${label}: the HUD is two lines (under 80 px), the caption is one line (under 48 px), the controls are one row (under 64 px)`, hudR.y1 - hudR.y0 < 80 && capR.y1 - capR.y0 < 48 && ctlR.y1 - ctlR.y0 < 64, `${(hudR.y1 - hudR.y0).toFixed(0)}, ${(capR.y1 - capR.y0).toFixed(0)}, ${(ctlR.y1 - ctlR.y0).toFixed(0)} px`);
-    const brief = await page.eval(`document.querySelector('.hud-brief').textContent.replace(/\\s+/g, ' ').trim()`);
-    check(`${label}: the HUD bar has the km, the road, the target pace and the chip time`, (await page.eval(`document.querySelector('[data-hud="km"]').textContent`)).includes('4.8') && /\d:\d\d\/公里/.test(brief) && /\d+:\d\d:\d\d/.test(brief), brief);
+    check(`${label}: the HUD, the caption band, the controls and the minimap button do not overlap`, !overlaps(hudR, capR) && !overlaps(hudR, ctlR) && !overlaps(hudR, mmR) && !overlaps(capR, ctlR) && !overlaps(capR, mmR) && !overlaps(ctlR, mmR), JSON.stringify({ hudR, capR, ctlR, mmR }));
+    check(`${label}: the HUD is under 70 px, the caption band under 60 px, the controls under 64 px`, hudR.y1 - hudR.y0 < 70 && capR.y1 - capR.y0 < 60 && ctlR.y1 - ctlR.y0 < 64, `${(hudR.y1 - hudR.y0).toFixed(0)}, ${(capR.y1 - capR.y0).toFixed(0)}, ${(ctlR.y1 - ctlR.y0).toFixed(0)} px`);
+
+    // the HUD: one fixed block. Row 1 km and road, row 2 target pace, watch pace, grade and chip time. Nothing opens.
+    const brief = await textOf(page, '.hud-brief');
+    check(`${label}: the HUD has the km and the road, then the target pace, the watch pace, the grade and the chip time`,
+      (await textOf(page, '[data-hud="km"]')).includes('4.8') && (await textOf(page, '.road-short')).length > 1 && /目標.*\d:\d\d.*手錶.*\d:\d\d.*坡度.*%.*\d+:\d\d:\d\d/.test(brief), brief);
+    check(`${label}: the road shows without its note, in one line`, !(await textOf(page, '.road-short')).includes('（') && (await shown(page, '.road-short')) && !(await shown(page, '.road')));
+    check(`${label}: the link to the info page is small and in the bar`, (await shown(page, '.hud-pill')) && (await page.eval(`document.querySelector('.hud-pill').getBoundingClientRect().height`)) <= 32 && /index\.html/.test(await page.eval(`document.querySelector('.hud-pill').getAttribute('href')`)));
+    check(`${label}: the rest of the HUD (stations, headline, deck) and the old open-and-close bits are gone`, !(await shown(page, '#hud .stats')) && !(await shown(page, '#hud .aid')) && !(await shown(page, '#hud .headline')) && !(await shown(page, '#hud .hud-body')) && (await page.eval(`!document.querySelector('.hud-caret') && !document.querySelector('.cap-line') && !document.querySelector('.cap-pill')`)));
+    // the caption band: the action in large type, the next reminder with its distance
+    check(`${label}: the caption band shows the short action with its icon, and the long caption is not shown`, (await shown(page, '.cap-band')) && !(await shown(page, '#captions .cap-wide')) && (await textOf(page, '.cap-act')) === '5K 水站：吃膠＋喝水' && (await shown(page, '.cap-badge svg')));
+    check(`${label}: the action is 17 px or more, the next line 14 px or more`, parseFloat(await styleOf(page, '.cap-act', 'fontSize')) >= 17 && parseFloat(await styleOf(page, '.cap-nxt-text', 'fontSize')) >= 14 && parseFloat(await styleOf(page, '.cap-chip', 'fontSize')) >= 14);
+    check(`${label}: the next line has the distance chip and the next reminder`, /^再 \d+ (公尺|公里)$/.test(await textOf(page, '.cap-chip')) && (await textOf(page, '.cap-nxt-text')).length > 3, `${await textOf(page, '.cap-chip')} | ${await textOf(page, '.cap-nxt-text')}`);
+    check(`${label}: an urgent cue (eat the gel) has its own tone and icon`, (await page.eval(`document.querySelector('#captions').dataset.tone + '/' + document.querySelector('#captions').dataset.icon`)) === 'urgent/gel' && (await styleOf(page, '#captions', 'borderTopWidth')) === '2px');
+    const nothingCut = await clipped(page);
+    check(`${label}: nothing is cut off in the band or in the HUD row`, !nothingCut.act && !nothingCut.next && !nothingCut.brief, JSON.stringify(nothingCut));
+    check(`${label}: the aid sign hangs under the HUD`, await page.eval(`(() => { const hud = document.querySelector('#hud').getBoundingClientRect().bottom; return [...document.querySelectorAll('.sign-big')].filter((e) => e.style.visibility === 'visible').every((e) => e.getBoundingClientRect().top >= hud); })()`));
     check(`${label}: the minimap is a small round button`, mmR.x1 - mmR.x0 <= 48 && mmR.y1 - mmR.y0 <= 48 && (await classOn(page, '#minimap', 'collapsed')), `${(mmR.x1 - mmR.x0).toFixed(0)} px`);
-    check(`${label}: the rest of the HUD, the full caption, the scrubber and the section jumps are hidden`, !(await shown(page, '#hud .stats')) && !(await shown(page, '#captions .cap-full')) && !(await shown(page, '[data-ctl="scrub"]')) && !(await shown(page, '[data-ctl="jumps"]')));
-    check(`${label}: the speed row and the view row are replaced by two buttons`, !(await shown(page, '[data-ctl="speeds"]')) && !(await shown(page, '[data-ctl="views"]')) && (await shown(page, '[data-ctl="speed-cycle"]')) && (await shown(page, '[data-ctl="view-cycle"]')) && (await shown(page, MORE)));
+    check(`${label}: the scrubber and the section jumps are hidden, and the speed row and the view row are replaced by two buttons`, !(await shown(page, '[data-ctl="scrub"]')) && !(await shown(page, '[data-ctl="jumps"]')) && !(await shown(page, '[data-ctl="speeds"]')) && !(await shown(page, '[data-ctl="views"]')) && (await shown(page, '[data-ctl="speed-cycle"]')) && (await shown(page, '[data-ctl="view-cycle"]')) && (await shown(page, MORE)));
     await shot(page, `compact-${tag}-default.png`);
+
+    // a tap on the HUD or on the caption band opens nothing
+    await tapSel(page, '#hud [data-hud="bar"]');
+    await tapSel(page, '.cap-band');
+    const none = await open_(page);
+    check(`${label}: a tap on the HUD or on the caption band opens nothing`, !none.hud && !none.cap && !none.ctl && !none.mm && !(await shown(page, '#hud .stats')), JSON.stringify(none));
 
     // the speed button and the view button go round
     const speed0 = (await state(page)).speed;
@@ -313,18 +347,10 @@ try {
     await settle(page, 300);
     check(`${label}: three taps bring the view round again`, (await state(page)).view === view0);
 
-    // each panel opens by a tap, one at a time, and the camera band does not move
-    await tapSel(page, HUD_BAR);
-    let o = await open_(page);
-    check(`${label}: a tap on the HUD bar opens the rest of the HUD`, o.hud && !o.cap && !o.ctl && !o.mm && (await shown(page, '#hud .stats')) && (await shown(page, '#hud .aid')));
-    await shot(page, `compact-${tag}-hud.png`);
-    await tapSel(page, CAP_LINE);
-    o = await open_(page);
-    check(`${label}: a tap on the caption strip opens the full caption and closes the HUD`, o.cap && !o.hud && (await shown(page, '#captions .cap-full')));
-    await shot(page, `compact-${tag}-caption.png`);
+    // the sheet of "更多" opens by a tap; it has the scrubber, the section jumps, the reset button and the site row
     await tapSel(page, MORE);
-    o = await open_(page);
-    check(`${label}: the "更多" button opens the sheet with the scrubber and the section jumps`, o.ctl && !o.cap && (await shown(page, '[data-ctl="scrub"]')) && (await shown(page, '[data-ctl="jumps"]')) && (await shown(page, '[data-ctl="reset-view"]')));
+    let o = await open_(page);
+    check(`${label}: the "更多" button opens the sheet with the scrubber, the section jumps and the site row`, o.ctl && (await shown(page, '[data-ctl="scrub"]')) && (await shown(page, '[data-ctl="jumps"]')) && (await shown(page, '[data-ctl="reset-view"]')) && (await shown(page, '[data-ctl="sheet"] .hud-site-body')) && (await shown(page, '[data-ctl="sheet"] .hud-target')));
     await shot(page, `compact-${tag}-sheet.png`);
     const sheetR = await rectOf('[data-ctl="sheet"]');
     check(`${label}: the sheet is on the screen`, sheetR.x0 >= -0.5 && sheetR.x1 <= W + 0.5 && sheetR.y0 >= 0 && sheetR.y1 <= H);
@@ -336,7 +362,7 @@ try {
     o = await open_(page);
     check(`${label}: the minimap button opens the minimap and closes the sheet`, o.mm && !o.ctl);
     const mmOpen = await rectOf('#minimap');
-    check(`${label}: the opened minimap is on the screen and clear of the HUD bar and the controls`, mmOpen.x0 >= 0 && mmOpen.x1 <= W && mmOpen.y1 <= H && !overlaps(mmOpen, hudR) && !overlaps(mmOpen, ctlR), JSON.stringify(mmOpen));
+    check(`${label}: the opened minimap is on the screen and clear of the HUD and the controls`, mmOpen.x0 >= 0 && mmOpen.x1 <= W && mmOpen.y1 <= H && !overlaps(mmOpen, hudR) && !overlaps(mmOpen, ctlR), JSON.stringify(mmOpen));
     await shot(page, `compact-${tag}-minimap.png`);
     const kmBefore = (await state(page)).km;
     const target = kmBefore > 30 ? 8 : 33;
@@ -350,34 +376,75 @@ try {
     check(`${label}: opening the panels did not move the camera band`, near(open2.band.bandTop, st.band.bandTop, 0.5) && near(open2.band.bandBottom, st.band.bandBottom, 0.5), JSON.stringify(open2.band));
 
     // a tap on the map puts everything away
-    await tapSel(page, HUD_BAR);
-    await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: W * 0.88, y: H * 0.5, id: 0 }] }); // on the map, away from the open panel
+    await tapSel(page, MORE);
+    await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: W * 0.4, y: hudR.y1 + 30, id: 0 }] }); // on the map, in the strip between the HUD and the open sheet
     await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await settle(page, 200);
     o = await open_(page);
-    check(`${label}: a tap on the map closes every panel`, !o.hud && !o.cap && !o.ctl && !o.mm, JSON.stringify(o));
-    // and a tap on the bar again closes it
-    await tapSel(page, HUD_BAR);
-    await tapSel(page, HUD_BAR);
-    check(`${label}: a second tap on the HUD bar closes it`, !(await open_(page)).hud);
+    check(`${label}: a tap on the map closes every panel`, !o.ctl && !o.mm, JSON.stringify(o));
+    await tapSel(page, MORE);
+    await tapSel(page, MORE);
+    check(`${label}: a second tap on "更多" closes the sheet`, !(await open_(page)).ctl);
+
+    // the cue changes: the band flashes once (and not at all for people who ask for less motion); a climb is urgent, with its own icon
+    await page.eval(`(() => { window.__flashes = 0; document.querySelector('#captions').addEventListener('animationstart', (e) => { if (e.animationName === 'cap-flash') window.__flashes++; }); })()`);
+    await page.eval('window.sim.seek(20.5, { animTime: 0.35 })');
+    await settle(page, 200);
+    check(`${label}: a new cue (the viaduct ramp) shows its short text, in the climb tone`, (await textOf(page, '.cap-act')) === '上匝道 0.3 公里：縮小步幅' && (await page.eval(`document.querySelector('#captions').dataset.tone + '/' + document.querySelector('#captions').dataset.icon`)) === 'urgent/climb');
+    check(`${label}: and the band flashed once`, (await page.eval('window.__flashes')) === 1, `${await page.eval('window.__flashes')} flashes`);
+    await page.eval('window.sim.seek(20.55, { animTime: 0.35 })');
+    await settle(page, 200);
+    check(`${label}: the same cue a few metres on does not flash again`, (await page.eval('window.__flashes')) === 1);
+    check(`${label}: the grade shows in colour on a climb, and not on the flat`, (await page.eval(`document.querySelector('.hud-brief [data-hud="grade"]').dataset.slope`)) === 'up' && (await styleOf(page, '.hud-brief [data-hud="grade"]', 'color')) !== (await styleOf(page, '.hud-brief [data-hud="watch"]', 'color')));
+    await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await page.eval('window.sim.seek(26.2, { animTime: 0.35 })');
+    await settle(page, 200);
+    check(`${label}: with reduced motion there is no flash animation, and the descent is not urgent`, (await styleOf(page, '#captions', 'animationName', '::after')) === 'none' && (await page.eval(`document.querySelector('#captions').dataset.tone`)) === 'info' && (await page.eval(`document.querySelector('.hud-brief [data-hud="grade"]').dataset.slope`)) === 'down');
+    await page.send('Emulation.setEmulatedMedia', { features: [] });
+    await shot(page, `compact-${tag}-descent.png`);
+
+    // along the whole course: no action and no next line is cut off, the band keeps its place, the sign stays under the HUD
+    let cut = 0;
+    let moved = 0;
+    let signOver = 0;
+    let firstCut = '';
+    const place0 = await rectOf('#captions');
+    for (let km = 0.4; km < 42.1; km += 1.1) {
+      await page.eval(`window.sim.seek(${km}, { animTime: 0.35 })`);
+      const c = await clipped(page);
+      if (c.act || c.next || c.brief) {
+        cut++;
+        firstCut ||= `${km.toFixed(1)} km: ${JSON.stringify(c)}`;
+      }
+      const r = await rectOf('#captions');
+      if (Math.abs(r.y0 - place0.y0) > 0.5 || Math.abs(r.y1 - place0.y1) > 0.5) moved++;
+      signOver += await page.eval(`(() => { const hud = document.querySelector('#hud').getBoundingClientRect().bottom; return [...document.querySelectorAll('.sign-big')].filter((e) => e.style.visibility === 'visible' && e.getBoundingClientRect().top < hud).length; })()`);
+    }
+    check(`${label}: along the whole course nothing is cut off`, cut === 0, firstCut || '39 positions');
+    check(`${label}: and the caption band never moves, and no aid sign reaches the HUD`, moved === 0 && signOver === 0, `${moved} moves, ${signOver} signs`);
     errsCheck(page, `the ${label} page`);
     await page.close();
   }
 
-  // the finish on a phone: the banner is in the bar, the picture is the show
-  page = await open({ mobile: true });
+  // the finish on a phone: the three times take the place of the values row, the picture is the show, the replay button takes the place of the link
+  page = await open({ size: [320, 568] });
   await page.eval('window.sim.seek(42.195, { animTime: 0.35 })');
   await settle(page, 1200);
   const pfin = await state(page);
   const finHud = await rectOf('#hud');
-  check('phone: at the finish the HUD shows the banner and stays under 140 px', (await shown(page, '[data-hud="finish"]')) && finHud.y1 - finHud.y0 < 140, `${(finHud.y1 - finHud.y0).toFixed(0)} px`);
-  check('phone: and the 3D view still has more than half of the height', freeFraction({ height: pfin.band.H, bandTop: pfin.band.bandTop, bandBottom: pfin.band.bandBottom }) > 0.5);
-  await shot(page, 'compact-phone-finish.png');
+  check('small phone: at the finish the HUD shows the three times and stays under 70 px', (await shown(page, '[data-hud="finish"]')) && /3:27:30.*3:28:30/.test(await textOf(page, '[data-hud="finish"]')) && finHud.y1 - finHud.y0 < 70, `${(finHud.y1 - finHud.y0).toFixed(0)} px`);
+  check('small phone: and the 3D view still has 60% of the height', freeFraction({ height: pfin.band.H, bandTop: pfin.band.bandTop, bandBottom: pfin.band.bandBottom }) >= 0.6, `${(freeFraction({ height: pfin.band.H, bandTop: pfin.band.bandTop, bandBottom: pfin.band.bandBottom }) * 100).toFixed(1)}%`);
+  check('small phone: the caption band congratulates, in the flag tone', (await textOf(page, '.cap-act')) === '抵達終點，完賽！' && (await page.eval(`document.querySelector('#captions').dataset.icon`)) === 'flag' && !(await shown(page, '.cap-nxt')));
+  const finClip = await clipped(page);
+  check('small phone: and nothing is cut off at the finish', !finClip.act && !finClip.brief && !(await page.eval(`(() => { const r = document.querySelector('.finish-times'); return r.scrollWidth > r.clientWidth + 1; })()`)));
+  await shot(page, 'compact-small-finish.png');
+  await settle(page, 11500);
+  check('small phone: after the show the replay button takes the place of the link, in the same bar', (await shown(page, '[data-hud="replay"]')) && !(await shown(page, '.hud-pill')) && (await rectOf('#hud')).y1 - (await rectOf('#hud')).y0 < 70);
   await page.close();
 
   // a wide screen keeps the full panels
   page = await open();
-  check('desktop: the compact layout is off and every panel is the full one', !(await classOn(page, 'body', 'compact')) && (await shown(page, '#hud .stats')) && (await shown(page, '#captions .cap-full')) && (await shown(page, '[data-ctl="speeds"]')) && (await shown(page, '[data-ctl="jumps"]')) && !(await shown(page, '[data-ctl="more"]')) && !(await shown(page, '#captions [data-cap="line"]')) && !(await classOn(page, '#minimap', 'collapsed')));
+  check('desktop: the compact layout is off and every panel is the full one', !(await classOn(page, 'body', 'compact')) && (await shown(page, '#hud .stats')) && (await shown(page, '#captions .cap-wide')) && !(await shown(page, '#captions .cap-band')) && !(await shown(page, '.hud-brief')) && (await shown(page, '[data-ctl="speeds"]')) && (await shown(page, '[data-ctl="jumps"]')) && !(await shown(page, '[data-ctl="more"]')) && !(await classOn(page, '#minimap', 'collapsed')));
   await page.close();
 
   // ---------------- the finish: banner, fireworks, replay ----------------

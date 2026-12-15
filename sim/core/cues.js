@@ -2,8 +2,12 @@
 // (strategy points, bottlenecks, aid stations and the fuel plan, grades, goal checkpoints, landmarks, cheer spots).
 // Pure functions. The wording comes from the data files; this module only cuts and joins it.
 import { formatTime } from '../../src/domain/time.js';
-import { distanceText } from './hud-model.js';
-import { stationSpec, captionText } from './aid-signs.js';
+import { distanceText, NOTABLE_GRADE_PCT } from './hud-model.js';
+import { stationSpec, captionText, planText } from './aid-signs.js';
+import { abbreviate } from './text-fit.js';
+import { phoneForm, plainForm } from './cue-short.js';
+
+export { abbreviate };
 
 export const PRIORITY = { turnaround: 0, final: 0, strategy: 1, bottleneck: 2, aid: 3, checkpoint: 4, grade: 5, landmark: 6, cheer: 7, general: 9 };
 export const MAX_NOW_CHARS = 52;
@@ -14,27 +18,6 @@ const HOLD_KM = { min: 0.3, max: 0.9 }; // how long a place-bound cue stays as "
 const ROTATE_KM = 0.9; // a general note changes after this many km
 
 const LEADING_KM = /^(?:約\s*)?(\d+(?:\.\d+)?)(?:\s*[~～–-]\s*(\d+(?:\.\d+)?))?\s*(?:公里|K|km)\s*/i;
-
-/** Cut a long sentence at sentence or clause ends so that it fits max characters. */
-export function abbreviate(text, max) {
-  const clean = text.replace(/\s+/g, ' ').trim();
-  if (clean.length <= max) return clean;
-  const pieces = clean.split(/(?<=[。；！？])/).filter(Boolean);
-  let out = '';
-  for (const piece of pieces) {
-    if ((out + piece).length > max) break;
-    out += piece;
-  }
-  if (!out) {
-    const clauses = pieces[0].split(/(?<=[，、])/).filter(Boolean);
-    for (const clause of clauses) {
-      if ((out + clause).length > max) break;
-      out += clause;
-    }
-  }
-  if (!out) out = clean.slice(0, max - 1);
-  return out.replace(/[，、；：\s]+$/, '').replace(/。$/, '');
-}
 
 /** Text that cannot stand without its km phrase ("14.1 公里後全馬走…", "26.8 公里是 180 度折返"). */
 const NEEDS_KM_PHRASE = /^(後|起|是|有|在|往|轉向|的|開始|檢查|（)/;
@@ -121,23 +104,24 @@ export function buildCues({ strategy, course, fuel, plan, landmarks = [], cheerS
   }
   for (const s of fuel.stations) {
     // The same contents as the sign over the station, and the caption comes before the table, so the runner can choose in time.
-    cues.push(cue('aid', Math.max(0, s.km - AID_APPROACH_KM), s.km + 0.1, captionText(stationSpec(s)), { stationKm: s.km, gel: s.gel, whole: true }));
+    cues.push(cue('aid', Math.max(0, s.km - AID_APPROACH_KM), s.km + 0.1, captionText(stationSpec(s)), { stationKm: s.km, gel: s.gel, planText: planText(stationSpec(s)), whole: true }));
   }
   const goal = plan.goals?.A;
   for (const c of goal?.checkpoints ?? []) {
-    const label = `A 目標 ${formatTime(c.cumChipSec)}`;
+    const timeText = formatTime(c.cumChipSec);
+    const label = `A 目標 ${timeText}`;
     const km = Number(c.km.toFixed(1));
     const same = cues.find((x) => x.kind === 'strategy' && Math.abs(x.km - c.km) <= 0.05 && /檢查/.test(x.text));
-    if (same) same.text = `${km} 公里檢查點（${label}）：${same.text.replace(/^.*?檢查[：:]?/, '')}`;
-    else cues.push(cue('checkpoint', c.km, c.km + 0.2, `${km} 公里檢查點：${label}`));
+    if (same) Object.assign(same, { text: `${km} 公里檢查點（${label}）：${same.text.replace(/^.*?檢查[：:]?/, '')}`, timeText });
+    else cues.push(cue('checkpoint', c.km, c.km + 0.2, `${km} 公里檢查點：${label}`, { timeText }));
   }
   for (const g of course.grades) {
-    if (Math.abs(g.gradePct) < 2 || strategyAt(g.fromKm, 0.25)) continue;
-    cues.push(cue('grade', g.fromKm, g.toKm, `${g.gradePct > 0 ? '上坡' : '下坡'}：${g.name}，約 ${Math.abs(g.gradePct)}%`));
+    if (Math.abs(g.gradePct) < NOTABLE_GRADE_PCT || strategyAt(g.fromKm, 0.25)) continue;
+    cues.push(cue('grade', g.fromKm, g.toKm, `${g.gradePct > 0 ? '上坡' : '下坡'}：${g.name}，約 ${Math.abs(g.gradePct)}%`, { gradePct: g.gradePct, placeName: g.name }));
   }
   for (const t of turnarounds) {
     if (strategyAt(t.km, 0.6)) continue;
-    cues.push(cue('turnaround', t.km - 0.05, t.km + 0.15, `${t.kind === 'turnaround' ? '折返點' : '水門'}：${t.name}`));
+    cues.push(cue('turnaround', t.km - 0.05, t.km + 0.15, `${t.kind === 'turnaround' ? '折返點' : '水門'}：${t.name}`, { turnKind: t.kind, placeName: t.name }));
   }
   const total = course.distanceKm;
   cues.push(cue('final', total - 1, total, '最後 1 公里'));
@@ -147,6 +131,7 @@ export function buildCues({ strategy, course, fuel, plan, landmarks = [], cheerS
   }
   for (const s of cheerSpots) cues.push(cue('cheer', s.fromKm, Math.min(s.toKm, s.fromKm + 0.8), `加油區：${s.name}`, { cheerId: s.id }));
 
+  for (const c of cues) Object.assign(c, phoneForm(c)); // short, brief, tone, icon: the phone caption band reads these
   return cues.sort((a, b) => a.km - b.km || a.priority - b.priority);
 }
 
@@ -158,11 +143,12 @@ function holdEnd(c) {
 }
 
 /** The caption at the finish line, while the fireworks go off. */
-export const FINISH_CAPTION = { now: { text: '抵達終點，恭喜完賽！', kind: 'final' }, next: null };
+export const FINISH_CAPTION = { now: { text: '抵達終點，恭喜完賽！', kind: 'final', short: '抵達終點，完賽！', brief: '抵達終點', bare: '抵達終點', tone: 'urgent', icon: 'flag' }, next: null };
 
 /**
  * What to show at km.
- * @returns {{ now: { text, kind } | null, next: { text, kind, distKm, distText } | null }}
+ * @returns {{ now: { text, kind, short, tone, icon } | null, next: { text, kind, short, brief, bare, tone, icon, distKm, distText } | null }}
+ *   text is the long form (wide screens); short, brief, tone and icon are for the phone band (see cue-short.js)
  */
 export function captionAt(cues, km, { fallback = '' } = {}) {
   const active = cues.filter((c) => isPlace(c) && km >= c.km - 1e-9 && km <= holdEnd(c));
@@ -185,8 +171,13 @@ export function captionAt(cues, km, { fallback = '' } = {}) {
 
   const nextText = (c) => (c.whole ? abbreviate(`${c.stationKm} 公里水站${c.gel ? '：吃膠' : ''}`, MAX_NEXT_CHARS) : abbreviate(c.text, MAX_NEXT_CHARS));
   const distOf = (c) => (c.stationKm ?? c.km) - km; // the distance to the place, not to the start of a caption that leads it
+  const form = (c) => ({ short: c.short, tone: c.tone, icon: c.icon });
   return {
-    now: now ? { text: now.whole ? now.text : abbreviate(now.text, MAX_NOW_CHARS), kind: now.kind } : fallback ? { text: fallback, kind: 'general' } : null,
-    next: nextCue ? { text: nextText(nextCue), kind: nextCue.kind, distKm: distOf(nextCue), distText: `再 ${distanceText(distOf(nextCue))}` } : null,
+    now: now
+      ? { text: now.whole ? now.text : abbreviate(now.text, MAX_NOW_CHARS), kind: now.kind, ...form(now) }
+      : fallback
+        ? { text: fallback, kind: 'general', ...plainForm(fallback) }
+        : null,
+    next: nextCue ? { text: nextText(nextCue), kind: nextCue.kind, ...form(nextCue), brief: nextCue.brief, bare: nextCue.bare, distKm: distOf(nextCue), distText: `再 ${distanceText(distOf(nextCue))}` } : null,
   };
 }

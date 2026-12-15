@@ -19,15 +19,20 @@
     <div class="km-block"><span class="km" data-hud="km">0.00</span><span class="km-unit">公里</span></div>
     <div class="where">
       <div class="road" data-hud="road">—</div>
+      <div class="road road-short" data-hud="roadShort">—</div>
       <div class="section"><i class="dot"></i><span data-hud="section">—</span></div>
     </div>
     <dl class="times">
       <div><dt>晶片時間</dt><dd data-hud="chip">0:00:00</dd></div>
       <div><dt>時鐘</dt><dd data-hud="clock">06:31:00</dd></div>
     </dl>
-    <i class="hud-caret" aria-hidden="true"></i>
   </div>
-  <p class="hud-brief"><span>目標配速 <b data-hud="pace">—</b>/公里</span><span>晶片時間 <b data-hud="chip">0:00:00</b></span></p>
+  <p class="hud-brief">
+    <span><i>目標<em>配速</em></i> <b data-hud="pace">—</b></span>
+    <span><i>手錶<em>配速</em></i> <b data-hud="watch">—</b></span>
+    <span><i>坡度</i> <b data-hud="grade" data-slope="flat">0%</b></span>
+    <span class="hb-chip" title="晶片時間"><b data-hud="chip">0:00:00</b></span>
+  </p>
   <div class="hud-body" data-hud="body">
     <dl class="stats">
       <div><dt>目標配速</dt><dd><span data-hud="pace">—</span><small>/公里</small></dd></div>
@@ -44,9 +49,9 @@
     <div class="finish" data-hud="finish" hidden>
       <b class="finish-title">完賽！</b>
       <dl class="finish-times">
-        <div><dt>晶片時間</dt><dd data-hud="finishChip">0:00:00</dd></div>
-        <div><dt>槍響時間</dt><dd data-hud="finishGun">0:00:00</dd></div>
-        <div><dt>抵達時鐘</dt><dd data-hud="finishClock">00:00:00</dd></div>
+        <div><dt>晶片<em>時間</em></dt><dd data-hud="finishChip">0:00:00</dd></div>
+        <div><dt>槍響<em>時間</em></dt><dd data-hud="finishGun">0:00:00</dd></div>
+        <div><dt><em>抵達</em>時鐘</dt><dd data-hud="finishClock">00:00:00</dd></div>
       </dl>
       <button type="button" class="replay" data-hud="replay" hidden>再放一次</button>
     </div>
@@ -71,13 +76,17 @@
 <div id="labels" class="labels" aria-hidden="true"></div>
 <div id="signs" class="signs" aria-hidden="true"></div>
 
-<div id="captions" class="captions" aria-live="off" data-kind="">
-  <div class="cap-line" data-cap="line">
-    <p class="cap-now" data-cap="now"></p>
-    <span class="cap-pill" data-cap="dist"></span>
-    <i class="cap-caret" aria-hidden="true"></i>
+<div id="captions" class="captions" aria-live="off" data-kind="" data-tone="info" data-icon="note">
+  <!-- phone: a fixed band. Line 1 is the action, in large type; line 2 is the next reminder with its distance. Nothing opens. -->
+  <div class="cap-band">
+    <span class="cap-badge" data-cap="icon" aria-hidden="true"></span>
+    <div class="cap-lines">
+      <p class="cap-act" data-cap="act"></p>
+      <p class="cap-nxt" data-cap="nxt-row" hidden><span class="cap-chip" data-cap="chip"></span><span class="cap-nxt-text" data-cap="nxt"></span></p>
+    </div>
   </div>
-  <div class="cap-full">
+  <!-- wide screens and recordings: the long text -->
+  <div class="cap-wide">
     <p class="cap-now" data-cap="now"></p>
     <p class="cap-next" data-cap="next-row" hidden><span class="cap-dist" data-cap="dist"></span><span data-cap="next"></span></p>
   </div>

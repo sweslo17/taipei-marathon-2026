@@ -101,9 +101,10 @@ export function createSigns(rootEl) {
     /**
      * @param {Array<{ spec, mode: 'big' | 'compact', distText?: string, distKm?: number, screen: { x, y } | null }>} items
      * @param {number} t the animation clock in seconds (the same clock as the running figures)
-     * @param {{ limitY?: number }} [frame] limitY: the big sign stays above this screen height (above the viewer's head tag)
+     * @param {{ limitY?: number, minTop?: number }} [frame] limitY: the big sign stays above this screen height (above the viewer's head tag);
+     *   minTop: its top edge stays under this screen height (under the HUD, on a phone)
      */
-    update(items, t, { limitY } = {}) {
+    update(items, t, { limitY, minTop } = {}) {
       const wanted = new Set(items.map((i) => `${i.spec.km}:${i.mode}`));
       for (const [key, n] of nodes) {
         if (!wanted.has(key)) {
@@ -134,7 +135,7 @@ export function createSigns(rootEl) {
           let y = s.y;
           if (item.mode === 'big') {
             // Stays on screen: sideways first, then down, away from the HUD and the caption, and above the viewer's head.
-            const spot = fitSign({ x, y, w, h }, { obstacles, viewW, lowestY: limitY ?? viewH * 0.55 });
+            const spot = fitSign({ x, y, w, h }, { obstacles, viewW, lowestY: limitY ?? viewH * 0.55, minTop });
             ({ x, y, scale } = spot);
             w *= scale;
             h *= scale;

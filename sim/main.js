@@ -42,7 +42,7 @@ import { createLabels } from './labels.js';
 import { createSigns } from './signs.js';
 import { createCaptions } from './captions.js';
 import { createCompactUi, classPanel } from './compact-ui.js';
-import { captionDock, isCompact, minimapBox as minimapBoxFor } from './core/screen-class.js';
+import { captionDock, isCompact, minimapBox as minimapBoxFor, runnerInBand as runnerInBandFor } from './core/screen-class.js';
 import { createControls } from './controls.js';
 import { createCameraControl } from './camera-control.js';
 import { createMinimap } from './minimap.js';
@@ -189,7 +189,7 @@ async function boot() {
   let animTime = 0; // seconds of running animation: advances only while the viewer moves
 
   const hud = createHud(document.getElementById('hud'));
-  if (!record) mountSiteUi(document.getElementById('hud'), { targetSec: plan.targetSec, query }); // the site bar: not in a recording
+  if (!record) mountSiteUi(document.getElementById('hud'), { targetSec: plan.targetSec, query }, document.querySelector('[data-ctl="sheet"]')); // the site bar: not in a recording
   hud.setNotice(notice);
   hud.onReplay(() => window.sim.replayShow());
   const captionsEl = document.getElementById('captions');
@@ -269,8 +269,6 @@ async function boot() {
   if (!record) {
     ui = createCompactUi({
       panels: {
-        hud: classPanel(hudEl, hud.bar, { label: '點一下看完整資訊' }),
-        captions: classPanel(captionsEl, captions.line, { label: '點一下看完整的提醒' }),
         controls: classPanel(document.getElementById('controls'), controls.moreButton),
         minimap: { isOpen: () => !minimap.isCollapsed(), set: (open) => minimap.setCollapsed(!open) },
       },
@@ -336,10 +334,11 @@ async function boot() {
   function updatePadding(eff) {
     if (!band) return;
     const frac = runnerScreenFraction(eff);
-    const key = `${frac.toFixed(4)}|${band.bandTop.toFixed(1)}|${band.bandBottom.toFixed(1)}|${band.H}`;
+    const runnerInBand = runnerInBandFor(screen()); // a phone's band is short: the runner stands lower, so that the aid sign and the "我" tag fit above
+    const key = `${frac.toFixed(4)}|${band.bandTop.toFixed(1)}|${band.bandBottom.toFixed(1)}|${band.H}|${runnerInBand}`;
     if (key === paddingKey) return;
     paddingKey = key;
-    stage.setPadding(lensShiftPadding({ runnerFrac: frac, viewportH: band.H, bandTop: band.bandTop, bandBottom: band.bandBottom, runnerInBand: 0.62 }));
+    stage.setPadding(lensShiftPadding({ runnerFrac: frac, viewportH: band.H, bandTop: band.bandTop, bandBottom: band.bandBottom, runnerInBand }));
   }
 
   /**
@@ -403,7 +402,7 @@ async function boot() {
       bandForFinish = sinceFinish !== null; // the panel is smaller at the finish: the free band for the camera is taller
       applyLayout();
     }
-    captions.render(sinceFinish === null ? captionAt(cues, km, { fallback: hudModel.headline }) : FINISH_CAPTION);
+    captions.render(sinceFinish === null ? captionAt(cues, km, { fallback: hudModel.headline }) : FINISH_CAPTION, { section: SECTION_COLORS[hudModel.sectionId] ?? FALLBACK_SECTION_COLOR });
     updateLabels(km);
     minimap.update(km);
     syncControls();
@@ -439,7 +438,8 @@ async function boot() {
         const eff = activeView();
         visibleM = Math.min(1200, Math.max(60, (FADE_END * farZ * Math.hypot(eff.backM, eff.heightM)) / foot.w));
       }
-      signs.update(projected.filter((p) => p.kind === 'sign'), animTime, { limitY: mine ? mine.y - ME_TAG_PX : undefined });
+      // On a phone the signs also stay under the HUD (the top of the free band).
+      signs.update(projected.filter((p) => p.kind === 'sign'), animTime, { limitY: mine ? mine.y - ME_TAG_PX : undefined, minTop: compactNow() ? band?.bandTop : undefined });
       labels.setObstacles([...obstacleRects, ...signs.rects()]);
       labels.update(projected.filter((p) => p.kind !== 'sign' && p.kind !== 'probe'));
     });

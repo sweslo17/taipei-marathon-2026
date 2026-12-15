@@ -2,9 +2,9 @@
 import { SECTION_COLORS, FALLBACK_SECTION_COLOR } from './core/palette.js';
 
 export function createHud(root) {
-  // A value can show in more than one place (the slim bar of a phone repeats the pace and the chip time): every node with the name gets it.
+  // A value can show in more than one place (the one-line values of a phone repeat the wide HUD's): every node with the name gets it.
   const all = (name) => [...root.querySelectorAll(`[data-hud="${name}"]`)];
-  const names = ['km', 'road', 'section', 'chip', 'clock', 'pace', 'watch', 'grade', 'deck', 'aid', 'aidGel', 'aidItems', 'cheer', 'callout', 'headline', 'progress', 'notice', 'finish', 'finishChip', 'finishGun', 'finishClock', 'replay', 'bar', 'body'];
+  const names = ['km', 'road', 'section', 'chip', 'clock', 'pace', 'watch', 'grade', 'deck', 'aid', 'aidGel', 'aidItems', 'cheer', 'callout', 'headline', 'progress', 'notice', 'finish', 'finishChip', 'finishGun', 'finishClock', 'replay', 'roadShort'];
   const copies = Object.fromEntries(names.map((n) => [n, all(n)]));
   const nodes = Object.fromEntries(names.map((n) => [n, copies[n][0]]));
   const cache = new Map();
@@ -19,6 +19,7 @@ export function createHud(root) {
     render(m, callouts) {
       setText('km', m.kmText);
       setText('road', m.road);
+      setText('roadShort', m.roadShort);
       setText('section', m.sectionName);
       root.style.setProperty('--sec', SECTION_COLORS[m.sectionId] ?? FALLBACK_SECTION_COLOR);
       setText('chip', m.chipText);
@@ -26,6 +27,7 @@ export function createHud(root) {
       setText('pace', m.paceText);
       setText('watch', m.watchPaceText);
       setText('grade', m.gradeText);
+      for (const node of copies.grade) node.dataset.slope = m.slope; // the phone row colours a climb and a descent
       setText('deck', m.deckText);
       nodes.deck.hidden = !m.deckText;
       setText('headline', m.headline);
@@ -79,10 +81,8 @@ export function createHud(root) {
         setText('finishClock', summary.clockText);
       }
       nodes.replay.hidden = !summary || !canReplay;
+      root.classList.toggle('can-replay', Boolean(summary) && canReplay); // a phone shows the button in place of the link to the info page
     },
-
-    /** The bar of the HUD (km and road): on a phone a tap on it opens the rest of the panel. */
-    bar: nodes.bar,
 
     /** Called when the viewer asks for the fireworks again. */
     onReplay(callback) {
