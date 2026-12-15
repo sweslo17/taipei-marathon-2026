@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>找不到頁面｜2026 臺北馬拉松</title>
+<style>
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #f4f3ef; color: #14171a; }
+main { padding: 24px; max-width: 28em; }
+h1 { margin: 0 0 8px; font-size: 1.4rem; }
+a { color: #0a5d8f; font-weight: 700; }
+@media (prefers-color-scheme: dark) { body { background: #101315; color: #eef0f2; } a { color: #6cc0ee; } }
+</style>
+</head>
+<body>
+<main>
+<h1>找不到這個頁面</h1>
+<p>網址可能打錯了。回到 <a id="home" href="./">2026 臺北馬拉松 配速與策略</a>，或直接開 <a id="sim" href="./sim/index.html">3D 試跑</a>。</p>
+</main>
+<script>
+// On a project page (user.github.io/repo/...) the site root is the first path segment. Without it the links stay relative.
+(function () {
+  var parts = location.pathname.split('/');
+  if (!/\.github\.io$/.test(location.hostname) || parts.length < 2 || !parts[1]) return;
+  var base = '/' + parts[1] + '/';
+  document.getElementById('home').href = base;
+  document.getElementById('sim').href = base + 'sim/index.html';
+})();
+</script>
+</body>
+</html>
