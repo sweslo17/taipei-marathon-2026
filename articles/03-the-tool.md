@@ -57,8 +57,6 @@
 - **第 1 km 擁擠成本**：經驗取值。信心：低。
 - **B、C 目標各慢 2%、4%**：經驗取值。信心：低。
 
-研究筆記和每個參數的出處都放在 GitHub 的 `research/` 資料夾。
-
 【作者補充：你和 AI 協作的過程中，印象最深的一個決定或修正】
 
 ## 限制
@@ -87,7 +85,7 @@
 
 **網站：** https://sweslo17.github.io/taipei-marathon-2026/
 
-**程式碼與研究筆記：** https://github.com/sweslo17/taipei-marathon-2026
+**程式碼：** https://github.com/sweslo17/taipei-marathon-2026
 
 ![示意插畫：沿著河岸的高架賽道](images/closing-03.png)
 
