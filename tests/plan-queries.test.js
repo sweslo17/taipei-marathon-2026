@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { course, params, weather } from './helpers.js';
 import { buildPlan, timeAtKm } from '../src/domain/pace-model.js';
-import { avgWatchPaceSec, stretch, gradeMarks, elevationAt } from '../src/domain/plan-queries.js';
+import { avgWatchPaceSec, stretch, gradeMarks, elevationAt, goalSecAtKm } from '../src/domain/plan-queries.js';
 
 const plan = (targetSec) => buildPlan({ targetSec }, course, params, weather);
 
@@ -68,4 +68,14 @@ test('elevationAt interpolates between course points and clamps at the ends', ()
   const b = course.elevation[11];
   assert.ok(Math.abs(elevationAt(course, (a.km + b.km) / 2) - (a.m + b.m) / 2) < 1e-9);
   assert.equal(elevationAt(course, a.km), a.m);
+});
+
+test('goalSecAtKm: goal A is the plan profile, B and C scale it like plan.goals, the finish is the goal target', () => {
+  const p = plan(12450);
+  for (const km of [1, 10, 21.0975, 30, 42.195]) assert.ok(Math.abs(goalSecAtKm(p, 'A', km) - timeAtKm(p, km)) < 1e-9);
+  for (const g of ['A', 'B', 'C']) {
+    for (const c of p.goals[g].checkpoints) assert.ok(Math.abs(goalSecAtKm(p, g, c.km) - c.cumChipSec) < 1e-6, `${g} ${c.km}`);
+    assert.ok(Math.abs(goalSecAtKm(p, g, course.distanceKm) - p.goals[g].targetSec) < 1e-6, `${g} finish`);
+  }
+  assert.throws(() => goalSecAtKm(p, 'D', 10), RangeError);
 });

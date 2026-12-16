@@ -1,13 +1,13 @@
 // Shared helpers for the article tools: load the project data, run the project's own model,
 // format numbers, and build plain SVG. No dependencies. Reads data/ and src/ but never writes there.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { ROOT } from './locations.mjs';
+import { esc, FONT } from './html.mjs';
 
-export const TOOLS_DIR = path.dirname(fileURLToPath(import.meta.url));
-export const ARTICLES_DIR = path.resolve(TOOLS_DIR, '..');
-export const ROOT = path.resolve(ARTICLES_DIR, '..');
-export const IMAGES_DIR = path.join(ARTICLES_DIR, 'images');
+export { TOOLS_DIR, ARTICLES_DIR, ROOT, IMAGES_DIR } from './locations.mjs';
+export { esc, FONT };
 
 const loadJson = (name) => JSON.parse(readFileSync(path.join(ROOT, 'data', name), 'utf8'));
 export const course = loadJson('course.json');
@@ -44,7 +44,6 @@ export const km = (x) => (Number.isInteger(x) ? String(x) : String(+x.toFixed(2)
 
 // ---------- SVG ----------
 
-export const FONT = "-apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Heiti TC', sans-serif";
 export const COLORS = {
   ink: '#1f2933',
   muted: '#5f6b76',
@@ -55,9 +54,6 @@ export const COLORS = {
   sections: ['#eef4fa', '#f3f7ee', '#fbeee6', '#eef3f8', '#f6f1fa'],
   sectionInk: ['#2d5d86', '#4d6b2e', '#a3461a', '#2f5b80', '#6b4a86'],
 };
-
-export const esc = (s) =>
-  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export function text(x, y, s, { size = 14, fill = COLORS.ink, anchor = 'start', weight = 400, extra = '' } = {}) {
   return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size}" fill="${fill}" text-anchor="${anchor}" font-weight="${weight}"${extra}>${esc(s)}</text>`;

@@ -15,23 +15,15 @@ body.view-band .band-view { display: block; width: 100%; max-width: 980px; margi
 .band-hint { margin-top: 10px; color: var(--ink-3); font-size: 0.8125rem; }
 .band-size, .band-legend { color: var(--ink-2); font-size: 0.9375rem; margin: 0 0 0.6em; }
 
-/* Style cards: one row that scrolls sideways on a phone and wraps on a wide screen. */
+/* Style cards: two per row on a phone, four on a wide screen. Nothing scrolls sideways. */
 .style-picker { margin: 14px 0 6px; }
 .style-set { margin: 0; padding: 0; border: 0; min-width: 0; }
 .style-set legend { padding: 0; margin-bottom: 6px; font-weight: 800; font-size: 0.9375rem; }
-.style-cards {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 2px 2px 10px;
-  scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
-}
+.style-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 2px; }
 @media (min-width: 900px) {
-  .style-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: visible; }
-  .style-card { width: auto; }
+  .style-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-.style-card { flex: none; width: 11.5rem; position: relative; display: block; cursor: pointer; scroll-snap-align: start; }
+.style-card { position: relative; display: block; min-width: 0; cursor: pointer; }
 /* The radio is visually hidden but stays in the tab order. The card face shows the state. */
 .style-card input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .style-face {
@@ -48,15 +40,13 @@ body.view-band .band-view { display: block; width: 100%; max-width: 980px; margi
 .style-card:hover .style-face { border-color: var(--line-strong); }
 .style-card input:checked + .style-face { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
 .style-card input:focus-visible + .style-face { outline: 2px solid var(--accent); outline-offset: 2px; }
-.style-preview { display: flex; justify-content: center; align-items: flex-start; min-height: 6rem; margin-bottom: 4px; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 6px 0; }
+.style-preview { display: flex; justify-content: center; align-items: flex-start; min-height: 6rem; margin-bottom: 4px; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 6px 0; overflow: hidden; }
 .style-preview svg { display: block; max-width: 100%; height: auto; }
 .style-name { font-weight: 800; font-size: 1rem; }
-.style-best { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.35; }
-.style-desc { color: var(--ink-3); font-size: 0.78rem; line-height: 1.4; }
-.style-floor { color: var(--ink-2); font-size: 0.78rem; line-height: 1.4; font-weight: 600; }
-.style-now { color: var(--ink-3); font-size: 0.75rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.style-purpose { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.4; }
+.style-now { margin-top: auto; color: var(--ink-3); font-size: 0.75rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .style-second { max-width: 26rem; margin: 10px 0; }
-.style-second select {
+.style-second select, .custom-panel select, .custom-panel input[type="text"] {
   width: 100%;
   min-height: 44px;
   padding: 8px 10px;
@@ -67,6 +57,30 @@ body.view-band .band-view { display: block; width: 100%; max-width: 980px; margi
   font: inherit;
 }
 .style-picker.has-error .style-face, .style-second.has-error select { border-color: var(--danger); }
+
+/* Options of the custom band. They wrap: one column on a phone, two on a wide screen. */
+.custom-panel { margin: 10px 0; padding: 10px 14px 12px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.custom-panel[hidden] { display: none; }
+.custom-panel legend { padding: 0 6px; font-weight: 800; font-size: 0.9375rem; }
+.custom-panel .field { margin: 0 0 10px; min-width: 0; }
+.custom-panel .field[hidden] { display: none; }
+.custom-panel fieldset { margin: 0 0 10px; padding: 0; border: 0; min-width: 0; }
+.custom-panel fieldset legend { padding: 0; margin-bottom: 4px; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+.custom-checks { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.custom-check { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 0.9375rem; cursor: pointer; }
+.custom-check input { width: 1.1rem; height: 1.1rem; margin: 0; }
+.custom-check input:disabled { cursor: not-allowed; }
+.custom-fit { margin: 8px 0 4px; padding: 8px 10px; border-left: 4px solid var(--line-strong); border-radius: 0 8px 8px 0; background: var(--bg); font-weight: 600; font-size: 0.9375rem; line-height: 1.45; }
+.custom-fit[data-level="good"] { border-left-color: var(--accent); }
+.custom-fit[data-level="slow"] { border-left-color: #b26a00; }
+.custom-fit[data-level="hard"], .custom-fit[data-level="fail"] { border-left-color: var(--danger); }
+.custom-fit[data-level="fail"] { background: var(--danger-soft); }
+.custom-panel .has-error input[type="text"] { border-color: var(--danger); }
+.custom-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 20px; }
+.custom-left, .custom-cols { min-width: 0; }
+@media (min-width: 720px) {
+  .custom-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
 
 /* ---------- Paper preview. Always white, like the paper. ---------- */
 .band-sheet {

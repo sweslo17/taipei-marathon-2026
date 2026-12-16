@@ -12,12 +12,13 @@
 
 | 頁面 | 網址 | 內容 |
 |---|---|---|
-| 配速與策略 | `index.html` | 輸入、摘要、逐公里配速、五個路段的策略、補給、意外狀況、天氣、賽前時程、資料來源，以及配速手環（五種樣式，可列印） |
+| 配速與策略 | `index.html` | 輸入、摘要、逐公里配速、五個路段的策略、補給、意外狀況、天氣、賽前時程、資料來源，以及配速手環（三種現成版型加自訂，可列印） |
 | 3D 試跑 | `sim/index.html` | 沿著賽道在 3D 地圖上跑一遍：路況提醒、水站、加油區、小地圖，可從任一公里開始 |
 
 - 輸入存在瀏覽器（localStorage 鍵 `taipei-marathon-2026:inputs:v1`）和網址上，兩個頁面讀同一份。換頁時網址會帶著目前的輸入，所以瀏覽器擋掉儲存時也一樣。
 - 3D 頁面接受 `?km=20.4`（起點公里）、`?view=chase|overview|low`（視角）、`?target=3:27:30`、`?speed=`、`?mode=tour`、`?play=1`。
 - 手環列印：在「配速與策略」頁按「列印手環」。
+- 手環的版型和自訂設定也存在網址上：`style`、`style2`（`key-points`、`every-km`、`minimal`、`custom`）、`wrist`（手腕圍 mm），以及自訂版的 `rows`（`km`、`5k`、`key`、`gel`、`list`）、`list`（公里清單，用 `_` 隔開）、`cols`（欄位字母 `k`、`a`、`b`、`p`、`g`、`n`）、`bw`（`28` 或 `40` mm）。不認得的值會改用預設值。
 
 ## 在本機使用
 
@@ -43,10 +44,14 @@ dist/
   sim/sim.js          3D 頁面的全部程式和資料（打包成一支）
   sim/sim.css
   data/*.json         3D 頁面執行時讀取的路線、地標、加油區
+  articles/0N.html    三篇文章的貼上頁面（貼到 Medium 用），和 articles/index.html
+  articles/images/    文章用的 PNG 圖片（只有 PNG）
   404.html, .nojekyll
 ```
 
-所有網址都是相對路徑，所以網站可以放在子路徑（`https://<user>.github.io/<repo>/`）。`docs/`、`research/`、`articles/`、`tests/`、`scripts/`、`out/` 不會進 `dist/`。
+所有網址都是相對路徑，所以網站可以放在子路徑（`https://<user>.github.io/<repo>/`）。`docs/`、`research/`、`tests/`、`scripts/`、`out/` 不會進 `dist/`。`articles/` 只有貼上頁面和 PNG 圖片進 `dist/articles/`，文章原稿、SVG 和工具不會進去。
+
+貼上頁面由文章的 Markdown 在建置時產生。文章不合格時（有表格、巢狀清單、`###` 以下的標題、半形波浪號或不是 PNG 的圖片），建置只印警告並略過這些頁面。部署用 `node scripts/build.mjs --strict`：有警告就失敗。細節見 `articles/README.md`。
 
 ### 部署
 
@@ -76,7 +81,7 @@ node scripts/check-sim-interaction.mjs                   # 3D 頁面的互動檢
 ```
 data/        賽道、補給站、參數（附來源與信心度）、策略文字、天氣、3D 用的路線
 src/domain/  配速模型、補給模型、輸入規格（純函式，沒有 DOM）
-src/views/   頁面區塊和手環樣式（只負責格式，不算配速）
+src/views/   頁面區塊和手環版型（只負責格式，不算配速）
 src/         組裝入口 main.js、網站地圖 site.js、儲存 persist.js
 sim/         3D 頁面。sim/core 是純函式，其餘是瀏覽器程式
 scripts/     建置、伺服器、錄影、路線產生

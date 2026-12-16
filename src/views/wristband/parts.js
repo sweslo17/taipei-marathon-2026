@@ -1,6 +1,5 @@
-// Building blocks shared by the wristband styles: which rows a band has, where the gels fall,
-// and the header and footer. Every number comes from the plan or fuel plan. Formatting only.
-import { timeAtKm } from '../../domain/pace-model.js';
+// Building blocks shared by every wristband: the viaduct range, the header and footer, colours and the
+// solid mark. Every number comes from the plan. Formatting only. Rows are in rows.js.
 import { avgWatchPaceSec } from '../../domain/plan-queries.js';
 import { km as kmText, time, pace } from '../format.js';
 import { text, rect } from './layout.js';
@@ -20,68 +19,6 @@ export function viaductRange(course) {
 }
 
 export const inRange = (range, km) => Boolean(range) && km >= range.fromKm - EPS && km <= range.toKm + EPS;
-
-// Marks closer than this (km) count as the same place.
-const SAME_PLACE_KM = 0.05;
-
-/** Sort marks by km and merge the ones at the same place. A tagged mark keeps its tag. */
-function mergeMarks(marks) {
-  const sorted = [...marks].sort((a, b) => a.km - b.km);
-  const out = [];
-  for (const m of sorted) {
-    const prev = out.at(-1);
-    if (prev && Math.abs(prev.km - m.km) < SAME_PLACE_KM) {
-      if (m.tag) prev.tag = m.tag;
-    } else out.push({ ...m });
-  }
-  return out;
-}
-
-/** Key points: every 5 km, the half marathon, the viaduct start and end, the finish. */
-export function keyMarks(course) {
-  const total = course.distanceKm;
-  const v = viaductRange(course);
-  const marks = [];
-  for (let k = 5; k < total - EPS; k += 5) marks.push({ km: k, tag: '' });
-  marks.push({ km: total / 2, tag: '半程' });
-  if (v) {
-    marks.push({ km: v.fromKm, tag: '環東起' });
-    marks.push({ km: v.toKm, tag: '環東終' });
-  }
-  marks.push({ km: total, tag: '終點' });
-  return mergeMarks(marks);
-}
-
-/** Every km, with the half marathon and the finish in their place. */
-export function kmMarks(course) {
-  const total = course.distanceKm;
-  const marks = [];
-  for (let k = 1; k < total - EPS; k++) marks.push({ km: k, tag: '' });
-  marks.push({ km: total / 2, tag: '半程' });
-  marks.push({ km: total, tag: '終點' });
-  return mergeMarks(marks);
-}
-
-/**
- * Gel kms that belong to each mark: the gels from that mark up to (not including) the next mark.
- * Gels before the first mark go to the first mark.
- */
-function assignGels(markKms, gelKm) {
-  return markKms.map((k, i) => {
-    const next = markKms[i + 1];
-    return gelKm.filter((g) => (i === 0 || g >= k - EPS) && (next === undefined || g < next - EPS));
-  });
-}
-
-/** Marks with the chip time, the viaduct flag and the gels of the row. */
-export function withTimes(marks, plan, fuel, course) {
-  const v = viaductRange(course);
-  const gels = assignGels(marks.map((m) => m.km), fuel.gelKm);
-  return marks.map((m, i) => ({ ...m, sec: timeAtKm(plan, m.km), inViaduct: inRange(v, m.km), gelKm: gels[i] }));
-}
-
-/** The twelve key rows of the "key points" band. */
-export const keyRows = (plan, fuel, course) => withTimes(keyMarks(course), plan, fuel, course);
 
 // Header tiers, most generous first: height in mm, target time size, pace line size (pt).
 export const HEAD_TIERS = [

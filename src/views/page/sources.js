@@ -11,7 +11,7 @@ const NOTES = [
   { file: '04-weather.md', title: '04 天氣', about: '預報、歷年同期天氣' },
   { file: '05-fueling-contingency.md', title: '05 補給與意外', about: '補給規則和意外狀況決策表' },
   { file: '06-tech-feasibility.md', title: '06 技術可行性', about: '手錶、匯出和 3D 的可行性' },
-  { file: '07-wristband-layouts.md', title: '07 手環版型', about: '手環的版面研究和五種樣式的依據' },
+  { file: '07-wristband-layouts.md', title: '07 手環版型', about: '手環的版面研究和各版型的依據' },
 ];
 
 /** Articles of the series. They are written in articles/ and linked here once they are published. */

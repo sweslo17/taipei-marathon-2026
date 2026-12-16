@@ -199,9 +199,13 @@ export class Page {
     return r.result.value;
   }
 
-  /** @returns {Promise<Buffer>} */
-  async screenshot({ format = 'png', quality = 92 } = {}) {
-    const { data } = await this.send('Page.captureScreenshot', { format, ...(format === 'jpeg' ? { quality } : {}), fromSurface: true });
+  /**
+   * @param {{ format?: 'png'|'jpeg', quality?: number, clip?: { x: number, y: number, width: number, height: number, scale: number } }} [opts]
+   *   clip: only this rectangle of the page, in CSS pixels
+   * @returns {Promise<Buffer>}
+   */
+  async screenshot({ format = 'png', quality = 92, clip } = {}) {
+    const { data } = await this.send('Page.captureScreenshot', { format, ...(format === 'jpeg' ? { quality } : {}), ...(clip ? { clip } : {}), fromSurface: true });
     return Buffer.from(data, 'base64');
   }
 

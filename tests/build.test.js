@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -141,12 +141,33 @@ test('build: the info page is one self-contained file that runs without network'
   });
 });
 
-test('build: the site folder holds the two pages, their assets and the data, and nothing else', () => {
+const inArticles = (f) => f.startsWith('articles/');
+
+test('build: the site folder holds the two pages, their assets and the data, and the article files', () => {
   withSite(({ files }) => {
-    assert.deepEqual(files, ['.nojekyll', '404.html', 'data/cheer-spots.json', 'data/landmarks.json', 'data/route.geojson', 'index.html', 'sim/index.html', 'sim/sim.css', 'sim/sim.js']);
-    for (const f of files) {
+    assert.deepEqual(files.filter((f) => !inArticles(f)), ['.nojekyll', '404.html', 'data/cheer-spots.json', 'data/landmarks.json', 'data/route.geojson', 'index.html', 'sim/index.html', 'sim/sim.css', 'sim/sim.js']);
+    for (const f of files.filter((x) => !inArticles(x))) {
       const top = f.split('/')[0];
-      assert.ok(!['docs', 'out', 'research', 'tests', 'scripts', 'articles', 'src', 'node_modules'].includes(top), `${f} must not be published`);
+      assert.ok(!['docs', 'out', 'research', 'tests', 'scripts', 'src', 'node_modules'].includes(top), `${f} must not be published`);
+    }
+  });
+});
+
+/** The PNG files under a folder, as paths relative to it. */
+const pngsUnder = (dir) =>
+  readdirSync(dir, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => f.endsWith('.png')).sort();
+
+test('build: under articles/ only the paste pages and the PNG images go out, never drafts, SVG or tools', () => {
+  withSite(({ files, outDir }) => {
+    const mine = files.filter(inArticles).map((f) => f.slice('articles/'.length));
+    const pages = mine.filter((f) => !f.startsWith('images/'));
+    for (const f of pages) assert.match(f, /^(\d\d|index)\.html$/, `${f} is a paste page`);
+    const images = mine.filter((f) => f.startsWith('images/')).map((f) => f.slice('images/'.length));
+    assert.deepEqual(images, pngsUnder(path.join(ROOT, 'articles', 'images')));
+    for (const f of mine) assert.doesNotMatch(f, /\.(md|svg|mjs|json)$|^tools\/|^tables-src\//);
+    for (const f of pages) {
+      const html = readFileSync(path.join(outDir, 'articles', f), 'utf8');
+      assert.match(html, /<meta name="robots" content="noindex">/);
     }
   });
 });
@@ -205,7 +226,7 @@ test('build: a second build replaces the first, a folder that is not build outpu
     writeFileSync(path.join(outDir, 'sim', 'stale.js'), 'old');
     const again = build({ root: ROOT, outDir });
     assert.ok(!existsSync(path.join(outDir, 'sim', 'stale.js')), 'a stale file is removed');
-    assert.equal(again.files.length, 9);
+    assert.equal(again.files.filter((f) => !inArticles(f)).length, 9);
     const other = path.join(dir, 'mine');
     mkdirSync(other);
     writeFileSync(path.join(other, 'notes.txt'), 'keep me');

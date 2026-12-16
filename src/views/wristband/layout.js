@@ -3,6 +3,7 @@
 // A style turns the plan into a Layout: a flat list of items placed in mm inside the content box
 // (0..widthMm by 0..contentMm). The renderer draws the items. checkLayout finds clipped or
 // overlapping items, so every style gets the same checks and the same "does it fit" test.
+// fit() takes candidate sizes, the most generous first, and keeps the first one that passes.
 import { ptToMm, textWidthMm, MAX_BAND_WIDTH_MM } from './geometry.js';
 
 const TOL = 1e-6;
@@ -12,7 +13,8 @@ const TEXT_GAP_MM = 0.05;
 /**
  * A text cell. The text sits inside the box x, y, w, h: aligned left (start), right (end) or centre
  * (middle), and centred vertically. h must be at least one line high (ptToMm(pt)).
- * role: 'time' cumulative clock time on a row, 'pace' a pace or pace delta, 'label' km or place name,
+ * role: 'time' cumulative clock time of goal A on a row, 'timeB' the same for goal B, 'pace' a pace or pace delta,
+ *       'label' km or place name,
  *       'mark' a symbol on a solid block, 'head' the target time in the header, 'fine' other header and footer text.
  * bg: fills the whole box behind the text (a solid block).
  */
@@ -69,20 +71,24 @@ function inkBox(t) {
 
 const overlaps = (a, b, gap) => a[0] < b[2] + gap && b[0] < a[2] + gap && a[1] < b[3] + gap && b[1] < a[3] + gap;
 
+const CLOCK_ROLES = new Set(['time', 'timeB']);
+
 /**
  * Build a Layout from items. minPt is the smallest type on the strip, minTimePt the smallest clock time.
+ * `meta` carries extra facts about how the strip was built (see band-builder.js) and is copied onto the Layout.
  */
-export function makeLayout({ styleId, widthMm, contentMm, items, rowCount = 0 }) {
+export function makeLayout({ styleId, widthMm, contentMm, items, rowCount = 0, meta = {} }) {
   const texts = items.filter((i) => i.type === 'text');
   const min = (list) => (list.length ? Math.min(...list.map((t) => t.pt)) : Infinity);
   return {
+    ...meta,
     styleId,
     widthMm,
     contentMm,
     items,
     rowCount,
     minPt: min(texts),
-    minTimePt: min(texts.filter((t) => t.role === 'time')),
+    minTimePt: min(texts.filter((t) => CLOCK_ROLES.has(t.role))),
   };
 }
 
@@ -117,9 +123,20 @@ export function checkLayout(layout) {
 }
 
 /**
+ * A strip cannot be made. reason 'size': no size step gives a Layout that checkLayout accepts (too much content
+ * for the strip). reason 'empty': the configuration has no rows.
+ */
+export class FitError extends RangeError {
+  constructor(message, reason = 'size') {
+    super(message);
+    this.reason = reason;
+  }
+}
+
+/**
  * Try the size steps from the most generous to the tightest. `build(step)` returns a Layout.
  * Returns the first Layout that checkLayout accepts, with its step number.
- * @throws {RangeError} when no step fits
+ * @throws {FitError} when no step fits
  */
 export function fit(steps, build, what = 'layout') {
   let last = [];
@@ -128,5 +145,5 @@ export function fit(steps, build, what = 'layout') {
     last = checkLayout(layout);
     if (last.length === 0) return { ...layout, step: i };
   }
-  throw new RangeError(`no ${what} fits: ${last.slice(0, 3).join('; ')}`);
+  throw new FitError(`no ${what} fits: ${last.slice(0, 3).join('; ')}`);
 }

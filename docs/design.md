@@ -80,7 +80,7 @@ src/export/              匯出層
   fit-workout.js         Garmin 訓練檔（備用方案）
 src/site.js              網站地圖：兩個頁面的相對網址、輸入帶進網址的方式（純函式）
 sim/                     3D 試跑頁面（sim/core 是純函式）。與資訊頁共用輸入規格、persist.js 和網站列
-scripts/build.mjs        建置整個網站到 dist/：index.html（單一檔案，file:// 可開）、sim/（打包成 sim.js）、data/、404.html（無相依套件）
+scripts/build.mjs        建置整個網站到 dist/：index.html（單一檔案，file:// 可開）、sim/（打包成 sim.js）、data/、articles/（貼上頁面和 PNG 圖片）、404.html（無相依套件）
 scripts/update-weather.mjs  重抓 open-meteo，寫 data/weather.json
 tests/                   node --test，只測領域層
 ```

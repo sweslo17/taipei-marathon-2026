@@ -4,11 +4,14 @@
 //   dist/index.html        the info page: one self-contained file (CSS, JS modules and JSON inlined), also opens from file://
 //   dist/sim/index.html    the 3D page, with sim/sim.css and sim/sim.js (all its modules and the JSON bundled into one script)
 //   dist/data/*.json       the three files the 3D page fetches at run time (the URLs are in sim/config.js, relative to sim/)
+//   dist/articles/         the article pages to paste into Medium (01.html ...) and the PNG images they use (articles/images/)
 //   dist/404.html          a short page with a link home
 //   dist/.nojekyll         tells GitHub Pages to serve the files as they are
 //
 // Every URL in the output is relative, so the site works under a sub-path (https://<user>.github.io/<repo>/) and from file://.
-// Nothing outside src/, sim/ and the data files is copied: research notes, articles, tests, scripts and the official PDFs stay out.
+// Nothing outside src/, sim/, the data files and the articles' paste pages and PNG images is copied: research notes,
+// article drafts, tests, scripts and the official PDFs stay out.
+// An article that leaves the Markdown subset (a table, a nested list ...) gives a warning and no pages. --strict makes it an error.
 //
 // The templates mark what to build with attributes:
 //   <link rel="stylesheet" href="./a.css" data-inline>             -> <style>...</style>          (src/index.html)
@@ -21,6 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './bundle.mjs';
 import { createArgs } from './lib/args.mjs';
+import { articleSiteFiles, ArticleCheckError } from './lib/article-site.mjs';
 import { ROUTE_URL, LANDMARKS_URL, CHEER_URL } from '../sim/config.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -114,7 +118,7 @@ a { color: #0a5d8f; font-weight: 700; }
 `;
 }
 
-const OUTPUT_ENTRIES = new Set(['index.html', '404.html', '.nojekyll', 'sim', 'data']); // what a build puts at the top of dist/
+const OUTPUT_ENTRIES = new Set(['index.html', '404.html', '.nojekyll', 'sim', 'data', 'articles']); // what a build puts at the top of dist/
 
 /** Remove the old output. Only a folder that holds nothing but build output goes, and never the project itself. */
 function clean(outDir, root) {
@@ -134,13 +138,15 @@ function listFiles(dir, base = dir) {
 
 /**
  * Build the site.
- * @param {{ root?: string, outDir?: string }} [opts] outDir is relative to root unless it is absolute
- * @returns {{ outDir: string, files: string[], infoHtml: string, simHtml: string }}
+ * @param {{ root?: string, outDir?: string, strict?: boolean }} [opts] outDir is relative to root unless it is absolute.
+ *   strict: an article that fails the check stops the build (otherwise it is a warning in the result).
+ * @returns {{ outDir: string, files: string[], infoHtml: string, simHtml: string, warnings: string[] }}
  */
-export function build({ root = ROOT, outDir = 'dist' } = {}) {
+export function build({ root = ROOT, outDir = 'dist', strict = false } = {}) {
   const out = path.resolve(root, outDir);
   const infoHtml = buildInfoPage({ root });
   const sim = buildSimPage({ root });
+  const articles = articleSiteFiles({ root, strict });
 
   clean(out, root);
   const write = (rel, text) => {
@@ -156,17 +162,31 @@ export function build({ root = ROOT, outDir = 'dist' } = {}) {
     mkdirSync(path.dirname(target), { recursive: true });
     copyFileSync(path.join(root, rel), target);
   }
+  for (const f of articles.files) {
+    if (f.text !== undefined) write(f.rel, f.text);
+    else {
+      mkdirSync(path.dirname(path.join(out, f.rel)), { recursive: true });
+      copyFileSync(f.from, path.join(out, f.rel));
+    }
+  }
   write('404.html', notFoundPage());
   write('.nojekyll', '');
-  return { outDir: out, files: listFiles(out).sort(), infoHtml, simHtml: sim.html };
+  return { outDir: out, files: listFiles(out).sort(), infoHtml, simHtml: sim.html, warnings: articles.warnings };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = createArgs();
-  const { outDir, files } = build({ outDir: args.get('out', 'dist') });
-  for (const f of files) {
-    const bytes = readFileSync(path.join(outDir, f)).length;
-    console.log(`  ${f.padEnd(28)} ${(bytes / 1024).toFixed(0).padStart(5)} KB`);
+  try {
+    const { outDir, files, warnings } = build({ outDir: args.get('out', 'dist'), strict: args.flag('strict') });
+    for (const w of warnings) console.warn(`warning: ${w}`);
+    for (const f of files) {
+      const bytes = readFileSync(path.join(outDir, f)).length;
+      console.log(`  ${f.padEnd(28)} ${(bytes / 1024).toFixed(0).padStart(5)} KB`);
+    }
+    console.log(`wrote ${files.length} files to ${path.relative(process.cwd(), outDir) || '.'}`);
+  } catch (e) {
+    if (!(e instanceof ArticleCheckError)) throw e;
+    console.error(`error (--strict): ${e.message}`);
+    process.exit(1);
   }
-  console.log(`wrote ${files.length} files to ${path.relative(process.cwd(), outDir) || '.'}`);
 }

@@ -7,6 +7,17 @@ const EPS = 1e-9;
 export const avgWatchPaceSec = (plan) => plan.avgPaceSec / plan.watchFactor;
 
 /**
+ * Cumulative chip time at km for goal 'A', 'B' or 'C'. The plan scales its A profile by each goal's target
+ * (the same ratio as plan.goals[].checkpoints), so a goal's time at any km follows from the plan alone.
+ * @throws {RangeError} for an unknown goal
+ */
+export function goalSecAtKm(plan, goal, km) {
+  const g = plan.goals?.[goal];
+  if (!g) throw new RangeError(`unknown goal: ${goal}`);
+  return (timeAtKm(plan, km) * g.targetSec) / plan.targetSec;
+}
+
+/**
  * The part of the race between two distances.
  * paceSec is per course km (what the km markers show). watchPaceSec is the same pace as the watch
  * shows it. deltaVsAvgSec is the pace minus the race average pace: positive means slower.
