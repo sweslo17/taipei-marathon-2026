@@ -8,7 +8,7 @@
 
 圖片放在 `articles/images/`。文章用相對路徑 `images/<檔名>.png` 引用圖片，而且只引用 PNG。
 
-**目前只剩 3 張封面（`cover-01/02/03.png`）還沒有。** 社群圖卡已經有程式產生的版本（見「社群圖卡」），作者可以用 AI 工具另做一版來取代。
+**3 張封面（`cover-0N.png`）和 3 張文末插畫（`closing-0N.png`）都已經完成。** 社群圖卡已經有程式產生的版本（見「社群圖卡」），作者可以用 AI 工具另做一版來取代。
 
 來源類型：
 
@@ -21,18 +21,18 @@
 
 | 檔名 | 文章 | 類型 | 狀態 |
 |---|---|---|---|
-| cover-01.png | 01 | (c) | **待生成** |
+| cover-01.png | 01 | (c) | 已完成（作者用 AI 工具生成，1672 × 941） |
 | card-01.png | 01 | (c) 或 (d) | 已有程式版本（1200 × 630）。AI 版本待作者決定 |
 | elevation-sections.svg / .png | 01 | (b) | 已完成（PNG 1600 px 寬） |
 | pace-curve-330.svg / .png | 01 | (b) | 已完成（PNG 1600 px 寬） |
 | wind-sections-330.svg / .png | 01 | (b) | 已完成（PNG 1600 px 寬） |
 | screenshot-sim-start.png | 01 | (a) | 已完成（1280 × 720，km 0.3） |
 | screenshot-sim-riverside.png | 01 | (a) | 已完成（1280 × 720，km 36） |
-| cover-02.png | 02 | (c) | **待生成** |
+| cover-02.png | 02 | (c) | 已完成（作者用 AI 工具生成，1672 × 941） |
 | card-02.png | 02 | (c) 或 (d) | 已有程式版本（1200 × 630）。AI 版本待作者決定 |
 | aid-stations.svg / .png | 02 | (b) | 已完成（PNG 1600 px 寬） |
 | abc-checkpoints-330.svg / .png | 02 | (b) | 已完成（PNG 1600 px 寬） |
-| cover-03.png | 03 | (c) | **待生成** |
+| cover-03.png | 03 | (c) | 已完成（作者用 AI 工具生成，1672 × 941） |
 | card-03.png | 03 | (c) 或 (d) | 已有程式版本（1200 × 630）。AI 版本待作者決定 |
 | screenshot-site-summary.png | 03 | (a) | 已完成（1280 px 寬，淺色主題） |
 | screenshot-wristband.png | 03 | (a) | 已完成（一條手環加校正線，2× 解析度） |
