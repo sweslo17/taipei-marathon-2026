@@ -165,7 +165,7 @@ function aidStations() {
   });
   const by = T + rowH * rows.length;
   parts.push(text(30, by + 34, '0~5 km 沒有水站。食物包含香蕉、小番茄、餅乾類等，各站品項不同。', { size: 13, fill: COLORS.muted }));
-  parts.push(text(30, by + 56, '資料：2026 官方「食物飲水供應表」與路線圖，由圖示判讀（信心：中高）。補給站位置以現場擺設為準。大會請跑者自備水杯，是否另備紙杯請看秩序冊。', { size: 12, fill: COLORS.muted }));
+  parts.push(text(30, by + 56, '資料：2026 官方「食物飲水供應表」與路線圖，由圖示判讀（信心：中高）。補給站位置以現場擺設為準。大會鼓勵跑者自備水杯。', { size: 12, fill: COLORS.muted }));
   parts.push(text(30, by + 76, '本圖為獨立整理，非官方圖表。', { size: 12, fill: COLORS.muted }));
   out('aid-stations.svg', svgDoc({ width: W, height: H, title: '2026 官方補給站內容', desc: '15 個補給站的供應項目矩陣：每站都有水和運動飲料，海綿在 x.5 公里站，食物和鹽糖在整數站，大會能量膠只在 20 與 30 公里。另標出目標 3:30 的自備能量膠位置。', body: parts.join('\n') }));
 }

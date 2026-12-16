@@ -844,7 +844,7 @@
   "aidStations": [
     {
       "km": 5,
-      "place": "信義路一段尾（近杭州南路口）",
+      "place": "中正紀念堂東北側（信義路一段附近）",
       "water": true,
       "sports": true,
       "sponge": false,
@@ -1066,7 +1066,7 @@
         "仙楂餅"
       ],
       "toilet": true,
-      "medical": false
+      "medical": true
     },
     {
       "km": 37.5,
@@ -1102,56 +1102,56 @@
       "medical": false
     }
   ],
-  "aidStationsNote": "2026 官方「全/半程馬拉松組食物飲水供應表」與 2026 官方路線圖（docs/official/）。由圖示判讀，信心：中高。大會能量膠（Betery 能量果膠）只在 20、30 km（2025 年是 20、25、30 km）。鹽糖品牌是淨極勁。大會請跑者自備水杯。路線圖另外標出不在水站的醫護站：起點、中山橋前、環東過基隆河處、堤頂大道／塔悠路一帶、終點。補給站位置以現場實際擺設為準。",
+  "aidStationsNote": "2026 官方「全/半程馬拉松組食物飲水供應表」與 2026 官方路線圖（docs/official/）。由圖示判讀，信心：中高。大會能量膠（Betery 能量果膠）只在 20、30 km（2025 年是 20、25、30 km）。鹽糖品牌是淨極勁。大會鼓勵跑者自備水杯。路線圖另外標出不在水站的醫護站：起點、中山橋前、環東過基隆河處、終點。35 km 水站旁的醫護圖示算在 35 km 站。補給站位置以現場實際擺設為準。",
   "cutoffs": [
     {
       "no": 1,
       "place": "凱達格蘭大道-中山南路（景福門圓環）",
       "km": 10,
-      "clock": "07:48",
-      "fromGunSec": 4680
+      "clock": "08:03",
+      "fromGunSec": 5580
     },
     {
       "no": 2,
       "place": "中山北路-中山橋尾",
       "km": 14.1,
-      "clock": "08:19",
-      "fromGunSec": 6540
+      "clock": "08:34",
+      "fromGunSec": 7440
     },
     {
       "no": 3,
       "place": "堤頂大道-環東堤頂出口",
       "km": 20.4,
-      "clock": "09:09",
-      "fromGunSec": 9540
+      "clock": "09:24",
+      "fromGunSec": 10440
     },
     {
       "no": 4,
       "place": "全馬折返點",
       "km": 26.8,
-      "clock": "09:59",
-      "fromGunSec": 12540
+      "clock": "10:14",
+      "fromGunSec": 13440
     },
     {
       "no": 5,
       "place": "基6號塔悠疏散門",
       "km": 38.6,
-      "clock": "11:31",
-      "fromGunSec": 18060
+      "clock": "11:46",
+      "fromGunSec": 18960
     },
     {
       "no": 6,
       "place": "塔悠路（南京東路五段路口）",
       "km": 40,
-      "clock": "11:42",
-      "fromGunSec": 18720
+      "clock": "11:57",
+      "fromGunSec": 19620
     },
     {
       "no": 7,
       "place": "臺北田徑場（終點）",
       "km": 42.195,
-      "clock": "12:00",
-      "fromGunSec": 19800
+      "clock": "12:15",
+      "fromGunSec": 20700
     }
   ],
   "sections": [

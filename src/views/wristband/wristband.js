@@ -121,7 +121,7 @@ export function renderSheet(plan, layouts, view = {}) {
     .join('');
   return `<p class="band-size">${sizeLine(wristMm, distinct)}</p>
 ${legends}
-<p class="band-legend">時間都是累計晶片時間，A 目標是 ${esc(time(plan.targetSec))}。表尾是 B、C 目標的完賽時間。大會時間 = 晶片時間 + ${esc(String(delay))} 秒。</p>
+<p class="band-legend">時間都是累計晶片時間，A 目標是 ${esc(time(plan.targetSec))}。表尾是 B、C 目標的完賽時間。大會時間約等於晶片時間加上你設定的起跑延遲（${esc(String(delay))} 秒）。</p>
 <div class="band-sheet">
   <div class="band-pair">${entries.map(figureHtml).join('')}</div>
   <div class="band-calib">

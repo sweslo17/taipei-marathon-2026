@@ -36,5 +36,5 @@
 <line x1="1170.0" y1="460.0" x2="1170.0" y2="465.0" stroke="#5f6b76" stroke-width="1"/><text x="1170.0" y="480.0" font-size="12" fill="#5f6b76" text-anchor="middle" font-weight="400">42.195</text>
 <text x="625.0" y="502.0" font-size="13" fill="#5f6b76" text-anchor="middle" font-weight="400">距離（km）</text>
 <text x="80.0" y="530.0" font-size="12" fill="#5f6b76" text-anchor="start" font-weight="400">計算：坡度成本（Minetti 2002，下坡效益打五折）、第 1 km 擁擠、前 5 km 慢 1%、後半慢 1%，解到總時間剛好 3:30:00。</text>
-<text x="80.0" y="548.0" font-size="12" fill="#5f6b76" text-anchor="start" font-weight="400">天氣：2026-12-15 10:44 預報，06~10 時平均風速 1.9 m/s，低於 4 m/s，所以沒有加入風的影響。預報更新後數字可能改變。</text>
+<text x="80.0" y="548.0" font-size="12" fill="#5f6b76" text-anchor="start" font-weight="400">天氣：2026-12-16 14:46 預報，06~10 時平均風速 2.2 m/s，低於 4 m/s，所以沒有加入風的影響。預報更新後數字可能改變。</text>
 </svg>

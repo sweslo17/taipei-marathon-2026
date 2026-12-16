@@ -33,7 +33,7 @@
 <rect x="885.0" y="274.0" width="46.0" height="11.0" fill="#c2410c"/><text x="908.0" y="301.0" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">−0.8</text>
 <text x="882.0" y="414.0" font-size="14" fill="#6b4a86" text-anchor="middle" font-weight="600">塔悠路到終點</text>
 <rect x="90.0" y="434.0" width="16.0" height="16.0" fill="#8fb3d1"/>
-<text x="114.0" y="448.0" font-size="13" fill="#1f2933" text-anchor="start" font-weight="400">目前預報（2026-12-15 10:44，風速 &lt; 4 m/s：只算坡度）</text>
+<text x="114.0" y="448.0" font-size="13" fill="#1f2933" text-anchor="start" font-weight="400">目前預報（2026-12-16 14:46，風速 &lt; 4 m/s：只算坡度）</text>
 <rect x="90.0" y="460.0" width="16.0" height="16.0" fill="#c2410c"/>
 <text x="114.0" y="474.0" font-size="13" fill="#1f2933" text-anchor="start" font-weight="400">假設東北風 5 m/s（18 km/h，約是過去 10 年 12 月中下旬清晨風速的第 90 百分位）</text>
 <text x="40.0" y="526.0" font-size="12" fill="#5f6b76" text-anchor="start" font-weight="400">風的成本參數信心度低：各研究對空氣阻力的估計相差約 3 倍。模型取保守值，東北風 5 m/s 時環東慢的秒數落在賽記描述的「每公里慢 5~13 秒」之內。</text>

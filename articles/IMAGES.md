@@ -45,6 +45,7 @@
 ```
 node articles/tools/plan-numbers.mjs   # 模型數字 → articles/tools/plan-numbers.md
 node articles/tools/charts.mjs         # 5 張 SVG → articles/images/
+node articles/tools/charts-png.mjs      # 每張 SVG → 同名 PNG（寬 1600 px）
 node articles/tools/tables.mjs         # articles/tables-src/*.md → articles/images/tables/*.png
 node articles/tools/cards.mjs          # 3 張社群圖卡 → articles/images/card-0N.png
 node articles/tools/render.mjs         # 3 篇文章 → articles/paste/*.html（貼到 Medium 用的頁面）

@@ -131,7 +131,7 @@ test('sheet: 100 mm calibration line, size summary, legends per style, delay not
   assert.match(html, /寬度：極簡大字版 40 mm、每公里完整版 40 mm。/);
   assert.match(html, /<b>極簡大字版：<\/b>時間：A 目標的累計晶片時間。備註：/);
   assert.match(html, /<b>每公里完整版：<\/b>時間：A 目標的累計晶片時間。黑條：到下一列之前要吃能量膠。灰底：環東。/);
-  assert.match(html, /大會時間 = 晶片時間 \+ 60 秒/);
+  assert.match(html, /大會時間約等於晶片時間加上你設定的起跑延遲（60 秒）/);
   assert.match(html, /時間都是累計晶片時間，A 目標是 3:27:30/);
   assert.match(html, /<figcaption>極簡大字版<\/figcaption>/);
   assert.doesNotMatch(html, /NaN|undefined|Infinity/);

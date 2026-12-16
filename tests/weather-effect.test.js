@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { params, weather, nullWeather } from './helpers.js';
+import { params, weather, liveWeather, nullWeather } from './helpers.js';
 import { raceWindow, windFactor, tempEffect } from '../src/domain/weather-effect.js';
 
 const W = params.wind;
@@ -59,4 +59,11 @@ test('tempEffect: warmer than baseline is slower, equal is zero, null is null', 
   const cool = tempEffect({ raceTempC: 10, baselineTempC: 15, targetSec: 12450 }, T);
   assert.ok(cool.pct < 0);
   assert.equal(tempEffect({ raceTempC: null, baselineTempC: 15, targetSec: 12450 }, T), null);
+});
+
+test('the live data/weather.json has the race window rows that raceWindow needs', () => {
+  const w = raceWindow(liveWeather);
+  assert.ok(Number.isFinite(w.tempC) && w.tempC > -5 && w.tempC < 40, String(w.tempC));
+  assert.ok(Number.isFinite(w.windMs) && w.windMs >= 0, String(w.windMs));
+  assert.ok(w.windFromDeg >= 0 && w.windFromDeg < 360, String(w.windFromDeg));
 });

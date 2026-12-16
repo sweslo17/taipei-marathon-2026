@@ -6,7 +6,10 @@ const load = (name) =>
 
 export const course = load('course.json');
 export const params = load('params.json');
-export const weather = load('weather.json');
+// A frozen copy of the 2026-12-15 forecast: the tests must not change when data/weather.json is refreshed.
+export const weather = JSON.parse(readFileSync(new URL('./fixtures/weather.json', import.meta.url), 'utf8'));
+// The live forecast file, for structure checks only.
+export const liveWeather = load('weather.json');
 export const contingency = load('contingency.json');
 
 // Weather with every hourly field set to null.
