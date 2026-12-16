@@ -26,8 +26,8 @@
 | elevation-sections.svg / .png | 01 | (b) | 已完成（PNG 1600 px 寬） |
 | pace-curve-330.svg / .png | 01 | (b) | 已完成（PNG 1600 px 寬） |
 | wind-sections-330.svg / .png | 01 | (b) | 已完成（PNG 1600 px 寬） |
-| screenshot-sim-start.png | 01 | (a) | 已完成（1280 × 720，km 0.3） |
-| screenshot-sim-riverside.png | 01 | (a) | 已完成（1280 × 720，km 36） |
+| screenshot-sim-city.png | 01 | (a) | 已完成（1600 × 900，km 9.6，不顯示控制列） |
+| screenshot-sim-riverside.png | 01 | (a) | 已完成（1600 × 900，km 37.4，不顯示控制列） |
 | cover-02.png | 02 | (c) | 已完成（作者用 AI 工具生成，1672 × 941） |
 | card-02.png | 02 | (c) 或 (d) | 已有程式版本（1200 × 630）。AI 版本待作者決定 |
 | aid-stations.svg / .png | 02 | (b) | 已完成（PNG 1600 px 寬） |
@@ -36,7 +36,7 @@
 | card-03.png | 03 | (c) 或 (d) | 已有程式版本（1200 × 630）。AI 版本待作者決定 |
 | screenshot-site-summary.png | 03 | (a) | 已完成（1280 px 寬，淺色主題） |
 | screenshot-wristband.png | 03 | (a) | 已完成（一條手環加校正線，2× 解析度） |
-| screenshot-sim-viaduct.png | 03 | (a) | 已完成（1280 × 720，km 22.8） |
+| screenshot-sim-viaduct.png | 03 | (a) | 已完成（1600 × 900，km 22.8，不顯示控制列） |
 | images/tables/\<NN\>-\<名稱\>.png | 01～03 | (d) | 來源是 `articles/tables-src/\<NN\>-\<名稱\>.md`。執行 `tables.mjs` 產生 |
 
 ## 重新產生
@@ -175,14 +175,14 @@ node articles/tools/cards.mjs
 - 替代文字：風對五段配速的影響
 - 圖說：圖 3：如果吹東北風 5 m/s，模型會把更多時間放在環東（3:30 從 +4.8 秒變成 +8.9 秒），市區和終點段相對變快。風的參數信心度低，這張圖只說明方向。
 
-### screenshot-sim-start.png（補充，a，已完成）
+### screenshot-sim-city.png（補充，a，已完成）
 
 - 位置：「三、逐段攻略」的「1. 市區（0～10 km）：忍住」標題之後、第一個重點之前。
 - 替代文字：3D 試跑：起跑後 0.3 km 的擁擠人群
 - 圖說：3D 試跑停在 0.3 km，仁愛路四段。起跑後的前幾百公尺就是這麼擠。畫面是示意地圖，人物是方塊示意，不是實景。
 - 網址：`https://sweslo17.github.io/taipei-marathon-2026/sim/?t=3:30:00&view=chase&km=0.3`
-- 視窗：1280 × 720，跟跑視角，暫停，字幕「國父紀念館（右側）」在畫面中。
-- Markdown：`![3D 試跑：起跑後 0.3 km 的擁擠人群](images/screenshot-sim-start.png)`
+- 視窗：1600 × 900，跟跑視角，km 9.6。指令：`node scripts/shoot-sim.mjs --km 9.6 --width 1600 --height 900 --record 1 --swing --query "target=3:30:00"`。
+- Markdown：`![3D 試跑：起跑後 0.3 km 的擁擠人群](images/screenshot-sim-city.png)`
 
 ### screenshot-sim-riverside.png（補充，a，已完成）
 
@@ -190,7 +190,7 @@ node articles/tools/cards.mjs
 - 替代文字：3D 試跑：觀山河濱 36 km 的自行車道
 - 圖說：3D 試跑停在 36 km，觀山河濱。河濱自行車道窄，掉速的跑者會擋路。畫面是示意地圖，不是實景。
 - 網址：`https://sweslo17.github.io/taipei-marathon-2026/sim/?t=3:30:00&view=chase&km=36`
-- 視窗：1280 × 720，跟跑視角，暫停，字幕「河濱自行車道窄……」在畫面中。
+- 視窗：1600 × 900，跟跑視角，km 37.4。指令同上，改 `--km 37.4`。
 - Markdown：`![3D 試跑：觀山河濱 36 km 的自行車道](images/screenshot-sim-riverside.png)`
 
 ### 表格圖（第 1 篇）
@@ -264,7 +264,7 @@ node articles/tools/cards.mjs
 - 替代文字：3D 試跑：環東高架上坡段
 - 圖說：圖 3：3D 試跑停在約 22.8 km，環東第二段上坡前。畫面是示意地圖，不是實景。
 - 網址：`https://sweslo17.github.io/taipei-marathon-2026/sim/?t=3:30:00&view=chase&km=22.8`（3D 試跑也接受 `target=`，兩個參數都可以）
-- 視窗：1280 × 720，跟跑視角，暫停狀態（網址不要加 `play=1`），字幕「22.6～23.1 公里是第二段上坡……」在畫面中。
+- 視窗：1600 × 900，跟跑視角，km 22.8。指令同上，改 `--km 22.8`。
 - 擷取方式：載入頁面後等 `window.sim.ready`，執行 `window.sim.seek(22.8, { animTime: 0.35 })`，再等 3.5 秒讓地圖圖磚載完。
 - 也可以用專案的截圖程式在本機擷取：`node scripts/shoot-sim.mjs --km 22.8 --width 1280 --height 720 --view chase --query target=3:30:00`
 - 另外兩張（起跑、河濱）用同一組設定，只換 `km`，見第 1 篇。
