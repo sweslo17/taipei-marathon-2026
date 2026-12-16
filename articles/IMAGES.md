@@ -22,12 +22,11 @@
 | 檔名 | 文章 | 類型 | 狀態 |
 |---|---|---|---|
 | cover-01.png | 01 | (c) | 已完成（作者用 AI 工具生成，1672 × 941） |
+| scene-01-city.png、scene-01-viaduct.png、scene-01-riverside.png | 01 | (c) | 已完成（作者用 AI 工具生成的路段意境圖） |
 | card-01.png | 01 | (c) 或 (d) | 已有程式版本（1200 × 630）。AI 版本待作者決定 |
 | elevation-sections.svg / .png | 01 | (b) | 已完成（PNG 1600 px 寬） |
 | pace-curve-330.svg / .png | 01 | (b) | 已完成（PNG 1600 px 寬） |
 | wind-sections-330.svg / .png | 01 | (b) | 已完成（PNG 1600 px 寬） |
-| screenshot-sim-city.png | 01 | (a) | 已完成（1600 × 900，km 9.6，不顯示控制列） |
-| screenshot-sim-riverside.png | 01 | (a) | 已完成（1600 × 900，km 37.4，不顯示控制列） |
 | cover-02.png | 02 | (c) | 已完成（作者用 AI 工具生成，1672 × 941） |
 | card-02.png | 02 | (c) 或 (d) | 已有程式版本（1200 × 630）。AI 版本待作者決定 |
 | aid-stations.svg / .png | 02 | (b) | 已完成（PNG 1600 px 寬） |
