@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>2026 臺北馬拉松賽前指南｜工具篇：我用 AI 做了一個配速計算器、配速手環和 3D 試跑（貼上用）</title>
+<style>
+  body { margin: 0; color: #1f2933; background: #fff; font: 18px/1.85 -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Heiti TC', sans-serif; }
+  header { position: sticky; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px max(16px, calc((100% - 700px) / 2)); background: #eef2f6; border-bottom: 1px solid #d3dbe2; font-size: 15px; line-height: 1.5; }
+  header p { margin: 0; flex: 1 1 280px; }
+  button { font: inherit; font-weight: 700; padding: 8px 18px; color: #fff; background: #c2410c; border: 0; border-radius: 6px; cursor: pointer; }
+  #status { flex-basis: 100%; min-height: 1.5em; }
+  #status.fail { color: #b42318; }
+  article, main { max-width: 700px; margin: 0 auto; padding: 24px 16px 96px; }
+  h1 { font-size: 1.7rem; line-height: 1.4; }
+  h2 { font-size: 1.4rem; line-height: 1.5; margin-top: 2.2em; }
+  h3 { font-size: 1.15rem; margin-top: 1.8em; }
+  blockquote { margin: 1.4em 0; padding: 0.1em 1em; border-left: 4px solid #1f5f8b; color: #3e4c59; }
+  figure { margin: 1.6em 0; }
+  img { max-width: 100%; height: auto; }
+  figcaption { font-size: 0.85rem; color: #5f6b76; margin-top: 6px; }
+  pre { overflow-x: auto; padding: 12px; background: #f4f6f8; font-size: 0.85rem; line-height: 1.5; }
+  hr { border: 0; border-top: 1px solid #d3dbe2; margin: 2em 0; }
+  a { color: #0a5d8f; }
+</style>
+</head>
+<body>
+<header>
+<p>按「複製全文」，再到 Medium 的新文章貼上。貼完後檢查圖片都有進來。</p>
+<button type="button" id="copy">複製全文</button>
+<span id="status" role="status"></span>
+</header>
+<article>
+<h1>2026 臺北馬拉松賽前指南｜工具篇：我用 AI 做了一個配速計算器、配速手環和 3D 試跑</h1>
+<p><strong>副標：輸入目標時間，得到逐公里配速、逐站補給、合手腕尺寸的配速手環，還可以在 3D 地圖上先「跑」一次。哪些是研究，哪些是估計，一次說清楚。</strong></p>
+<figure><img src="https://sweslo17.github.io/taipei-marathon-2026/articles/images/cover-03.png" alt="配速工具示意插畫：手腕上的紙手環、手機上的配速曲線與遠方的高架橋"><figcaption>配速工具示意插畫：手腕上的紙手環、手機上的配速曲線與遠方的高架橋</figcaption></figure>
+<p><strong>系列文章：2026 臺北馬拉松賽前指南</strong></p>
+<ol>
+<li><a href="【連結待補：第">賽道篇：42.195 公里逐段攻略與配速</a></li>
+<li><a href="【連結待補：第">補給與應變篇：吃什麼、喝什麼、出狀況怎麼辦</a></li>
+<li>工具篇：我用 AI 做了一個配速計算器、配速手環和 3D 試跑（本篇）</li>
+</ol>
+<p><strong>重點先看</strong></p>
+<ul>
+<li>網址：https://sweslo17.github.io/taipei-marathon-2026/ 。免費、不用帳號，輸入的數字只存在你的瀏覽器。</li>
+<li>輸入目標時間，就會得到逐公里配速、逐站補給、可列印的配速手環和 3D 試跑。</li>
+<li>配速依坡度、風、起跑擁擠和「計畫後半慢一點」計算，最後解到剛好等於你的目標時間。</li>
+<li>坡度和補給的依據比較強；風、起跑擁擠和三檔目標的間距是估計值。網頁的資料來源區列出參數的信心度和已知缺口。</li>
+</ul>
+<p><em>本工具是跑者的獨立作品，與賽事主辦單位無關。</em></p>
+<hr>
+<h2>它做什麼</h2>
+<figure><img src="https://sweslo17.github.io/taipei-marathon-2026/articles/images/screenshot-site-summary.png" alt="圖 1：輸入目標時間 3:30:00 後的摘要區。"><figcaption>圖 1：輸入目標時間 3:30:00 後的摘要區。</figcaption></figure>
+<ol>
+<li><strong>逐公里配速表。</strong> 每一公里的公里牌配速、手錶配速、累計晶片時間和大會時間。</li>
+<li><strong>逐站補給計畫。</strong> 15 個官方水站，每站喝水或運動飲料、要不要吃膠、大會提供什麼，以及預計到站的時鐘時間。</li>
+<li><strong>配速手環。</strong> 輸入手腕圍（140～220 mm），印出來剛好繞一圈。有三種現成版型，例如「關鍵點大字」和「每公里完整版」。也可以自訂，選要哪些公里、哪些欄位。頁面附一條 100 mm 的校正線，印完量一下就知道比例對不對。</li>
+<li><strong>3D 試跑。</strong> 在 3D 地圖上照你的配速從起點跑到終點，可以加速播放。畫面標出地標、水站和吃膠點，下方字幕會提醒「現在」和「下一個」要注意的事，例如上坡、急彎、檢查點。</li>
+<li><strong>意外狀況、天氣和賽前時程。</strong> 和前兩篇的內容相同，但數字會跟著你的目標時間改變。</li>
+</ol>
+<figure><img src="https://sweslo17.github.io/taipei-marathon-2026/articles/images/screenshot-wristband.png" alt="圖 2：配速手環的列印頁，依手腕圍調整長度，附 100 mm 校正線。"><figcaption>圖 2：配速手環的列印頁，依手腕圍調整長度，附 100 mm 校正線。</figcaption></figure>
+<h2>配速怎麼算出來的</h2>
+<p>用白話說，計算有五步：</p>
+<ol>
+<li><strong>把賽道切成 100 m 一段。</strong> 每段有坡度和行進方向。</li>
+<li><strong>算每段有多「貴」。</strong> 上坡依 Minetti 2002 的能量成本公式變慢；下坡只拿回公式的一半，因為實測跑者下坡拿不到那麼多。</li>
+<li><strong>風只在夠大時才算。</strong> 預報風速低於 4 m/s 時，風的影響當作零（實驗在這個風速以下測不出差異）。風夠大時，依你每段的方向算逆風或順風。</li>
+<li><strong>加上起跑和疲勞。</strong> 第 1 km 加上擁擠成本，前 5 km 再慢 1%，整場計畫後半比前半慢 1%。</li>
+<li><strong>解到目標時間。</strong> 找出一組配速，讓所有段的時間加起來剛好等於你的目標，誤差 1 秒內，而且任何一公里都不快於平均配速 2%。</li>
+</ol>
+<p>網頁、手環和 3D 試跑讀的是同一份計畫，所以三個地方的數字一致。</p>
+<h2>哪些是證據，哪些是估計</h2>
+<ul>
+<li><strong>上坡變慢多少</strong>：依據 Minetti 2002 公式。信心：中。</li>
+<li><strong>每小時 55 g 碳水</strong>：依據運動營養研究的建議範圍 50～60 g。信心：高。</li>
+<li><strong>補給站內容</strong>：依據 2026 官方供應表，由圖示判讀。信心：中高。</li>
+<li><strong>計畫後半慢 1%</strong>：研究建議 0～3%，取 1%。信心：中。</li>
+<li><strong>手錶多量 0.8%</strong>：依據賽記中的手錶距離。信心：中。</li>
+<li><strong>下坡只拿回一半</strong>：經驗取值。信心：低。</li>
+<li><strong>風的成本</strong>：研究之間相差約 3 倍，取保守值。信心：低。</li>
+<li><strong>第 1 km 擁擠成本</strong>：經驗取值。信心：低。</li>
+<li><strong>B、C 目標各慢 2%、4%</strong>：經驗取值。信心：低。</li>
+</ul>
+<p>研究筆記和每個參數的出處都放在 GitHub 的 <code>research/</code> 資料夾。</p>
+<p>【作者補充：你和 AI 協作的過程中，印象最深的一個決定或修正】</p>
+<h2>限制</h2>
+<figure><img src="https://sweslo17.github.io/taipei-marathon-2026/articles/images/screenshot-sim-viaduct.png" alt="圖 3：3D 試跑停在約 22.8 km，環東第二段上坡上。畫面是示意地圖，不是實景。"><figcaption>圖 3：3D 試跑停在約 22.8 km，環東第二段上坡上。畫面是示意地圖，不是實景。</figcaption></figure>
+<ul>
+<li><strong>3D 是示意圖，不是街景。</strong> 建築是方塊，賽道附近的建築高度有刻意壓低，避免鏡頭穿進大樓。高架和橋是簡化的橋面和橋墩，不是真實的結構。</li>
+<li><strong>路線幾何來自 2021 年一位跑者的 GPS 軌跡。</strong> 0～38.6 km 依 5 個官方里程點校正，誤差約 ±0.1 km；38.6 km 之後是依地圖推算。</li>
+<li><strong>天氣是預報。</strong> 比賽前 5 天的預報，風向和氣溫還會變。賽前一天請重新載入網頁。</li>
+<li><strong>它不是教練。</strong> 它不知道你的訓練狀況。目標時間要你自己決定；有填半馬成績和週跑量的話，網頁會用 Vickers 2016 的模型提醒目標是否偏積極。</li>
+</ul>
+<h2>怎麼用在你自己的目標</h2>
+<ol>
+<li>打開網站，輸入目標時間（晶片時間）。如果在意大會時間，把起跑延遲改成你預估的秒數。</li>
+<li>想算咖啡因和肝醣超補，就填體重。</li>
+<li>填你那款能量膠每包的碳水克數，補給表會重排。</li>
+<li>量手腕圍，選手環版型，用 A4、100% 比例列印，量校正線，再用透明膠帶封好。</li>
+<li>打開 3D 試跑，用快速播放看一次環東和河濱北端。</li>
+<li>12/19 晚上再開一次，確認天氣更新後的數字。</li>
+</ol>
+<figure><img src="https://sweslo17.github.io/taipei-marathon-2026/articles/images/screenshot-sim-riverside.png" alt="圖 4：約 36 km、河濱北端的 3D 試跑畫面。示意地圖，不是實景。"><figcaption>圖 4：約 36 km、河濱北端的 3D 試跑畫面。示意地圖，不是實景。</figcaption></figure>
+<p>【作者補充：你自己會怎麼用它，例如手環選哪一版、戴在哪一手】</p>
+<hr>
+<p><strong>網站：</strong> https://sweslo17.github.io/taipei-marathon-2026/</p>
+<p><strong>程式碼與研究筆記：</strong> https://github.com/sweslo17/taipei-marathon-2026</p>
+<h2>參考資料</h2>
+<ul>
+<li>Minetti AE et al. (2002). Energy cost of walking and running at extreme uphill and downhill slopes. https://journals.physiology.org/doi/full/10.1152/japplphysiol.01177.2001</li>
+<li>Townshend AD et al. (2010). Spontaneous pacing during overground hill running. https://pubmed.ncbi.nlm.nih.gov/20010117/</li>
+<li>Yamashita N et al. (2024). Air speed and direction affect metabolic and thermoregulatory responses during walking and running. https://pubmed.ncbi.nlm.nih.gov/38867667/</li>
+<li>Jeukendrup AE (2014). Carbohydrate intake during exercise. https://pmc.ncbi.nlm.nih.gov/articles/PMC4008807/</li>
+<li>Deaner RO et al. (2015). Men are more likely than women to slow in the marathon. https://pmc.ncbi.nlm.nih.gov/articles/PMC4289124/</li>
+<li>Vickers AJ, Vertosick EA (2016). An empirical study of race times in recreational endurance runners. https://pmc.ncbi.nlm.nih.gov/articles/PMC5000509/</li>
+<li>地圖與 3D：MapLibre GL JS https://maplibre.org/ 、OpenFreeMap https://openfreemap.org/ 、OpenStreetMap https://www.openstreetmap.org/</li>
+<li>2021 臺北馬拉松跑者 GPS 軌跡（健行筆記）：https://hiking.biji.co/index.php?q=trail&amp;act=gpx_detail&amp;id=1166554</li>
+</ul>
+</article>
+<script>
+(function () {
+  var article = document.querySelector('article');
+  var status = document.getElementById('status');
+  function say(text, ok) { status.textContent = text; status.className = ok ? 'ok' : 'fail'; }
+  function selectArticle() {
+    var range = document.createRange();
+    range.selectNodeContents(article);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+  function copyAsRichText() {
+    if (!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)) return Promise.resolve(false);
+    var item = new ClipboardItem({
+      'text/html': new Blob(['<meta charset="utf-8">' + article.innerHTML], { type: 'text/html' }),
+      'text/plain': new Blob([article.innerText], { type: 'text/plain' })
+    });
+    return navigator.clipboard.write([item]).then(function () { return true; }, function () { return false; });
+  }
+  function copyBySelection() {
+    selectArticle();
+    try { return document.execCommand('copy'); } catch (e) { return false; }
+  }
+  document.getElementById('copy').addEventListener('click', function () {
+    selectArticle(); // the article stays selected, so Ctrl+C (Cmd+C on a Mac) works too
+    copyAsRichText().then(function (done) {
+      var ok = done || copyBySelection();
+      say(ok ? '已複製。到編輯器的新文章按貼上。' : '複製失敗。文章已全選，請按 Ctrl+C（Mac 按 Cmd+C）。', ok);
+    });
+  });
+})();
+</script>
+</body>
+</html>

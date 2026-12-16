@@ -459,23 +459,15 @@ body.view-band .band-view { display: block; width: 100%; max-width: 980px; margi
 .band-hint { margin-top: 10px; color: var(--ink-3); font-size: 0.8125rem; }
 .band-size, .band-legend { color: var(--ink-2); font-size: 0.9375rem; margin: 0 0 0.6em; }
 
-/* Style cards: one row that scrolls sideways on a phone and wraps on a wide screen. */
+/* Style cards: two per row on a phone, four on a wide screen. Nothing scrolls sideways. */
 .style-picker { margin: 14px 0 6px; }
 .style-set { margin: 0; padding: 0; border: 0; min-width: 0; }
 .style-set legend { padding: 0; margin-bottom: 6px; font-weight: 800; font-size: 0.9375rem; }
-.style-cards {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 2px 2px 10px;
-  scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
-}
+.style-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 2px; }
 @media (min-width: 900px) {
-  .style-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: visible; }
-  .style-card { width: auto; }
+  .style-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-.style-card { flex: none; width: 11.5rem; position: relative; display: block; cursor: pointer; scroll-snap-align: start; }
+.style-card { position: relative; display: block; min-width: 0; cursor: pointer; }
 /* The radio is visually hidden but stays in the tab order. The card face shows the state. */
 .style-card input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .style-face {
@@ -492,15 +484,13 @@ body.view-band .band-view { display: block; width: 100%; max-width: 980px; margi
 .style-card:hover .style-face { border-color: var(--line-strong); }
 .style-card input:checked + .style-face { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
 .style-card input:focus-visible + .style-face { outline: 2px solid var(--accent); outline-offset: 2px; }
-.style-preview { display: flex; justify-content: center; align-items: flex-start; min-height: 6rem; margin-bottom: 4px; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 6px 0; }
+.style-preview { display: flex; justify-content: center; align-items: flex-start; min-height: 6rem; margin-bottom: 4px; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 6px 0; overflow: hidden; }
 .style-preview svg { display: block; max-width: 100%; height: auto; }
 .style-name { font-weight: 800; font-size: 1rem; }
-.style-best { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.35; }
-.style-desc { color: var(--ink-3); font-size: 0.78rem; line-height: 1.4; }
-.style-floor { color: var(--ink-2); font-size: 0.78rem; line-height: 1.4; font-weight: 600; }
-.style-now { color: var(--ink-3); font-size: 0.75rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.style-purpose { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.4; }
+.style-now { margin-top: auto; color: var(--ink-3); font-size: 0.75rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .style-second { max-width: 26rem; margin: 10px 0; }
-.style-second select {
+.style-second select, .custom-panel select, .custom-panel input[type="text"] {
   width: 100%;
   min-height: 44px;
   padding: 8px 10px;
@@ -511,6 +501,30 @@ body.view-band .band-view { display: block; width: 100%; max-width: 980px; margi
   font: inherit;
 }
 .style-picker.has-error .style-face, .style-second.has-error select { border-color: var(--danger); }
+
+/* Options of the custom band. They wrap: one column on a phone, two on a wide screen. */
+.custom-panel { margin: 10px 0; padding: 10px 14px 12px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.custom-panel[hidden] { display: none; }
+.custom-panel legend { padding: 0 6px; font-weight: 800; font-size: 0.9375rem; }
+.custom-panel .field { margin: 0 0 10px; min-width: 0; }
+.custom-panel .field[hidden] { display: none; }
+.custom-panel fieldset { margin: 0 0 10px; padding: 0; border: 0; min-width: 0; }
+.custom-panel fieldset legend { padding: 0; margin-bottom: 4px; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+.custom-checks { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.custom-check { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 0.9375rem; cursor: pointer; }
+.custom-check input { width: 1.1rem; height: 1.1rem; margin: 0; }
+.custom-check input:disabled { cursor: not-allowed; }
+.custom-fit { margin: 8px 0 4px; padding: 8px 10px; border-left: 4px solid var(--line-strong); border-radius: 0 8px 8px 0; background: var(--bg); font-weight: 600; font-size: 0.9375rem; line-height: 1.45; }
+.custom-fit[data-level="good"] { border-left-color: var(--accent); }
+.custom-fit[data-level="slow"] { border-left-color: #b26a00; }
+.custom-fit[data-level="hard"], .custom-fit[data-level="fail"] { border-left-color: var(--danger); }
+.custom-fit[data-level="fail"] { background: var(--danger-soft); }
+.custom-panel .has-error input[type="text"] { border-color: var(--danger); }
+.custom-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 20px; }
+.custom-left, .custom-cols { min-width: 0; }
+@media (min-width: 720px) {
+  .custom-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
 
 /* ---------- Paper preview. Always white, like the paper. ---------- */
 .band-sheet {
@@ -1190,11 +1204,164 @@ function buildFuelPlan(plan, course, params) {
 exports.spreadGels = spreadGels;
 exports.buildFuelPlan = buildFuelPlan;
 },
+"src/domain/band-config.js": function (exports, __require) {
+// Custom wristband configuration: the choices a runner has, how they are read from raw strings
+// (the form and the URL) and the error text for bad input. Pure functions, no DOM.
+//
+// A configuration is { rows, kms, columns, widthMm, notes }:
+//   rows     which rows the band has: one of ROW_MODES
+//   kms      the km values of a free list (used when rows is 'list', otherwise empty)
+//   columns  the column ids that are on, in the fixed order of COLUMNS
+//   widthMm  28 or 40
+//   notes    what the note column may say: 'all' (places, plan checkpoints, uphills) or 'place' (place names only)
+// The presets of the wristband view are fixed configurations of this same shape. The custom band always uses 'all'.
+
+/** The finish distance: the largest km a free list may hold. A test keeps it equal to the course. */
+const MARATHON_KM = 42.195;
+// The most km values a free list may hold: one per km marker.
+const MAX_LIST_ITEMS = 44;
+
+/** Row sets: every km / every 5 km / key points / only gel aid stations / a list the runner types. */
+const ROW_MODES = ['km', '5k', 'key', 'gel', 'list'];
+const DEFAULT_ROWS = '5k';
+
+/** Columns in print order. `code` is the letter used in the URL. */
+const COLUMNS = [
+  { id: 'km', code: 'k' },
+  { id: 'timeA', code: 'a' },
+  { id: 'timeB', code: 'b' },
+  { id: 'pace', code: 'p' },
+  { id: 'gel', code: 'g' },
+  { id: 'note', code: 'n' },
+];
+const COLUMN_IDS = COLUMNS.map((c) => c.id);
+const CODE_OF = Object.fromEntries(COLUMNS.map((c) => [c.id, c.code]));
+const ID_OF = Object.fromEntries(COLUMNS.map((c) => [c.code, c.id]));
+const DEFAULT_COLUMNS = ['km', 'timeA', 'gel'];
+
+/** Band widths in mm, as strings (the form and URL values). */
+const WIDTHS = ['28', '40'];
+const DEFAULT_WIDTH = WIDTHS[0];
+
+const ERR_COLUMNS_NEEDED = '「公里」和「A 時間」至少要開一個';
+const ERR_COLUMNS_UNKNOWN = '欄位代碼不正確';
+const ERR_LIST_BLANK = '請輸入公里數，用逗號隔開，例如 5, 10, 21.1, 30';
+
+/** Column ids in canonical order -> URL code such as "kag". */
+const columnsCode = (columns) => COLUMNS.filter((c) => columns.includes(c.id)).map((c) => c.code).join('');
+const DEFAULT_COLUMNS_CODE = columnsCode(DEFAULT_COLUMNS);
+
+/**
+ * Column code text -> column ids. Letters may come in any order; repeats are fine.
+ * @returns {{columns: string[]} | {error: string}}
+ */
+function parseColumns(text) {
+  const letters = [...String(text ?? '').trim().toLowerCase()];
+  if (letters.some((c) => !ID_OF[c])) return { error: ERR_COLUMNS_UNKNOWN };
+  const columns = COLUMN_IDS.filter((id) => letters.includes(CODE_OF[id]));
+  if (!columns.includes('km') && !columns.includes('timeA')) return { error: ERR_COLUMNS_NEEDED };
+  return { columns };
+}
+
+const NUMBER = /^(\d+\.?\d*|\.\d+)$/;
+// Commas (ASCII and full width), the enumeration comma, semicolons and spaces all separate values.
+const SEPARATORS = /[,，、;；\s]+/;
+const round3 = (x) => Number(x.toFixed(3));
+
+/**
+ * Free list text -> km values, sorted and without repeats. Every value must be above 0 and at most 42.195.
+ * @returns {{kms: number[]} | {error: string}} the error names the first bad value
+ */
+function parseKmList(text) {
+  const parts = String(text ?? '').split(SEPARATORS).filter(Boolean);
+  if (parts.length === 0) return { error: ERR_LIST_BLANK };
+  const kms = [];
+  for (const part of parts) {
+    if (!NUMBER.test(part)) return { error: `「${part}」不是數字` };
+    const km = round3(Number(part));
+    if (km <= 0) return { error: `「${part}」要大於 0` };
+    if (km > MARATHON_KM) return { error: `「${part}」超過全程 ${MARATHON_KM} 公里` };
+    kms.push(km);
+  }
+  const sorted = [...new Set(kms)].sort((a, b) => a - b);
+  if (sorted.length > MAX_LIST_ITEMS) return { error: `最多 ${MAX_LIST_ITEMS} 個公里數，現在有 ${sorted.length} 個` };
+  return { kms: sorted };
+}
+
+/** The list as it is written into a URL: sorted values joined with "_" (a character URLSearchParams keeps as it is). */
+const encodeKmList = (kms) => kms.join('_');
+
+/** A URL list value -> list text for the input box, or '' when it is not a valid list. */
+function decodeKmList(urlValue) {
+  const r = parseKmList(String(urlValue ?? '').replace(/_/g, ','));
+  return r.kms ? r.kms.join(', ') : '';
+}
+
+/**
+ * Raw custom values (strings, as read from the form or the URL) -> the same values with every bad one
+ * replaced by its default. Used when a link or the saved state is read: a bad value never raises an error.
+ */
+function normalizeCustomRaw(raw = {}) {
+  const rows = ROW_MODES.includes(raw.bandRows) ? raw.bandRows : DEFAULT_ROWS;
+  const listOk = parseKmList(raw.bandList).kms;
+  const cols = parseColumns(raw.bandCols).columns;
+  return {
+    bandRows: rows === 'list' && !listOk ? DEFAULT_ROWS : rows,
+    bandList: listOk ? listOk.join(', ') : '',
+    bandCols: cols ? columnsCode(cols) : DEFAULT_COLUMNS_CODE,
+    bandWidth: WIDTHS.includes(String(raw.bandWidth)) ? String(raw.bandWidth) : DEFAULT_WIDTH,
+  };
+}
+
+/** The columns that are drawn: with rows 'gel' every row is a gel row, so the gel column adds nothing. */
+const effectiveColumns = (config) => (config.rows === 'gel' ? config.columns.filter((c) => c !== 'gel') : config.columns);
+
+/**
+ * Parsed view settings (the `view` object of the input schema) -> a configuration.
+ * Missing or inconsistent values take their defaults, so any view gives a drawable configuration.
+ */
+function customConfig(view = {}) {
+  const kms = Array.isArray(view.bandList) ? view.bandList : [];
+  const wanted = ROW_MODES.includes(view.bandRows) ? view.bandRows : DEFAULT_ROWS;
+  const columns = Array.isArray(view.bandCols) && view.bandCols.length ? COLUMN_IDS.filter((id) => view.bandCols.includes(id)) : [...DEFAULT_COLUMNS];
+  return {
+    rows: wanted === 'list' && kms.length === 0 ? DEFAULT_ROWS : wanted,
+    kms: wanted === 'list' ? kms : [],
+    columns,
+    widthMm: Number(view.bandWidth) === 40 ? 40 : 28,
+    notes: 'all',
+  };
+}
+
+/** Is this raw state using the custom band (as the first or the second strip)? */
+const usesCustom = (raw = {}) => raw.bandStyle === 'custom' || raw.bandStyle2 === 'custom';
+
+exports.MARATHON_KM = MARATHON_KM;
+exports.MAX_LIST_ITEMS = MAX_LIST_ITEMS;
+exports.ROW_MODES = ROW_MODES;
+exports.DEFAULT_ROWS = DEFAULT_ROWS;
+exports.COLUMNS = COLUMNS;
+exports.COLUMN_IDS = COLUMN_IDS;
+exports.DEFAULT_COLUMNS = DEFAULT_COLUMNS;
+exports.WIDTHS = WIDTHS;
+exports.DEFAULT_WIDTH = DEFAULT_WIDTH;
+exports.columnsCode = columnsCode;
+exports.DEFAULT_COLUMNS_CODE = DEFAULT_COLUMNS_CODE;
+exports.parseColumns = parseColumns;
+exports.parseKmList = parseKmList;
+exports.encodeKmList = encodeKmList;
+exports.decodeKmList = decodeKmList;
+exports.normalizeCustomRaw = normalizeCustomRaw;
+exports.effectiveColumns = effectiveColumns;
+exports.customConfig = customConfig;
+exports.usesCustom = usesCustom;
+},
 "src/domain/input-schema.js": function (exports, __require) {
 // User-input boundary: raw form strings -> buildPlan inputs, with Chinese error messages.
 // Pure functions; no DOM. Raw values are always strings so a half-typed value can be kept and shown.
 const __imp0 = __require("src/domain/time.js"); const { parseTime, formatTime } = __imp0;
 const __imp1 = __require("src/domain/weather-effect.js"); const { raceWindow } = __imp1;
+const __imp2 = __require("src/domain/band-config.js"); const { ROW_MODES, DEFAULT_ROWS, WIDTHS, DEFAULT_WIDTH, DEFAULT_COLUMNS_CODE, parseColumns, columnsCode, parseKmList, encodeKmList, decodeKmList, normalizeCustomRaw, usesCustom } = __imp2;
 
 const DEFAULT_TARGET_SEC = 12450; // 3:27:30, docs/design.md section 6
 const DEFAULT_START_DELAY_SEC = 60;
@@ -1214,10 +1381,16 @@ const show = (x, d) => (typeof x === 'number' && Number.isFinite(x) ? String(rou
  *  - target: key in the buildPlan inputs object, or in the view object when scope is 'view'
  *  - scope 'view': a display setting (the wristband wrist size and styles). parse returns it in `view`, not in `inputs`
  *  - kind 'choice': the value must be one of `choices` (strings). Used for the wristband styles.
+ *  - kind 'flags': a column code such as "kag" (custom band columns). kind 'kmlist': a free list of km values.
+ *  - when(raw): the field is only checked and only written to a query while this is true
  *  - forecast: true when the default comes from the forecast; a blank or unchanged value is then
  *    left out of the inputs, so buildPlan uses the full-precision forecast.
- * options.bandStyles: ids of the wristband styles. Without them the two style fields are left out.
+ * options.bandStyles: ids of the wristband styles. Without them the style fields and the custom band fields are left out.
  *  The first id is the default style. The second style is optional: blank means "the same style twice".
+ *  The custom band fields (rows, list, cols, bw) are view settings too. Their rules live in band-config.js.
+ *
+ * Reading a query (fromQuery, also the saved state) never raises an error: a value that is not valid, such as the
+ * id of a style that no longer exists, is replaced by the default. parse (live form values) reports errors.
  */
 function createInputSchema(params, weather, { bandStyles = [] } = {}) {
   const win = raceWindow(weather);
@@ -1243,6 +1416,10 @@ function createInputSchema(params, weather, { bandStyles = [] } = {}) {
       ? [
           { key: 'bandStyle', param: 'style', group: 'band-style', kind: 'choice', target: 'bandStyle', scope: 'view', choices: [...bandStyles], default: bandStyles[0] },
           { key: 'bandStyle2', param: 'style2', group: 'band-style', kind: 'choice', target: 'bandStyle2', scope: 'view', choices: [...bandStyles], default: '' },
+          { key: 'bandRows', param: 'rows', group: 'band-custom', kind: 'choice', target: 'bandRows', scope: 'view', choices: [...ROW_MODES], default: DEFAULT_ROWS, when: usesCustom },
+          { key: 'bandList', param: 'list', group: 'band-custom', kind: 'kmlist', target: 'bandList', scope: 'view', default: '', when: (raw) => usesCustom(raw) && raw.bandRows === 'list' },
+          { key: 'bandCols', param: 'cols', group: 'band-custom', kind: 'flags', target: 'bandCols', scope: 'view', default: DEFAULT_COLUMNS_CODE, when: usesCustom },
+          { key: 'bandWidth', param: 'bw', group: 'band-custom', kind: 'choice', target: 'bandWidth', scope: 'view', choices: [...WIDTHS], default: DEFAULT_WIDTH, when: usesCustom },
         ]
       : []),
   ];
@@ -1253,6 +1430,14 @@ function createInputSchema(params, weather, { bandStyles = [] } = {}) {
     if (f.kind === 'choice') {
       const v = String(text).trim();
       return f.choices.includes(v) ? { value: v } : { error: '請從列表中選一個樣式' };
+    }
+    if (f.kind === 'flags') {
+      const r = parseColumns(text);
+      return r.error ? r : { value: r.columns };
+    }
+    if (f.kind === 'kmlist') {
+      const r = parseKmList(text);
+      return r.error ? r : { value: r.kms };
     }
     if (f.kind === 'time') {
       let sec;
@@ -1278,8 +1463,11 @@ function createInputSchema(params, weather, { bandStyles = [] } = {}) {
     const view = {};
     const errors = {};
     for (const f of fields) {
+      if (f.when && !f.when(raw ?? {})) continue; // not in use: nothing to check
       const text = raw?.[f.key];
-      if (isBlank(text)) {
+      // A column code or a list that is blank is wrong (nothing chosen), unless the value is missing altogether.
+      const blankIsValue = (f.kind === 'flags' || f.kind === 'kmlist') && text !== undefined && text !== null;
+      if (isBlank(text) && !blankIsValue) {
         if (f.required) errors[f.key] = f.kind === 'time' ? '請輸入時間，格式 h:mm:ss（例如 3:27:30）' : '請輸入數字';
         continue; // optional blank, or forecast field left blank
       }
@@ -1292,21 +1480,45 @@ function createInputSchema(params, weather, { bandStyles = [] } = {}) {
     return { inputs: ok ? inputs : null, view: ok ? view : null, errors };
   }
 
+  /** The short canonical text of a column code or a list (what a query carries), or null when it is not valid. */
+  function canonical(f, text) {
+    if (f.kind === 'flags') {
+      const r = parseColumns(text);
+      return r.columns ? columnsCode(r.columns) : null;
+    }
+    const r = parseKmList(text);
+    return r.kms ? encodeKmList(r.kms) : null;
+  }
+
   /** Raw values -> query string with only the values that differ from the defaults. */
   function toQuery(raw) {
     const q = new URLSearchParams();
     for (const f of fields) {
       const v = raw?.[f.key];
-      if (!isBlank(v) && String(v).trim() !== f.default) q.set(f.param, String(v).trim());
+      if (isBlank(v) || (f.kind === 'kmlist' && raw?.bandRows !== 'list')) continue;
+      const text = f.kind === 'flags' || f.kind === 'kmlist' ? (canonical(f, v) ?? String(v).trim()) : String(v).trim();
+      if (text !== f.default) q.set(f.param, text);
     }
     return q.toString();
   }
 
-  /** Query string -> partial raw values (known params only). */
+  /** A value read from a query, made valid: a bad choice, column code or list becomes the default. */
+  function sanitize(f, text) {
+    if (f.kind === 'choice') return f.choices.includes(text.trim()) ? text.trim() : f.default;
+    if (f.kind === 'flags') return canonical(f, text) ?? f.default;
+    if (f.kind === 'kmlist') return decodeKmList(text);
+    return text;
+  }
+
+  /** Query string -> partial raw values (known params only). Values that are not valid become the default. */
   function fromQuery(search) {
     const q = new URLSearchParams(search);
     const raw = {};
-    for (const f of fields) if (q.has(f.param)) raw[f.key] = q.get(f.param);
+    for (const f of fields) if (q.has(f.param)) raw[f.key] = sanitize(f, q.get(f.param));
+    if (!fields.some((f) => f.group === 'band-custom')) return raw;
+    // Fields that depend on each other (rows 'list' needs a list) are settled together, for the keys the query named.
+    const settled = normalizeCustomRaw({ ...defaults(), ...raw });
+    for (const key of Object.keys(raw)) if (key in settled) raw[key] = settled[key];
     return raw;
   }
 
@@ -1579,6 +1791,17 @@ const EPS = 1e-9;
 const avgWatchPaceSec = (plan) => plan.avgPaceSec / plan.watchFactor;
 
 /**
+ * Cumulative chip time at km for goal 'A', 'B' or 'C'. The plan scales its A profile by each goal's target
+ * (the same ratio as plan.goals[].checkpoints), so a goal's time at any km follows from the plan alone.
+ * @throws {RangeError} for an unknown goal
+ */
+function goalSecAtKm(plan, goal, km) {
+  const g = plan.goals?.[goal];
+  if (!g) throw new RangeError(`unknown goal: ${goal}`);
+  return (timeAtKm(plan, km) * g.targetSec) / plan.targetSec;
+}
+
+/**
  * The part of the race between two distances.
  * paceSec is per course km (what the km markers show). watchPaceSec is the same pace as the watch
  * shows it. deltaVsAvgSec is the pace minus the race average pace: positive means slower.
@@ -1638,6 +1861,7 @@ function elevationAt(course, km) {
 }
 
 exports.avgWatchPaceSec = avgWatchPaceSec;
+exports.goalSecAtKm = goalSecAtKm;
 exports.stretch = stretch;
 exports.gradeMarks = gradeMarks;
 exports.elevationAt = elevationAt;
@@ -2309,7 +2533,7 @@ const NOTES = [
   { file: '04-weather.md', title: '04 天氣', about: '預報、歷年同期天氣' },
   { file: '05-fueling-contingency.md', title: '05 補給與意外', about: '補給規則和意外狀況決策表' },
   { file: '06-tech-feasibility.md', title: '06 技術可行性', about: '手錶、匯出和 3D 的可行性' },
-  { file: '07-wristband-layouts.md', title: '07 手環版型', about: '手環的版面研究和五種樣式的依據' },
+  { file: '07-wristband-layouts.md', title: '07 手環版型', about: '手環的版面研究和各版型的依據' },
 ];
 
 /** Articles of the series. They are written in articles/ and linked here once they are published. */
@@ -2646,6 +2870,7 @@ exports.renderBandSvg = renderBandSvg;
 // A style turns the plan into a Layout: a flat list of items placed in mm inside the content box
 // (0..widthMm by 0..contentMm). The renderer draws the items. checkLayout finds clipped or
 // overlapping items, so every style gets the same checks and the same "does it fit" test.
+// fit() takes candidate sizes, the most generous first, and keeps the first one that passes.
 const __imp0 = __require("src/views/wristband/geometry.js"); const { ptToMm, textWidthMm, MAX_BAND_WIDTH_MM } = __imp0;
 
 const TOL = 1e-6;
@@ -2655,7 +2880,8 @@ const TEXT_GAP_MM = 0.05;
 /**
  * A text cell. The text sits inside the box x, y, w, h: aligned left (start), right (end) or centre
  * (middle), and centred vertically. h must be at least one line high (ptToMm(pt)).
- * role: 'time' cumulative clock time on a row, 'pace' a pace or pace delta, 'label' km or place name,
+ * role: 'time' cumulative clock time of goal A on a row, 'timeB' the same for goal B, 'pace' a pace or pace delta,
+ *       'label' km or place name,
  *       'mark' a symbol on a solid block, 'head' the target time in the header, 'fine' other header and footer text.
  * bg: fills the whole box behind the text (a solid block).
  */
@@ -2712,20 +2938,24 @@ function inkBox(t) {
 
 const overlaps = (a, b, gap) => a[0] < b[2] + gap && b[0] < a[2] + gap && a[1] < b[3] + gap && b[1] < a[3] + gap;
 
+const CLOCK_ROLES = new Set(['time', 'timeB']);
+
 /**
  * Build a Layout from items. minPt is the smallest type on the strip, minTimePt the smallest clock time.
+ * `meta` carries extra facts about how the strip was built (see band-builder.js) and is copied onto the Layout.
  */
-function makeLayout({ styleId, widthMm, contentMm, items, rowCount = 0 }) {
+function makeLayout({ styleId, widthMm, contentMm, items, rowCount = 0, meta = {} }) {
   const texts = items.filter((i) => i.type === 'text');
   const min = (list) => (list.length ? Math.min(...list.map((t) => t.pt)) : Infinity);
   return {
+    ...meta,
     styleId,
     widthMm,
     contentMm,
     items,
     rowCount,
     minPt: min(texts),
-    minTimePt: min(texts.filter((t) => t.role === 'time')),
+    minTimePt: min(texts.filter((t) => CLOCK_ROLES.has(t.role))),
   };
 }
 
@@ -2760,9 +2990,20 @@ function checkLayout(layout) {
 }
 
 /**
+ * A strip cannot be made. reason 'size': no size step gives a Layout that checkLayout accepts (too much content
+ * for the strip). reason 'empty': the configuration has no rows.
+ */
+class FitError extends RangeError {
+  constructor(message, reason = 'size') {
+    super(message);
+    this.reason = reason;
+  }
+}
+
+/**
  * Try the size steps from the most generous to the tightest. `build(step)` returns a Layout.
  * Returns the first Layout that checkLayout accepts, with its step number.
- * @throws {RangeError} when no step fits
+ * @throws {FitError} when no step fits
  */
 function fit(steps, build, what = 'layout') {
   let last = [];
@@ -2771,7 +3012,7 @@ function fit(steps, build, what = 'layout') {
     last = checkLayout(layout);
     if (last.length === 0) return { ...layout, step: i };
   }
-  throw new RangeError(`no ${what} fits: ${last.slice(0, 3).join('; ')}`);
+  throw new FitError(`no ${what} fits: ${last.slice(0, 3).join('; ')}`);
 }
 
 exports.text = text;
@@ -2781,16 +3022,46 @@ exports.poly = poly;
 exports.circle = circle;
 exports.makeLayout = makeLayout;
 exports.checkLayout = checkLayout;
+exports.FitError = FitError;
 exports.fit = fit;
 },
+"src/views/wristband/legend.js": function (exports, __require) {
+// The one-paragraph legend under a strip: what its columns and marks mean. Text only, built from the
+// configuration the strip was made from, so a preset and the custom band explain themselves the same way.
+const __imp0 = __require("src/domain/band-config.js"); const { effectiveColumns } = __imp0;
+
+/**
+ * @param {object} config the band configuration
+ * @param {object} layout the Layout built from it (its gelAs says whether a gel mark is a block or a bar)
+ */
+function legendText(config, layout) {
+  const cols = new Set(effectiveColumns(config));
+  const parts = [];
+  // Value columns carry a heading (A, B, 配速) when there are two or more of them.
+  const values = [
+    cols.has('timeA') && ['A', 'A 目標的累計晶片時間'],
+    cols.has('timeB') && ['B', 'B 目標的累計晶片時間'],
+    cols.has('pace') && ['配速', '從上一列到這一列的手錶平均配速'],
+  ].filter(Boolean);
+  if (values.length === 1) parts.push(values[0][0] === 'A' ? `時間：${values[0][1]}。` : `${values[0][0]}：${values[0][1]}。`);
+  else for (const [name, what] of values) parts.push(`${name}${/^[A-Z]/.test(name) ? ' ' : ''}欄：${what}。`);
+  if (cols.has('gel')) {
+    parts.push(layout?.gelAs === 'bar' ? '黑條：到下一列之前要吃能量膠。' : '黑底「膠」：到下一列之前要吃能量膠，後面的數字是公里（放不下時只留黑底）。');
+  }
+  if (cols.has('note')) parts.push('備註：半程、終點、環東起訖、檢查點（A、B 目標的核對點）、上坡（到這一列之前的路段有上坡）。');
+  parts.push('灰底：環東。');
+  return parts.join('');
+}
+
+exports.legendText = legendText;
+},
 "src/views/wristband/parts.js": function (exports, __require) {
-// Building blocks shared by the wristband styles: which rows a band has, where the gels fall,
-// and the header and footer. Every number comes from the plan or fuel plan. Formatting only.
-const __imp0 = __require("src/domain/pace-model.js"); const { timeAtKm } = __imp0;
-const __imp1 = __require("src/domain/plan-queries.js"); const { avgWatchPaceSec } = __imp1;
-const __imp2 = __require("src/views/format.js"); const { km: kmText, time, pace } = __imp2;
-const __imp3 = __require("src/views/wristband/layout.js"); const { text, rect } = __imp3;
-const __imp4 = __require("src/views/wristband/geometry.js"); const { ptToMm, textWidthMm } = __imp4;
+// Building blocks shared by every wristband: the viaduct range, the header and footer, colours and the
+// solid mark. Every number comes from the plan. Formatting only. Rows are in rows.js.
+const __imp0 = __require("src/domain/plan-queries.js"); const { avgWatchPaceSec } = __imp0;
+const __imp1 = __require("src/views/format.js"); const { km: kmText, time, pace } = __imp1;
+const __imp2 = __require("src/views/wristband/layout.js"); const { text, rect } = __imp2;
+const __imp3 = __require("src/views/wristband/geometry.js"); const { ptToMm, textWidthMm } = __imp3;
 
 const EPS = 1e-9;
 const VIADUCT_ID = 'viaduct';
@@ -2806,68 +3077,6 @@ function viaductRange(course) {
 }
 
 const inRange = (range, km) => Boolean(range) && km >= range.fromKm - EPS && km <= range.toKm + EPS;
-
-// Marks closer than this (km) count as the same place.
-const SAME_PLACE_KM = 0.05;
-
-/** Sort marks by km and merge the ones at the same place. A tagged mark keeps its tag. */
-function mergeMarks(marks) {
-  const sorted = [...marks].sort((a, b) => a.km - b.km);
-  const out = [];
-  for (const m of sorted) {
-    const prev = out.at(-1);
-    if (prev && Math.abs(prev.km - m.km) < SAME_PLACE_KM) {
-      if (m.tag) prev.tag = m.tag;
-    } else out.push({ ...m });
-  }
-  return out;
-}
-
-/** Key points: every 5 km, the half marathon, the viaduct start and end, the finish. */
-function keyMarks(course) {
-  const total = course.distanceKm;
-  const v = viaductRange(course);
-  const marks = [];
-  for (let k = 5; k < total - EPS; k += 5) marks.push({ km: k, tag: '' });
-  marks.push({ km: total / 2, tag: '半程' });
-  if (v) {
-    marks.push({ km: v.fromKm, tag: '環東起' });
-    marks.push({ km: v.toKm, tag: '環東終' });
-  }
-  marks.push({ km: total, tag: '終點' });
-  return mergeMarks(marks);
-}
-
-/** Every km, with the half marathon and the finish in their place. */
-function kmMarks(course) {
-  const total = course.distanceKm;
-  const marks = [];
-  for (let k = 1; k < total - EPS; k++) marks.push({ km: k, tag: '' });
-  marks.push({ km: total / 2, tag: '半程' });
-  marks.push({ km: total, tag: '終點' });
-  return mergeMarks(marks);
-}
-
-/**
- * Gel kms that belong to each mark: the gels from that mark up to (not including) the next mark.
- * Gels before the first mark go to the first mark.
- */
-function assignGels(markKms, gelKm) {
-  return markKms.map((k, i) => {
-    const next = markKms[i + 1];
-    return gelKm.filter((g) => (i === 0 || g >= k - EPS) && (next === undefined || g < next - EPS));
-  });
-}
-
-/** Marks with the chip time, the viaduct flag and the gels of the row. */
-function withTimes(marks, plan, fuel, course) {
-  const v = viaductRange(course);
-  const gels = assignGels(marks.map((m) => m.km), fuel.gelKm);
-  return marks.map((m, i) => ({ ...m, sec: timeAtKm(plan, m.km), inViaduct: inRange(v, m.km), gelKm: gels[i] }));
-}
-
-/** The twelve key rows of the "key points" band. */
-const keyRows = (plan, fuel, course) => withTimes(keyMarks(course), plan, fuel, course);
 
 // Header tiers, most generous first: height in mm, target time size, pace line size (pt).
 const HEAD_TIERS = [
@@ -2922,10 +3131,6 @@ exports.BLACK = BLACK;
 exports.WHITE = WHITE;
 exports.viaductRange = viaductRange;
 exports.inRange = inRange;
-exports.keyMarks = keyMarks;
-exports.kmMarks = kmMarks;
-exports.withTimes = withTimes;
-exports.keyRows = keyRows;
 exports.HEAD_TIERS = HEAD_TIERS;
 exports.FOOT_HEIGHTS = FOOT_HEIGHTS;
 exports.headerItems = headerItems;
@@ -2933,476 +3138,717 @@ exports.footerItems = footerItems;
 exports.kmLabel = kmLabel;
 exports.solidBlock = solidBlock;
 },
-"src/views/wristband/styles/key-points.js": function (exports, __require) {
-// Style "key points": 12 rows, one big cumulative time each. The classic wrist-friendly band.
-const __imp0 = __require("src/views/wristband/geometry.js"); const { contentLengthMm, BAND_WIDTH_MM, ptToMm, textWidthMm } = __imp0;
-const __imp1 = __require("src/views/wristband/layout.js"); const { text, line, rect, makeLayout, fit } = __imp1;
-const __imp2 = __require("src/views/wristband/parts.js"); const { keyRows, HEAD_TIERS, FOOT_HEIGHTS, headerItems, footerItems, solidBlock, kmLabel, VIADUCT_GREY, RULE_GREY } = __imp2;
-const __imp3 = __require("src/views/format.js"); const { time } = __imp3;
+"src/views/wristband/rows.js": function (exports, __require) {
+// Rows of a wristband: which km values a band lists, and what each row carries.
+//
+// A row is { km, label, place, note, sec, secB, paceSec, gelKm, inViaduct }. Every number comes from the plan
+// (cumulative times, stretch pace) or the fuel plan (gel km); this file only picks km values and attaches them.
+// The builder (band-builder.js) lays the rows out. The configuration is described in domain/band-config.js.
+const __imp0 = __require("src/domain/pace-model.js"); const { timeAtKm } = __imp0;
+const __imp1 = __require("src/domain/plan-queries.js"); const { stretch, goalSecAtKm, gradeMarks } = __imp1;
+const __imp2 = __require("src/views/wristband/parts.js"); const { viaductRange, inRange, kmLabel } = __imp2;
 
-const W = BAND_WIDTH_MM;
-const PAD_X = 1.4;
-const GAP = 0.8;
-const TAG_PT = 8;
-const GEL_PT = 9;
-const GEL_KM_PT = 8;
+const EPS = 1e-9;
+// Marks closer than this (km) count as the same place.
+const SAME_PLACE_KM = 0.05;
+// Climbs at least this steep (percent) get the uphill note.
+const UPHILL_PCT = 2;
+const EVERY_KM = 1;
+const EVERY_FIVE_KM = 5;
+
+const TAG = { half: '半程', finish: '終點', viaductStart: '環東起', viaductEnd: '環東終' };
+const NOTE = { check: '檢查', uphill: '上坡' };
+
+const total = (course) => course.distanceKm;
+const half = (course) => course.distanceKm / 2;
+
+function multiples(step, course) {
+  const out = [];
+  for (let k = step; k < total(course) - EPS; k += step) out.push(k);
+  return out;
+}
+
+/** Sort km values and merge the ones at the same place (the first one stays). */
+function mergeKms(kms) {
+  const out = [];
+  for (const km of [...kms].sort((a, b) => a - b)) {
+    if (out.length === 0 || km - out.at(-1) >= SAME_PLACE_KM) out.push(km);
+  }
+  return out;
+}
+
+/** A typed km that is within a few metres of the half marathon or the finish is that place exactly. */
+function snap(km, course) {
+  for (const place of [half(course), total(course)]) if (Math.abs(km - place) < SAME_PLACE_KM) return place;
+  return km;
+}
+
+/**
+ * The km values of a band. rows is one of ROW_MODES (domain/band-config.js).
+ * 'gel' lists the planned gel km of the fuel plan. 'list' lists config.kms (km values the runner typed).
+ */
+function markKms(config, course, fuel) {
+  const named = [half(course), total(course)];
+  switch (config.rows) {
+    case 'km':
+      return mergeKms([...multiples(EVERY_KM, course), ...named]);
+    case '5k':
+      return mergeKms([...multiples(EVERY_FIVE_KM, course), ...named]);
+    case 'key': {
+      const v = viaductRange(course);
+      return mergeKms([...multiples(EVERY_FIVE_KM, course), ...named, ...(v ? [v.fromKm, v.toKm] : [])]);
+    }
+    case 'gel':
+      return mergeKms(fuel.gelKm);
+    case 'list':
+      return mergeKms(config.kms.map((km) => snap(km, course)));
+    default:
+      throw new RangeError(`unknown rows mode: ${config.rows}`);
+  }
+}
+
+/**
+ * Gels that belong to each mark: the gels from that mark up to (not including) the next mark.
+ * Gels before the first mark go to the first mark, so every planned gel shows on exactly one row.
+ */
+function assignGels(kms, gelKm) {
+  return kms.map((k, i) => {
+    const next = kms[i + 1];
+    return gelKm.filter((g) => (i === 0 || g >= k - EPS) && (next === undefined || g < next - EPS));
+  });
+}
+
+/** The name of the place a row is at (finish, half marathon, start or end of the viaduct), or ''. */
+function placeOf(km, course) {
+  const v = viaductRange(course);
+  const at = (place) => Math.abs(km - place) < SAME_PLACE_KM;
+  if (at(total(course))) return TAG.finish;
+  if (at(half(course))) return TAG.half;
+  if (v && at(v.fromKm)) return TAG.viaductStart;
+  if (v && at(v.toKm)) return TAG.viaductEnd;
+  return '';
+}
+
+/** A plan checkpoint at this row, else an uphill in the stretch before it, else ''. */
+function extraNoteOf(km, prevKm, { checkpointKms, climbs }) {
+  if (checkpointKms.some((k) => Math.abs(km - k) < SAME_PLACE_KM)) return NOTE.check;
+  if (climbs.some((c) => c.fromKm > prevKm + EPS && c.fromKm <= km + EPS)) return NOTE.uphill;
+  return '';
+}
+
+/**
+ * Rows for the km values. paceSec is the watch pace of the stretch from the previous row (the start for the
+ * first row) to this row. secB is the cumulative time of goal B. gelKm lists the gels due before the next row.
+ * place is the name of the place (半程, 終點, 環東起, 環東終). note is the place, or with extraNotes also a plan
+ * checkpoint (檢查) or an uphill before the row (上坡): one short text per row.
+ */
+function buildRows(kms, plan, fuel, course, { extraNotes = true } = {}) {
+  const v = viaductRange(course);
+  const ctx = {
+    course,
+    checkpointKms: plan.goals.A.checkpoints.map((c) => c.km),
+    climbs: gradeMarks(course, UPHILL_PCT).filter((g) => g.dir === 'up'),
+  };
+  const gels = assignGels(kms, fuel.gelKm);
+  return kms.map((km, i) => {
+    const prevKm = i === 0 ? 0 : kms[i - 1];
+    const place = placeOf(km, course);
+    return {
+      km,
+      label: kmLabel(km),
+      place,
+      note: place || (extraNotes ? extraNoteOf(km, prevKm, ctx) : ''),
+      sec: timeAtKm(plan, km),
+      secB: goalSecAtKm(plan, 'B', km),
+      paceSec: stretch(plan, prevKm, km).watchPaceSec,
+      gelKm: gels[i],
+      inViaduct: inRange(v, km),
+    };
+  });
+}
+
+/** Rows of a configuration: markKms, then buildRows. config.notes 'place' keeps the notes to place names. */
+const rowsFor = (config, plan, fuel, course) =>
+  buildRows(markKms(config, course, fuel), plan, fuel, course, { extraNotes: config.notes !== 'place' });
+
+exports.TAG = TAG;
+exports.markKms = markKms;
+exports.rowsFor = rowsFor;
+},
+"src/views/wristband/band-builder.js": function (exports, __require) {
+// The config-driven band builder: one strip from a configuration (domain/band-config.js), the plan and the
+// wrist size. Every wristband style, the presets and the custom band, is a configuration run through here.
+//
+// Rows come from rows.js. Four arrangements place them:
+//   stacked        two lines per row: small km, note and gel mark on top, the big values (time, pace) side by side below
+//   stacked-lines  the same, with each value on its own line and a small label (A, B, 配速) in front (few rows, two or more values)
+//   inline         one line per row, all columns side by side
+//   inline2        like inline, with the rows split into two blocks side by side (for many rows)
+// The fitter measures every arrangement at every type size and keeps the largest size that fits the band
+// length and width. Nothing below MIN_PT is drawn: the builder throws a FitError instead of shrinking further.
+const __imp0 = __require("src/views/wristband/geometry.js"); const { contentLengthMm, ptToMm, textWidthMm } = __imp0;
+const __imp1 = __require("src/views/wristband/layout.js"); const { text, line, rect, makeLayout, fit, FitError } = __imp1;
+const __imp2 = __require("src/views/wristband/parts.js"); const { HEAD_TIERS, FOOT_HEIGHTS, headerItems, footerItems, solidBlock, kmLabel, VIADUCT_GREY, RULE_GREY } = __imp2;
+const __imp3 = __require("src/views/wristband/rows.js"); const { rowsFor, TAG } = __imp3;
+const __imp4 = __require("src/domain/band-config.js"); const { effectiveColumns } = __imp4;
+const __imp5 = __require("src/views/format.js"); const { time, pace } = __imp5;
+
+/** The largest and the smallest type of the main text (times and paces), in pt. */
+const MAX_PT = 26;
+const MIN_PT = 7;
+const PT_STEP = 0.5;
+
+const GAP = 0.8; // between items on a stacked line
+const GAP_INLINE = 0.4; // least gap between inline columns
+const PAD_X = 1.4; // stacked rows: edge to text
 const GEL_PAD = 1.6;
 const GEL_BLOCK_H = 0.7;
+const BAR_X = 0.5;
+const BAR_W = 1;
+const BAR_PAD_L = 2.1; // inline rows with a gel bar: edge to the first column
+const HEADING_MM = 3.2;
+const HEADING_PT = 6.5;
+const ROW_RULE = 0.2;
+const THIN_RULE = 0.15;
+const FIVE_KM_RULE = 0.45;
+// With this many rows the band counts as dense: the 5 km rows get a heavier rule and type.
+const DENSE_ROWS = 20;
+// Gel marks switch from a "膠" block to a thin bar below this main type size.
+const GEL_BLOCK_MIN_PT = 10;
 
-// Sizing steps, most generous first. Paddings shrink first, then the header and footer, and only
-// then the time (18 -> 15 pt, never lower).
-const STEPS = [
-  { kmPt: 11.5, timePt: 18, pad: 0.8, head: 0, foot: 0 },
-  { kmPt: 11, timePt: 18, pad: 0.8, head: 0, foot: 0 },
-  { kmPt: 11, timePt: 18, pad: 0.2, head: 0, foot: 1 },
-  { kmPt: 11, timePt: 18, pad: 0.2, head: 1, foot: 1 },
-  { kmPt: 11, timePt: 18, pad: 0.2, head: 2, foot: 2 },
-  ...[17.5, 17, 16.5, 16, 15.5, 15].map((timePt) => ({ kmPt: 11, timePt, pad: 0.2, head: 2, foot: 2 })),
-];
+const VALUE_COLUMNS = ['timeA', 'timeB', 'pace'];
+const VALUE = {
+  timeA: { text: (r) => time(r.sec), weight: 800, role: 'time', spacingEm: -0.02, heading: 'A' },
+  timeB: { text: (r) => time(r.secB), weight: 700, role: 'timeB', spacingEm: -0.02, heading: 'B' },
+  pace: { text: (r) => pace(r.paceSec), weight: 700, role: 'pace', spacingEm: 0, heading: '配速' },
+};
+const ABBREV = { [TAG.half]: '半', [TAG.finish]: '終' };
 
-/** Line 1 of a row: km label on the left; tag, gel block and gel km on the right. */
-function lineOne(r, y, h, s) {
-  const items = [];
-  const label = kmLabel(r.km);
-  const labelW = textWidthMm(label, s.kmPt);
-  items.push(text({ x: PAD_X, y, w: labelW, h, text: label, pt: s.kmPt, weight: 800, role: 'label' }));
-  const leftLimit = PAD_X + labelW + GAP;
-  // Right to left: gel km, gel block, tag. Drop the gel km first when the line is too full.
-  const build = (withGelKm) => {
-    const out = [];
-    let right = W - PAD_X;
-    if (r.gelKm.length) {
-      const gelLabel = r.gelKm.map(kmLabel).join('·');
-      if (withGelKm) {
-        const w = textWidthMm(gelLabel, GEL_KM_PT);
-        out.push(text({ x: right - w, y, w, h, text: gelLabel, pt: GEL_KM_PT, weight: 800, align: 'end', role: 'label' }));
+const halfStep = (x) => Math.round(x * 2) / 2;
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+const maxWidth = (rows, get, pt, spacingEm = 0) => rows.reduce((m, r) => Math.max(m, textWidthMm(get(r), pt, spacingEm)), 0);
+const gelText = (r) => r.gelKm.map(kmLabel).join('·');
+
+/**
+ * Secondary type sizes derived from the main size: the km on a stacked line, notes, gel marks.
+ * The km is 64 percent of the main size, but never much smaller than the values: a small row key is hard to find.
+ */
+const secondaryPt = (p) => clamp(Math.max(Math.floor(p * 0.64 * 2) / 2, Math.min(p, 10)), 6.5, 16.5);
+const notePtOf = (ps) => clamp(halfStep(ps * 0.7), 6.5, 9);
+const gelPtOf = (ps) => clamp(halfStep(ps * 0.78), 7, 10);
+
+/** Everything about the strip that does not depend on the type size. */
+function makeSpec(ctx, config, rows, tierIndex, headings) {
+  const cols = new Set(effectiveColumns(config));
+  const vals = VALUE_COLUMNS.filter((id) => cols.has(id));
+  const tier = HEAD_TIERS[tierIndex];
+  const footH = FOOT_HEIGHTS[tierIndex];
+  const C = contentLengthMm(ctx.wristMm);
+  const headingH = headings && vals.length >= 2 ? HEADING_MM : 0;
+  const bodyTop = tier.h + headingH;
+  return { plan: ctx.plan, W: config.widthMm, C, rows, cols, vals, tier, footH, headingH, bodyTop, bodyH: C - footH - bodyTop, dense: rows.length >= DENSE_ROWS };
+}
+
+const rowRule = (x1, x2, y, sw = ROW_RULE, stroke = RULE_GREY) => line({ x1, y1: y, x2, y2: y, sw, stroke });
+
+/** Column headings ("A", "B", "配速") above the value columns. `slots` are { id, x, w }. */
+function headingItems(spec, slots) {
+  if (spec.headingH === 0) return [];
+  const y = spec.tier.h + 0.3;
+  return slots.map((s) => text({ x: s.x, y, w: s.w, h: spec.headingH - 0.6, text: VALUE[s.id].heading, pt: HEADING_PT, weight: 700, align: 'middle', role: 'fine' }));
+}
+
+// ---------------------------------------------------------------------------------------------------
+// stacked and stacked-lines
+
+const stackedArrangement = (perLine) => ({
+  id: perLine ? 'stacked-lines' : 'stacked',
+  // Column headings sit above side-by-side values; one value per line carries its own label instead.
+  headings: !perLine,
+
+  /** Geometry at main size pt, or null when the rows do not fit at that size. */
+  measure(spec, pt) {
+    const { W, rows, cols, vals } = spec;
+    if (vals.length === 0 || (perLine && vals.length < 2) || !(cols.has('km') || cols.has('note') || cols.has('gel'))) return null;
+    const ps = secondaryPt(pt);
+    const notePt = notePtOf(ps);
+    const gelPt = gelPtOf(ps);
+    const lines = perLine ? vals.length : 1;
+    const rowH = spec.bodyH / rows.length;
+    const free = rowH - lines * ptToMm(pt) - ptToMm(ps);
+    if (free < 0.4) return null;
+    const avail = W - 2 * PAD_X;
+    const slots = perLine ? this.lineSlots(spec, pt, ps, avail) : this.sideSlots(spec, pt, avail);
+    if (!slots) return null;
+    const gelBlockW = textWidthMm('膠', gelPt) + GEL_PAD;
+    for (const r of rows) {
+      const km = cols.has('km') ? textWidthMm(r.label, ps) : 0;
+      const note = cols.has('note') && r.note ? textWidthMm(r.note, notePt) : 0;
+      const gel = cols.has('gel') && r.gelKm.length ? gelBlockW : 0;
+      const right = note + gel + (note && gel ? GAP : 0);
+      if (km + (km && right ? GAP : 0) + right > avail) return null;
+    }
+    // The lines sit in the row: no gap between them when the row is tight, spread out and centred when it is roomy.
+    const gap = free <= 1.6 ? 0 : Math.min((free - 1.6) / lines, 3);
+    return { form: perLine ? 'stacked-lines' : 'stacked', pt, ps, notePt, gelPt, gelBlockW, rowH, pad: (free - lines * gap) / 2, gap, slots, gelAs: 'block' };
+  },
+
+  /** All values on one line: one slot each, sharing the width (a single value starts at the left edge). */
+  sideSlots(spec, pt, avail) {
+    const { rows, vals } = spec;
+    const needs = vals.map((id) => maxWidth(rows, VALUE[id].text, pt, VALUE[id].spacingEm));
+    const sum = needs.reduce((a, b) => a + b, 0);
+    if (sum + (vals.length - 1) * GAP > avail) return null;
+    const extra = (avail - sum) / vals.length;
+    let x = PAD_X;
+    return vals.map((id, i) => {
+      const slot = { id, line: 0, x, w: needs[i] + extra, align: vals.length === 1 ? 'start' : 'middle' };
+      x += slot.w;
+      return slot;
+    });
+  },
+
+  /** One value per line: a small label on the left, the value filling the rest of the line and ending at the right edge. */
+  lineSlots(spec, pt, ps, avail) {
+    const { rows, vals } = spec;
+    const labelPt = clamp(halfStep(ps * 0.9), 6.5, 12);
+    const labelW = Math.max(...vals.map((id) => textWidthMm(VALUE[id].heading, labelPt)));
+    const x = PAD_X + labelW + GAP;
+    const slots = vals.map((id, line) => ({ id, line, x, w: avail - labelW - GAP, align: 'end', labelPt, labelW }));
+    return slots.every((s) => maxWidth(rows, VALUE[s.id].text, pt, VALUE[s.id].spacingEm) <= s.w) ? slots : null;
+  },
+
+  draw(spec, g) {
+    const { W, cols, rows } = spec;
+    const pMm = ptToMm(g.pt);
+    const psMm = ptToMm(g.ps);
+    const items = headingItems(spec, g.slots);
+    rows.forEach((r, i) => {
+      const y0 = spec.bodyTop + i * g.rowH;
+      if (r.inViaduct) items.push(rect({ x: 0, y: y0, w: W, h: g.rowH, fill: VIADUCT_GREY }));
+      items.push(rowRule(0, W, y0 + g.rowH));
+      const y1 = y0 + g.pad;
+      let left = PAD_X;
+      if (cols.has('km')) {
+        const w = textWidthMm(r.label, g.ps);
+        items.push(text({ x: PAD_X, y: y1, w, h: psMm, text: r.label, pt: g.ps, weight: 800, role: 'label' }));
+        left += w + GAP;
+      }
+      items.push(...this.lineOneRight(spec, g, r, y1, left));
+      for (const s of g.slots) {
+        const v = VALUE[s.id];
+        const y = y1 + psMm + g.gap * (s.line + 1) + pMm * s.line;
+        if (s.labelW) items.push(text({ x: PAD_X, y, w: s.labelW, h: pMm, text: v.heading, pt: s.labelPt, weight: 700, role: 'fine' }));
+        items.push(text({ x: s.x, y, w: s.w, h: pMm, text: v.text(r), pt: g.pt, weight: v.weight, align: s.align, role: v.role, spacingEm: v.spacingEm }));
+      }
+    });
+    return items;
+  },
+
+  /** Right part of line one, from the right edge leftwards: gel km, gel block, note. The gel km is dropped when the line is full. */
+  lineOneRight(spec, g, r, y, leftLimit) {
+    const { W, cols } = spec;
+    const hasGel = cols.has('gel') && r.gelKm.length > 0;
+    const hasNote = cols.has('note') && r.note !== '';
+    const build = (withGelKm) => {
+      const out = [];
+      let right = W - PAD_X;
+      if (hasGel) {
+        if (withGelKm) {
+          const w = textWidthMm(gelText(r), g.notePt);
+          out.push(text({ x: right - w, y, w, h: ptToMm(g.ps), text: gelText(r), pt: g.notePt, weight: 800, align: 'end', role: 'label' }));
+          right -= w + GAP;
+        }
+        const bh = ptToMm(g.gelPt) + GEL_BLOCK_H;
+        out.push(solidBlock({ x: right - g.gelBlockW, y: y + (ptToMm(g.ps) - bh) / 2, w: g.gelBlockW, h: bh, text: '膠', pt: g.gelPt }));
+        right -= g.gelBlockW + GAP;
+      }
+      if (hasNote) {
+        const w = textWidthMm(r.note, g.notePt);
+        out.push(text({ x: right - w, y, w, h: ptToMm(g.ps), text: r.note, pt: g.notePt, weight: 700, align: 'end', role: 'label' }));
         right -= w + GAP;
       }
-      const bw = textWidthMm('膠', GEL_PT) + GEL_PAD;
-      const bh = ptToMm(GEL_PT) + GEL_BLOCK_H;
-      out.push(solidBlock({ x: right - bw, y: y + (h - bh) / 2, w: bw, h: bh, text: '膠', pt: GEL_PT }));
-      right -= bw + GAP;
-    }
-    if (r.tag) {
-      const w = textWidthMm(r.tag, TAG_PT);
-      out.push(text({ x: right - w, y, w, h, text: r.tag, pt: TAG_PT, weight: 700, align: 'end', role: 'label' }));
-      right -= w + GAP;
-    }
-    return { out, left: right + GAP };
-  };
-  const full = build(true);
-  const chosen = r.gelKm.length && full.left < leftLimit + 0.8 ? build(false) : full;
-  return items.concat(chosen.out);
-}
+      return { out, left: right + GAP };
+    };
+    const full = build(true);
+    return hasGel && full.left < leftLimit + GAP ? build(false).out : full.out;
+  },
+});
 
-function buildLayout(ctx, s, rows) {
-  const C = contentLengthMm(ctx.wristMm);
-  const tier = HEAD_TIERS[s.head];
-  const footH = FOOT_HEIGHTS[s.foot];
-  const rowH = (C - tier.h - footH) / rows.length;
-  const items = [...headerItems(ctx.plan, W, tier)];
-  rows.forEach((r, i) => {
-    const y0 = tier.h + i * rowH;
-    if (r.inViaduct) items.push(rect({ x: 0, y: y0, w: W, h: rowH, fill: VIADUCT_GREY }));
-    items.push(line({ x1: 0, y1: y0 + rowH, x2: W, y2: y0 + rowH, sw: 0.2, stroke: RULE_GREY }));
-    const kmMm = ptToMm(s.kmPt);
-    const timeMm = ptToMm(s.timePt);
-    items.push(...lineOne(r, y0 + s.pad, kmMm, s));
-    items.push(text({ x: PAD_X, y: y0 + rowH - s.pad - timeMm, w: W - 2 * PAD_X, h: timeMm, text: time(r.sec), pt: s.timePt, weight: 800, role: 'time', spacingEm: -0.02 }));
+// ---------------------------------------------------------------------------------------------------
+// inline (one block) and inline2 (two blocks)
+
+const inlineArrangement = (blocks) => ({
+  id: blocks === 1 ? 'inline' : 'inline2',
+  headings: true,
+
+  measure(spec, pt) {
+    const { W, rows, cols, vals } = spec;
+    const per = Math.ceil(rows.length / blocks);
+    const rowH = spec.bodyH / per;
+    if (ptToMm(pt) > rowH - 0.2) return null;
+    const notePt = Math.max(6, halfStep(pt * 0.75));
+    const gelAs = pt >= GEL_BLOCK_MIN_PT ? 'block' : 'bar';
+    const gelPt = Math.max(6.5, halfStep(pt * 0.8));
+    const blockW = W / blocks;
+    const withBar = cols.has('gel') && gelAs === 'bar';
+    const padL = withBar ? BAR_PAD_L : blocks === 2 ? 0.8 : 1.2;
+    const padR = blocks === 2 ? 0.5 : 1.2;
+    // km labels: the full text first, then 半 and 終 for the half marathon and the finish.
+    for (const abbrev of cols.has('km') ? [false, true] : [false]) {
+      const parts = [];
+      if (cols.has('km')) parts.push({ id: 'km', w: maxWidth(rows, (r) => kmText(r, abbrev), pt), align: 'start' });
+      for (const id of vals) parts.push({ id, w: maxWidth(rows, VALUE[id].text, pt, VALUE[id].spacingEm), align: 'end' });
+      if (cols.has('gel') && gelAs === 'block') parts.push({ id: 'gel', w: textWidthMm('膠', gelPt) + GEL_PAD, align: 'middle' });
+      if (cols.has('note')) parts.push({ id: 'note', w: maxWidth(rows, (r) => r.note, notePt), align: 'start' });
+      if (parts.length === 0) return null;
+      const sum = parts.reduce((a, c) => a + c.w, 0);
+      const avail = blockW - padL - padR;
+      if (sum + (parts.length - 1) * GAP_INLINE > avail) continue;
+      const gap = parts.length > 1 ? (avail - sum) / (parts.length - 1) : 0;
+      let x = padL;
+      for (const c of parts) {
+        c.x = x;
+        x += c.w + gap;
+      }
+      if (parts.length === 1) parts[0].w = avail;
+      return { form: blocks === 1 ? 'inline' : 'inline2', pt, notePt, gelPt, gelAs, rowH, per, blockW, abbrev, parts };
+    }
+    return null;
+  },
+
+  draw(spec, g) {
+    const { cols, rows } = spec;
+    const items = [];
+    for (let b = 0; b < blocks; b++) {
+      items.push(...headingItems(spec, g.parts.filter((c) => VALUE[c.id]).map((c) => ({ id: c.id, x: b * g.blockW + c.x, w: c.w }))));
+    }
+    rows.forEach((r, i) => {
+      const x0 = Math.floor(i / g.per) * g.blockW;
+      const y0 = spec.bodyTop + (i % g.per) * g.rowH;
+      const five = spec.dense && Number.isInteger(r.km) && r.km % 5 === 0;
+      if (r.inViaduct) items.push(rect({ x: x0, y: y0, w: g.blockW, h: g.rowH, fill: VIADUCT_GREY }));
+      items.push(five ? rowRule(x0, x0 + g.blockW, y0 + g.rowH, FIVE_KM_RULE, '#000') : rowRule(x0, x0 + g.blockW, y0 + g.rowH, spec.dense ? THIN_RULE : ROW_RULE));
+      if (cols.has('gel') && g.gelAs === 'bar' && r.gelKm.length) items.push(rect({ x: x0 + BAR_X, y: y0 + 0.4, w: BAR_W, h: g.rowH - 0.8, fill: '#000' }));
+      for (const c of g.parts) {
+        const cell = this.cell(c, r, g, x0, y0, five);
+        if (cell) items.push(cell);
+      }
+    });
+    for (let b = 1; b < blocks; b++) items.push(line({ x1: b * g.blockW, y1: spec.tier.h, x2: b * g.blockW, y2: spec.C - spec.footH, sw: 0.3, stroke: '#000' }));
+    return items;
+  },
+
+  /** One cell of one row, or null when the row has nothing there (no gel, no note). */
+  cell(c, r, g, x0, y0, five) {
+    const x = x0 + c.x;
+    const h = g.rowH;
+    const base = { x, y: y0, w: c.w, h, align: c.align };
+    if (c.id === 'km') return text({ ...base, text: kmText(r, g.abbrev), pt: g.pt, weight: five ? 900 : 700, role: 'label' });
+    if (c.id === 'gel') {
+      if (!r.gelKm.length) return null;
+      const bh = ptToMm(g.gelPt) + GEL_BLOCK_H;
+      return solidBlock({ x, y: y0 + (h - bh) / 2, w: c.w, h: bh, text: '膠', pt: g.gelPt });
+    }
+    if (c.id === 'note') return r.note ? text({ ...base, text: r.note, pt: g.notePt, weight: 700, role: 'label' }) : null;
+    const v = VALUE[c.id];
+    return text({ ...base, text: v.text(r), pt: g.pt, weight: five ? 900 : v.weight, role: v.role, spacingEm: v.spacingEm });
+  },
+});
+
+/** The km text of a row: the km, or one character for the half marathon and the finish when `abbrev`. */
+const kmText = (r, abbrev) => (abbrev && ABBREV[r.place] ? ABBREV[r.place] : r.label);
+
+// Preference when two arrangements give the same size: the simpler one first.
+const ARRANGEMENTS = [inlineArrangement(1), inlineArrangement(2), stackedArrangement(false), stackedArrangement(true)];
+
+/** Every (arrangement, header tier, type size) that fits by measure, best first: size, then header size, then arrangement. */
+function candidates(ctx, config, rows) {
+  const out = [];
+  HEAD_TIERS.forEach((_, tierIndex) => {
+    ARRANGEMENTS.forEach((arrangement, order) => {
+      const spec = makeSpec(ctx, config, rows, tierIndex, arrangement.headings);
+      for (let pt = MAX_PT; pt >= MIN_PT; pt -= PT_STEP) {
+        const geometry = arrangement.measure(spec, pt);
+        if (geometry) out.push({ arrangement, spec, geometry, pt, tierIndex, order });
+      }
+    });
   });
-  items.push(...footerItems(ctx.plan, W, C, footH));
-  return makeLayout({ styleId: 'key-points', widthMm: W, contentMm: C, items, rowCount: rows.length });
+  return out.sort((a, b) => b.pt - a.pt || a.tierIndex - b.tierIndex || a.order - b.order);
 }
 
-exports.default = {
+/**
+ * Build the Layout of a configuration for the plan, the fuel plan, the course and a wrist size.
+ * ctx: { plan, fuel, course, wristMm }. The Layout carries mainPt (the size of the times), form and gelAs.
+ * @throws {RangeError} for a wrist outside the allowed range
+ * @throws {FitError} when there are no rows, or the rows do not fit at MIN_PT
+ */
+function buildBand(ctx, config, { styleId }) {
+  const rows = rowsFor(config, ctx.plan, ctx.fuel, ctx.course);
+  contentLengthMm(ctx.wristMm); // a bad wrist raises RangeError before anything else
+  if (rows.length === 0) throw new FitError('no rows', 'empty');
+  const steps = candidates(ctx, config, rows);
+  return fit(
+    steps,
+    ({ arrangement, spec, geometry, pt, tierIndex }) => {
+      const items = [
+        ...headerItems(ctx.plan, spec.W, HEAD_TIERS[tierIndex]),
+        ...arrangement.draw(spec, geometry),
+        ...footerItems(ctx.plan, spec.W, spec.C, spec.footH),
+      ];
+      return makeLayout({
+        styleId,
+        widthMm: spec.W,
+        contentMm: spec.C,
+        items,
+        rowCount: rows.length,
+        meta: { mainPt: pt, form: geometry.form, gelAs: geometry.gelAs, columns: [...spec.cols] },
+      });
+    },
+    `${styleId} band`
+  );
+}
+
+exports.MAX_PT = MAX_PT;
+exports.MIN_PT = MIN_PT;
+exports.buildBand = buildBand;
+},
+"src/views/wristband/custom-panel.js": function (exports, __require) {
+// The options of the custom band in the band toolbar: the HTML, reading and writing the controls, the
+// readability hint and the "does it fit" message. Formatting and DOM access only: the rules for what a
+// valid choice is live in domain/band-config.js, and the strip itself is built by band-builder.js.
+const __imp0 = __require("src/views/format.js"); const { esc, num } = __imp0;
+const __imp1 = __require("src/domain/band-config.js"); const { ROW_MODES, COLUMNS, WIDTHS, DEFAULT_COLUMNS, DEFAULT_ROWS, DEFAULT_WIDTH, parseColumns, columnsCode } = __imp1;
+const __imp2 = __require("src/views/wristband/band-builder.js"); const { MIN_PT } = __imp2;
+
+const ROW_LABELS = {
+  km: '每公里（加半程、終點）',
+  '5k': '每 5 公里（加半程、終點）',
+  key: '關鍵點（每 5 公里、半程、環東起訖、終點）',
+  gel: '只列有吃膠的水站',
+  list: '自己輸入公里數',
+};
+const COLUMN_LABELS = {
+  km: '公里',
+  timeA: 'A 目標累計時間',
+  timeB: 'B 目標累計時間',
+  pace: '這一段配速',
+  gel: '吃膠標記',
+  note: '備註（半程、環東、檢查、上坡）',
+};
+const LIST_PLACEHOLDER = '例如 5, 10, 21.1, 30';
+
+// Readability of the main type (times), by size in pt.
+const READABILITY = [
+  { minPt: 14, level: 'good', hint: '跑步時看得清楚' },
+  { minPt: 10, level: 'slow', hint: '要放慢看' },
+  { minPt: 0, level: 'hard', hint: '跑步時很難讀' },
+];
+
+/** The readability level and hint for a main type size: 14 pt and up, 10 to 14 pt, below 10 pt. */
+const readability = (pt) => READABILITY.find((r) => pt >= r.minPt);
+
+/**
+ * The line shown next to the options: the type size reached and what it means, or why nothing fits.
+ * @param {{layout: object|null, config: object, failure?: {kind: string}}} entry from buildLayouts
+ * @returns {{level: 'good'|'slow'|'hard'|'fail', text: string}}
+ */
+function fitSummary(entry) {
+  if (entry.layout) {
+    const { level, hint } = readability(entry.layout.mainPt);
+    return { level, text: `字級 ${num(entry.layout.mainPt)} pt：${hint}。共 ${entry.layout.rowCount} 列，寬 ${num(entry.layout.widthMm)} mm。` };
+  }
+  if (entry.failure?.kind === 'empty') {
+    const why = entry.config.rows === 'gel' ? '計畫裡沒有排吃膠的水站' : '沒有任何一列';
+    return { level: 'fail', text: `這個設定${why}。請改選其他列。` };
+  }
+  if (entry.failure?.kind === 'size') {
+    const wider = entry.config.widthMm < 40 ? '，或把寬度改成 40 mm' : '';
+    return { level: 'fail', text: `放不下：字級縮到 ${MIN_PT} pt 也排不進這條手環，所以不印。請減少列數或欄位（例如改每 5 公里、關掉 B 時間或配速）${wider}。` };
+  }
+  return { level: 'fail', text: '無法產生這個設定。' };
+}
+
+const field = (key, body, cls = '') => `<div class="field ${cls}" data-field="${key}">${body}<p class="field-error" id="band-e-${key}" role="alert" hidden></p></div>`;
+
+/** The options block. `raw` holds the raw values (strings). It stays hidden until the custom band is in use. */
+function renderCustomPanel(raw) {
+  const rowsNow = ROW_MODES.includes(raw?.bandRows) ? raw.bandRows : DEFAULT_ROWS;
+  const cols = parseColumns(raw?.bandCols).columns ?? DEFAULT_COLUMNS;
+  const width = WIDTHS.includes(String(raw?.bandWidth)) ? String(raw.bandWidth) : DEFAULT_WIDTH;
+  return `<fieldset class="custom-panel" data-custom-panel hidden>
+  <legend>自訂手環</legend>
+  <div class="custom-grid">
+    <div class="custom-left">
+      ${field('bandRows', `<label for="band-bandRows">列</label>
+      <select id="band-bandRows" name="bandRows">${ROW_MODES.map((m) => `<option value="${m}"${m === rowsNow ? ' selected' : ''}>${esc(ROW_LABELS[m])}</option>`).join('')}</select>`)}
+      ${field('bandList', `<label for="band-bandList">公里數（用逗號隔開）</label>
+      <input id="band-bandList" name="bandList" type="text" value="${esc(raw?.bandList ?? '')}" placeholder="${LIST_PLACEHOLDER}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="band-e-bandList">
+      <p class="help">0 到 42.195 之間，會自動排序。</p>`)}
+      <fieldset class="custom-width" data-field="bandWidth">
+        <legend>寬度</legend>
+        <div class="custom-checks">${WIDTHS.map((w) => `<label class="custom-check"><input type="radio" name="bandWidth" value="${w}"${w === width ? ' checked' : ''}> ${w} mm${w === '40' ? '（寬版）' : ''}</label>`).join('')}</div>
+        <p class="field-error" id="band-e-bandWidth" role="alert" hidden></p>
+      </fieldset>
+    </div>
+    <fieldset class="custom-cols" data-field="bandCols">
+      <legend>欄位</legend>
+      <div class="custom-checks">${COLUMNS.map((c) => `<label class="custom-check"><input type="checkbox" name="bandCol" value="${c.id}"${cols.includes(c.id) ? ' checked' : ''}> ${esc(COLUMN_LABELS[c.id])}</label>`).join('')}</div>
+      <p class="field-error" id="band-e-bandCols" role="alert" hidden></p>
+    </fieldset>
+  </div>
+  <p class="custom-fit" data-custom-fit role="status"></p>
+  <p class="help">字級由程式算：在這條手環放得下的最大字。第二條也可以選自訂，兩條會一樣。</p>
+</fieldset>`;
+}
+
+/** Read the custom controls. Only controls that exist are returned. */
+function readCustomControls(root) {
+  const out = {};
+  const rows = root.querySelector('select[name="bandRows"]');
+  if (rows) out.bandRows = rows.value;
+  const list = root.querySelector('input[name="bandList"]');
+  if (list) out.bandList = list.value;
+  const checks = [...(root.querySelectorAll('input[name="bandCol"]') ?? [])];
+  if (checks.length) out.bandCols = columnsCode(checks.filter((c) => c.checked).map((c) => c.value));
+  const width = root.querySelector('input[name="bandWidth"]:checked');
+  if (width) out.bandWidth = width.value;
+  return out;
+}
+
+/** Set the custom controls from raw values (used by reset). */
+function writeCustomControls(root, raw) {
+  const rows = root.querySelector('select[name="bandRows"]');
+  if (rows) rows.value = raw?.bandRows ?? DEFAULT_ROWS;
+  const list = root.querySelector('input[name="bandList"]');
+  if (list) list.value = raw?.bandList ?? '';
+  const cols = parseColumns(raw?.bandCols).columns ?? DEFAULT_COLUMNS;
+  for (const c of root.querySelectorAll('input[name="bandCol"]') ?? []) c.checked = cols.includes(c.value);
+  const width = WIDTHS.includes(String(raw?.bandWidth)) ? String(raw.bandWidth) : DEFAULT_WIDTH;
+  for (const r of root.querySelectorAll('input[name="bandWidth"]') ?? []) r.checked = r.value === width;
+}
+
+/**
+ * Update the panel to the current state: shown only when the custom band is in use, the list box only for
+ * the free-list rows, the gel checkbox off (and said so) when every row is a gel row, and the fit line.
+ * @param {object} root the band view element
+ * @param {{inUse: boolean, rows: string, entry: object|null}} state
+ */
+function syncCustomPanel(root, { inUse, rows, entry }) {
+  const panel = root.querySelector('[data-custom-panel]');
+  if (!panel) return;
+  panel.hidden = !inUse;
+  const list = root.querySelector('[data-field="bandList"]');
+  if (list) list.hidden = rows !== 'list';
+  const gel = root.querySelector('input[name="bandCol"][value="gel"]');
+  if (gel) {
+    gel.disabled = rows === 'gel';
+    gel.title = rows === 'gel' ? '每一列都是吃膠的水站，不用再標' : '';
+  }
+  const fit = root.querySelector('[data-custom-fit]');
+  if (fit && entry) {
+    const s = fitSummary(entry);
+    fit.textContent = s.text;
+    fit.dataset.level = s.level;
+  }
+}
+
+exports.readability = readability;
+exports.fitSummary = fitSummary;
+exports.renderCustomPanel = renderCustomPanel;
+exports.readCustomControls = readCustomControls;
+exports.writeCustomControls = writeCustomControls;
+exports.syncCustomPanel = syncCustomPanel;
+},
+"src/views/wristband/define-style.js": function (exports, __require) {
+// How a wristband style is defined. A style is a name, one line about who it suits, and a configuration.
+// The presets have a fixed configuration. The custom style takes the configuration the runner chose
+// (ctx.custom, from the view settings). Both build the strip with the same builder.
+const __imp0 = __require("src/views/wristband/band-builder.js"); const { buildBand } = __imp0;
+
+/**
+ * A style with a fixed configuration.
+ * declared: the smallest type the style guarantees, { minPt, minTimePt }. A test holds the builder to it.
+ */
+function definePreset({ id, name, purpose, config, declared }) {
+  return {
+    id,
+    name,
+    purpose,
+    config,
+    declared,
+    configFor: () => config,
+    layout: (ctx) => buildBand(ctx, config, { styleId: id }),
+  };
+}
+
+/** The style the runner configures: its configuration is ctx.custom. */
+function defineCustom({ id, name, purpose }) {
+  return {
+    id,
+    name,
+    purpose,
+    config: null,
+    declared: null,
+    configFor: (ctx) => ctx.custom,
+    layout: (ctx) => buildBand(ctx, ctx.custom, { styleId: id }),
+  };
+}
+
+exports.definePreset = definePreset;
+exports.defineCustom = defineCustom;
+},
+"src/views/wristband/styles/key-points.js": function (exports, __require) {
+// Preset "key points": the 12 key points with one big cumulative time each. The default.
+const __imp0 = __require("src/views/wristband/define-style.js"); const { definePreset } = __imp0;
+
+exports.default = definePreset({
   id: 'key-points',
   name: '關鍵點大字',
-  description: '12 個關鍵點，每個點一個大字的累計時間。環東灰底，黑底「膠」是吃膠。',
-  bestFor: '想一眼看到時間、不想數公里的人',
-  widthMm: W,
+  purpose: '預設。12 個關鍵點，每點一個大字時間，標出吃膠。',
+  config: { rows: 'key', kms: [], columns: ['km', 'timeA', 'gel', 'note'], widthMm: 28, notes: 'place' },
   declared: { minPt: 6, minTimePt: 15 },
-  legend: '大字：A 目標的累計晶片時間。黑底「膠」：到下一列之前要吃能量膠，後面的數字是公里（放不下時只留黑底）。灰底：環東。表尾是 B、C 目標的完賽時間。',
-  layout(ctx) {
-    const rows = keyRows(ctx.plan, ctx.fuel, ctx.course);
-    return fit(STEPS, (s) => buildLayout(ctx, s, rows), 'key-points layout');
-  },
-};
+});
 
 
 },
 "src/views/wristband/styles/every-km.js": function (exports, __require) {
-// Style "every km": all 42 km and the finish in two columns. The classic per-km band, on a wider strip.
-// 22 rows per column: km 1-21 and the half marathon on the left, km 22-42 and the finish on the right.
-const __imp0 = __require("src/views/wristband/geometry.js"); const { contentLengthMm, ptToMm, textWidthMm } = __imp0;
-const __imp1 = __require("src/views/wristband/layout.js"); const { text, line, rect, makeLayout, fit } = __imp1;
-const __imp2 = __require("src/views/wristband/parts.js"); const { kmMarks, withTimes, HEAD_TIERS, FOOT_HEIGHTS, headerItems, footerItems, VIADUCT_GREY, RULE_GREY } = __imp2;
-const __imp3 = __require("src/views/format.js"); const { time, km: kmText } = __imp3;
+// Preset "every km": a time at every km marker, in two blocks side by side on a wide strip.
+const __imp0 = __require("src/views/wristband/define-style.js"); const { definePreset } = __imp0;
 
-const W = 40;
-const COLS = 2;
-const COL_W = W / COLS;
-const BAR_X = 0.5; // gel bar: black strip at the left edge of a column
-const BAR_W = 1;
-const LABEL_X = 2.1;
-const EDGE = 0.5; // gap between the time and the column edge
-const FIVE_KM_RULE = 0.45;
-const THIN_RULE = 0.15;
-
-// Time sizes to try, widest first. The width of a 20 mm column decides; 9 pt is the floor.
-const STEPS = [
-  ...[{ timePt: 9.5 }, { timePt: 9 }].flatMap((t) => [0, 1, 2].map((head) => ({ ...t, head, foot: head }))),
-];
-
-/** Short label of a row: the km, or a single character for the half marathon and the finish. */
-const rowLabel = (m) => (m.tag === '半程' ? '半' : m.tag === '終點' ? '終' : kmText(m.km));
-const isFiveKm = (m) => !m.tag && m.km % 5 === 0;
-
-function buildLayout(ctx, s, rows) {
-  const C = contentLengthMm(ctx.wristMm);
-  const tier = HEAD_TIERS[s.head];
-  const footH = FOOT_HEIGHTS[s.foot];
-  const perCol = rows.length / COLS;
-  const rowH = (C - tier.h - footH) / perCol;
-  const timeMm = ptToMm(s.timePt);
-  const timeW = textWidthMm('0:00:00', s.timePt, -0.02);
-  const items = [...headerItems(ctx.plan, W, tier)];
-  rows.forEach((m, i) => {
-    const col = Math.floor(i / perCol);
-    const x0 = col * COL_W;
-    const y0 = tier.h + (i % perCol) * rowH;
-    if (m.inViaduct) items.push(rect({ x: x0, y: y0, w: COL_W, h: rowH, fill: VIADUCT_GREY }));
-    const five = isFiveKm(m);
-    items.push(line({ x1: x0, y1: y0, x2: x0 + COL_W, y2: y0, sw: five ? FIVE_KM_RULE : THIN_RULE, stroke: five ? '#000' : RULE_GREY }));
-    if (m.gelKm.length) items.push(rect({ x: x0 + BAR_X, y: y0 + 0.4, w: BAR_W, h: rowH - 0.8, fill: '#000' }));
-    const label = rowLabel(m);
-    items.push(text({ x: x0 + LABEL_X, y: y0, w: textWidthMm(label, s.timePt), h: rowH, text: label, pt: s.timePt, weight: five ? 900 : 700, role: 'label' }));
-    items.push(text({ x: x0 + COL_W - EDGE - timeW, y: y0, w: timeW, h: rowH, text: time(m.sec), pt: s.timePt, weight: five ? 900 : 800, align: 'end', role: 'time', spacingEm: -0.02 }));
-  });
-  items.push(line({ x1: COL_W, y1: tier.h, x2: COL_W, y2: C - footH, sw: 0.3 }));
-  items.push(...footerItems(ctx.plan, W, C, footH));
-  return makeLayout({ styleId: 'every-km', widthMm: W, contentMm: C, items, rowCount: rows.length });
-}
-
-exports.default = {
+exports.default = definePreset({
   id: 'every-km',
   name: '每公里完整版',
-  description: '每個公里牌都有累計時間，分左右兩欄，共 44 列。每 5 公里的線和字較粗。環東灰底，黑條是吃膠。',
-  bestFor: '每個公里牌都想對時間的人',
-  widthMm: W,
+  purpose: '每個公里牌都對時間，寬版 40 mm，字較小。',
+  config: { rows: 'km', kms: [], columns: ['km', 'timeA', 'gel'], widthMm: 40, notes: 'place' },
   declared: { minPt: 6, minTimePt: 9 },
-  legend: '左欄 1 至 21 公里加半程，右欄 22 至 42 公里加終點。黑條：這一公里內要吃膠。灰底：環東。粗線：每 5 公里。這是寬版，40 mm。',
-  layout(ctx) {
-    const rows = withTimes(kmMarks(ctx.course), ctx.plan, ctx.fuel, ctx.course);
-    return fit(STEPS, (s) => buildLayout(ctx, s, rows), 'every-km layout');
-  },
-};
-
-
-},
-"src/views/wristband/styles/stretches.js": function (exports, __require) {
-// Style "stretches": one row per stretch of road between key points. Big number: the pace the watch
-// should show on that stretch. Small: the pace between the km markers (牌) and the clock time at the
-// end of the stretch. For runners who pace by watch lap pace instead of the clock.
-const __imp0 = __require("src/views/wristband/geometry.js"); const { contentLengthMm, ptToMm, textWidthMm } = __imp0;
-const __imp1 = __require("src/views/wristband/layout.js"); const { text, line, rect, makeLayout, fit } = __imp1;
-const __imp2 = __require("src/views/wristband/parts.js"); const { keyMarks, viaductRange, inRange, HEAD_TIERS, FOOT_HEIGHTS, headerItems, footerItems, solidBlock, kmLabel, VIADUCT_GREY, RULE_GREY } = __imp2;
-const __imp3 = __require("src/domain/plan-queries.js"); const { stretch } = __imp3;
-const __imp4 = __require("src/views/format.js"); const { time, pace } = __imp4;
-
-const W = 40;
-const PAD_X = 1.2;
-const GAP = 0.8;
-const ROW_PAD = 0.35;
-// Plain marks closer than this to a named mark (km) do not start a stretch of their own.
-const MIN_STRETCH_KM = 1;
-const TAGS = new Set(['半程', '終點']);
-const TAG_PT = 8;
-const TAG_PAD = 1.4;
-
-// Sizes to try, most generous first: [big pace pt, small line pt], times three header tiers.
-const SIZES = [[22, 11], [20, 11], [18, 10.5], [17, 10.5], [16, 10], [15, 10]];
-const STEPS = SIZES.flatMap(([bigPt, smallPt]) => [0, 1, 2].map((head) => ({ bigPt, smallPt, head, foot: head })));
-
-/** Stretch boundaries (km): the key marks without the plain marks inside or right before the viaduct. */
-function boundaries(course) {
-  const v = viaductRange(course);
-  const marks = keyMarks(course);
-  const named = marks.filter((m) => m.tag);
-  const keep = marks.filter((m) => {
-    if (m.tag) return true;
-    if (v && m.km > v.fromKm && m.km < v.toKm) return false;
-    return named.every((n) => Math.abs(n.km - m.km) >= MIN_STRETCH_KM);
-  });
-  return [0, ...keep.map((m) => m.km)].map((km, i, all) => ({ km, tag: i === 0 ? '' : keep[i - 1].tag, prev: all[i - 1] }));
-}
-
-function stretchRows(plan, course) {
-  const v = viaductRange(course);
-  const b = boundaries(course);
-  return b.slice(1).map((end, i) => {
-    const from = b[i].km;
-    const s = stretch(plan, from, end.km);
-    return { ...s, tag: TAGS.has(end.tag) ? end.tag : '', inViaduct: Boolean(v) && inRange(v, from) && inRange(v, end.km) };
-  });
-}
-
-function buildLayout(ctx, s, rows) {
-  const C = contentLengthMm(ctx.wristMm);
-  const tier = HEAD_TIERS[s.head];
-  const footH = FOOT_HEIGHTS[s.foot];
-  const rowH = (C - tier.h - footH) / rows.length;
-  const bigMm = ptToMm(s.bigPt);
-  const smallMm = ptToMm(s.smallPt);
-  const items = [...headerItems(ctx.plan, W, tier)];
-  rows.forEach((r, i) => {
-    const y0 = tier.h + i * rowH;
-    if (r.inViaduct) items.push(rect({ x: 0, y: y0, w: W, h: rowH, fill: VIADUCT_GREY }));
-    items.push(line({ x1: 0, y1: y0 + rowH, x2: W, y2: y0 + rowH, sw: 0.2, stroke: RULE_GREY }));
-    // Line 1: range on the left, clock time at the end of the stretch on the right.
-    const l1y = y0 + ROW_PAD;
-    const range = `${kmLabel(r.fromKm)}–${kmLabel(r.toKm)}`;
-    const timeW = textWidthMm('0:00:00', s.smallPt, -0.02);
-    items.push(text({ x: PAD_X, y: l1y, w: textWidthMm(range, s.smallPt), h: smallMm, text: range, pt: s.smallPt, weight: 800, role: 'label' }));
-    items.push(text({ x: W - PAD_X - timeW, y: l1y, w: timeW, h: smallMm, text: time(r.endSec), pt: s.smallPt, weight: 800, align: 'end', role: 'time', spacingEm: -0.02 }));
-    // Line 2: watch pace big; on the right the marker pace, with a solid tag block before it.
-    const l2y = y0 + rowH - ROW_PAD - bigMm;
-    const big = pace(r.watchPaceSec);
-    const bigW = textWidthMm(big, s.bigPt, -0.02);
-    items.push(text({ x: PAD_X, y: l2y, w: bigW, h: bigMm, text: big, pt: s.bigPt, weight: 800, role: 'pace', spacingEm: -0.02 }));
-    const marker = `牌 ${pace(r.paceSec)}`;
-    const markerW = textWidthMm(marker, s.smallPt);
-    items.push(text({ x: W - PAD_X - markerW, y: l2y, w: markerW, h: bigMm, text: marker, pt: s.smallPt, weight: 700, align: 'end', role: 'pace' }));
-    if (r.tag) {
-      const bw = textWidthMm(r.tag, TAG_PT) + TAG_PAD;
-      const bh = ptToMm(TAG_PT) + TAG_PAD;
-      items.push(solidBlock({ x: W - PAD_X - markerW - GAP - bw, y: l2y + (bigMm - bh) / 2, w: bw, h: bh, text: r.tag, pt: TAG_PT }));
-    }
-  });
-  items.push(...footerItems(ctx.plan, W, C, footH));
-  return makeLayout({ styleId: 'stretches', widthMm: W, contentMm: C, items, rowCount: rows.length });
-}
-
-exports.default = {
-  id: 'stretches',
-  name: '分段配速版',
-  description: '每一段路一列。大字：這一段手錶上要看到的配速。小字：公里牌配速和這一段終點的累計時間。環東灰底。',
-  bestFor: '看手錶單圈配速、想知道每一段該多快的人',
-  widthMm: W,
-  declared: { minPt: 6, minTimePt: 10 },
-  legend: '每列是一段路。左上：這一段從哪公里到哪公里。右上：這一段終點的累計晶片時間。大字：手錶上要看到的配速。右下「牌」：公里牌之間的配速。黑底字：這一段終點在半程或終點。灰底：環東。這是寬版，40 mm。',
-  layout(ctx) {
-    const rows = stretchRows(ctx.plan, ctx.course);
-    return fit(STEPS, (s) => buildLayout(ctx, s, rows), 'stretches layout');
-  },
-};
-
-
-},
-"src/views/wristband/styles/terrain.js": function (exports, __require) {
-// Style "terrain": a narrow elevation profile along the left edge, drawn to the same distance scale
-// as the rows. Each row ends at its km mark and shows the clock time there, plus how much slower (+)
-// or faster (-) than the race average pace the stretch before it is run.
-// On the profile: white dots are gels, ticks are aid stations, triangles are climbs and descents.
-const __imp0 = __require("src/views/wristband/geometry.js"); const { contentLengthMm, ptToMm, textWidthMm } = __imp0;
-const __imp1 = __require("src/views/wristband/layout.js"); const { text, line, rect, poly, circle, makeLayout, fit } = __imp1;
-const __imp2 = __require("src/views/wristband/parts.js"); const { viaductRange, HEAD_TIERS, FOOT_HEIGHTS, headerItems, footerItems, kmLabel, VIADUCT_GREY, RULE_GREY, BLACK, WHITE } = __imp2;
-const __imp3 = __require("src/domain/pace-model.js"); const { timeAtKm } = __imp3;
-const __imp4 = __require("src/domain/plan-queries.js"); const { stretch, gradeMarks, elevationAt } = __imp4;
-const __imp5 = __require("src/views/format.js"); const { time, delta } = __imp5;
-
-const W = 28;
-const AID_X0 = 0.7;
-const AID_X1 = 1.8;
-const ARROW_X = 3.3;
-const ARROW_W = 2.2;
-const ARROW_MIN_H = 2.4;
-const PROFILE_X0 = 4.6;
-const PROFILE_X1 = 8.8;
-// The lowest point of the course still draws this wide, so the profile stays a visible ribbon.
-const PROFILE_BASE = 0.9;
-const TEXT_X = 9.7;
-const TEXT_END = W - 0.9;
-const GEL_R = 0.8;
-const FINISH_H = 9.4;
-const LINE_GAP = 0.2;
-const BOTTOM_PAD = 0.5;
-const SAMPLE_KM = 0.25;
-// Climbs and descents at least this steep (percent) get a triangle.
-const MARK_GRADE_PCT = 2;
-// A 5 km multiple closer than this (km) to the half marathon gives way to it.
-const HALF_GAP_KM = 2;
-
-const STEPS = [
-  { timePt: 12, kmPt: 11, deltaPt: 9 },
-  { timePt: 11.5, kmPt: 11, deltaPt: 9 },
-  { timePt: 11, kmPt: 11, deltaPt: 9 },
-  { timePt: 11, kmPt: 10.5, deltaPt: 8.5 },
-  { timePt: 11, kmPt: 10, deltaPt: 8 },
-].flatMap((t) => [0, 1, 2].map((head) => ({ ...t, head, foot: head })));
-
-/** Row anchors: every 5 km, with the half marathon instead of the 5 km mark next to it. */
-function anchors(course) {
-  const total = course.distanceKm;
-  const half = total / 2;
-  const out = [];
-  for (let k = 5; k < total - 1e-9; k += 5) if (Math.abs(k - half) >= HALF_GAP_KM) out.push({ km: k, label: kmLabel(k) });
-  out.push({ km: half, label: '半程' });
-  out.sort((a, b) => a.km - b.km);
-  return out;
-}
-
-function buildLayout(ctx, s, model) {
-  const { plan, course, fuel } = ctx;
-  const C = contentLengthMm(ctx.wristMm);
-  const tier = HEAD_TIERS[s.head];
-  const footH = FOOT_HEIGHTS[s.foot];
-  const axisTop = tier.h;
-  const axisBottom = C - footH - FINISH_H;
-  const scale = (axisBottom - axisTop) / course.distanceKm;
-  const y = (km) => axisTop + km * scale;
-  const px = (m) => PROFILE_X0 + PROFILE_BASE + ((m - model.minM) / (model.maxM - model.minM)) * (PROFILE_X1 - PROFILE_X0 - PROFILE_BASE);
-
-  const items = [...headerItems(plan, W, tier)];
-
-  // Behind everything: the viaduct shading.
-  const v = viaductRange(course);
-  if (v) items.push(rect({ x: 0, y: y(v.fromKm), w: W, h: (v.toKm - v.fromKm) * scale, fill: VIADUCT_GREY }));
-
-  // Elevation profile, drawn as a black area from its left edge.
-  const pts = [[PROFILE_X0, y(0)]];
-  for (let k = 0; k < course.distanceKm; k += SAMPLE_KM) pts.push([px(elevationAt(course, k)), y(k)]);
-  pts.push([px(elevationAt(course, course.distanceKm)), y(course.distanceKm)], [PROFILE_X0, y(course.distanceKm)]);
-  items.push(poly({ points: pts, fill: BLACK }));
-
-  // Aid stations: short ticks on the left edge.
-  for (const a of course.aidStations ?? []) items.push(line({ x1: AID_X0, y1: y(a.km), x2: AID_X1, y2: y(a.km), sw: 0.3 }));
-
-  // Climbs and descents: triangles pointing the way the road goes.
-  for (const g of gradeMarks(course, MARK_GRADE_PCT)) {
-    const cy = y((g.fromKm + g.toKm) / 2);
-    const h = Math.max(ARROW_MIN_H, (g.toKm - g.fromKm) * scale);
-    const up = g.dir === 'up';
-    items.push(poly({
-      points: up
-        ? [[ARROW_X, cy - h / 2], [ARROW_X - ARROW_W / 2, cy + h / 2], [ARROW_X + ARROW_W / 2, cy + h / 2]]
-        : [[ARROW_X, cy + h / 2], [ARROW_X - ARROW_W / 2, cy - h / 2], [ARROW_X + ARROW_W / 2, cy - h / 2]],
-    }));
-  }
-
-  // Gels, on the profile at the km where each is due.
-  for (const g of fuel.gelKm) items.push(circle({ cx: px(elevationAt(course, g)), cy: y(g), r: GEL_R, fill: WHITE, stroke: BLACK, sw: 0.3 }));
-
-  // Rows: each ends at its anchor. Line 2 is the time, line 1 the label and the pace delta.
-  const kmMm = ptToMm(s.kmPt);
-  const timeMm = ptToMm(s.timePt);
-  const deltaMm = ptToMm(s.deltaPt);
-  const textW = TEXT_END - TEXT_X;
-  const deltaOf = (from, to) => `${delta(stretch(plan, from, to).deltaVsAvgSec)}″`;
-  let prev = 0;
-  for (const a of model.anchors) {
-    const yEnd = y(a.km);
-    const timeY = yEnd - BOTTOM_PAD - timeMm;
-    const labelY = timeY - LINE_GAP - kmMm;
-    items.push(line({ x1: PROFILE_X1 + 0.4, y1: yEnd, x2: TEXT_END, y2: yEnd, sw: 0.2, stroke: RULE_GREY }));
-    items.push(text({ x: TEXT_X, y: labelY, w: textWidthMm(a.label, s.kmPt), h: kmMm, text: a.label, pt: s.kmPt, weight: 800, role: 'label' }));
-    const d = deltaOf(prev, a.km);
-    const dw = textWidthMm(d, s.deltaPt);
-    items.push(text({ x: TEXT_END - dw, y: labelY + (kmMm - deltaMm) / 2, w: dw, h: deltaMm, text: d, pt: s.deltaPt, weight: 800, align: 'end', role: 'pace' }));
-    items.push(text({ x: TEXT_X, y: timeY, w: textW, h: timeMm, text: time(timeAtKm(plan, a.km)), pt: s.timePt, weight: 800, role: 'time', spacingEm: -0.02 }));
-    prev = a.km;
-  }
-  // Finish row, below the profile.
-  items.push(line({ x1: PROFILE_X1 + 0.4, y1: axisBottom, x2: TEXT_END, y2: axisBottom, sw: 0.2, stroke: RULE_GREY }));
-  const finTimeY = axisBottom + FINISH_H - BOTTOM_PAD - timeMm;
-  items.push(text({ x: TEXT_X, y: finTimeY - LINE_GAP - kmMm, w: textWidthMm('終點', s.kmPt), h: kmMm, text: '終點', pt: s.kmPt, weight: 800, role: 'label' }));
-  // The stretch from the last anchor to the finish gets its delta on the finish row, like every other row.
-  const tail = deltaOf(model.anchors.at(-1).km, course.distanceKm);
-  const tw = textWidthMm(tail, s.deltaPt);
-  items.push(text({ x: TEXT_END - tw, y: finTimeY - LINE_GAP - kmMm + (kmMm - deltaMm) / 2, w: tw, h: deltaMm, text: tail, pt: s.deltaPt, weight: 800, align: 'end', role: 'pace' }));
-  items.push(text({ x: TEXT_X, y: finTimeY, w: textW, h: timeMm, text: time(plan.targetSec), pt: s.timePt, weight: 800, role: 'time', spacingEm: -0.02 }));
-
-  items.push(...footerItems(plan, W, C, footH));
-  return makeLayout({ styleId: 'terrain', widthMm: W, contentMm: C, items, rowCount: model.anchors.length + 1 });
-}
-
-exports.default = {
-  id: 'terrain',
-  name: '地形圖版',
-  description: '左邊是和公里刻度對齊的路線高度圖，標出上坡、下坡、水站和吃膠位置。每列是公里和累計時間，右上是這一段比平均配速快或慢幾秒。',
-  bestFor: '想知道哪裡上坡、哪裡該慢一點的人',
-  widthMm: W,
-  declared: { minPt: 6, minTimePt: 11 },
-  legend: '左邊的黑色是路線高度，到右邊表示更高。白點：吃膠位置。短線：水站。三角形：坡度 2% 以上的上坡（尖端向上）和下坡。灰底：環東。每列在公里標的位置：公里、累計時間，右上是這一段比全程平均配速慢（+）或快（−）幾秒。',
-  layout(ctx) {
-    const elev = ctx.course.elevation.map((p) => p.m);
-    const model = { anchors: anchors(ctx.course), minM: Math.min(...elev), maxM: Math.max(...elev) };
-    return fit(STEPS, (s) => buildLayout(ctx, s, model), 'terrain layout');
-  },
-};
+});
 
 
 },
 "src/views/wristband/styles/minimal.js": function (exports, __require) {
-// Style "minimal": five rows only (10 km, half marathon, 30 km, 40 km, finish) in the largest type
-// the strip can hold. A wide strip, so the time can be big.
-const __imp0 = __require("src/views/wristband/geometry.js"); const { contentLengthMm, ptToMm } = __imp0;
-const __imp1 = __require("src/views/wristband/layout.js"); const { text, line, rect, makeLayout, fit } = __imp1;
-const __imp2 = __require("src/views/wristband/parts.js"); const { keyMarks, withTimes, HEAD_TIERS, FOOT_HEIGHTS, headerItems, footerItems, kmLabel, VIADUCT_GREY, RULE_GREY } = __imp2;
-const __imp3 = __require("src/views/format.js"); const { time } = __imp3;
+// Preset "minimal": only 10 km, the half marathon, 30 km, 40 km and the finish, in the largest type.
+const __imp0 = __require("src/views/wristband/define-style.js"); const { definePreset } = __imp0;
 
-const W = 40;
-const PAD_X = 1.2;
-const GAP = 0.8;
-// The 5 km multiples that stay. The half marathon and the finish are named marks and always stay.
-const KEPT_KM = [10, 30, 40];
-const STEPS = [
-  { timePt: 26, labelPt: 18 },
-  { timePt: 24, labelPt: 18 },
-  { timePt: 22, labelPt: 16 },
-  { timePt: 20, labelPt: 16 },
-  { timePt: 18, labelPt: 14 },
-].flatMap((t) => [0, 1, 2].map((head) => ({ ...t, head, foot: head })));
-
-const rowLabel = (m) => (m.tag === '半程' || m.tag === '終點' ? m.tag : `${kmLabel(m.km)} km`);
-
-function selectRows(marks) {
-  return marks.filter((m) => m.tag === '半程' || m.tag === '終點' || KEPT_KM.includes(m.km));
-}
-
-function buildLayout(ctx, s, rows) {
-  const C = contentLengthMm(ctx.wristMm);
-  const tier = HEAD_TIERS[s.head];
-  const footH = FOOT_HEIGHTS[s.foot];
-  const rowH = (C - tier.h - footH) / rows.length;
-  const labelMm = ptToMm(s.labelPt);
-  const timeMm = ptToMm(s.timePt);
-  const items = [...headerItems(ctx.plan, W, tier)];
-  rows.forEach((m, i) => {
-    const y0 = tier.h + i * rowH;
-    if (m.inViaduct) items.push(rect({ x: 0, y: y0, w: W, h: rowH, fill: VIADUCT_GREY }));
-    items.push(line({ x1: 0, y1: y0 + rowH, x2: W, y2: y0 + rowH, sw: 0.25, stroke: RULE_GREY }));
-    const top = y0 + (rowH - labelMm - GAP - timeMm) / 2;
-    const label = rowLabel(m);
-    items.push(text({ x: PAD_X, y: top, w: W - 2 * PAD_X, h: labelMm, text: label, pt: s.labelPt, weight: 800, align: 'middle', role: 'label' }));
-    items.push(text({ x: PAD_X, y: top + labelMm + GAP, w: W - 2 * PAD_X, h: timeMm, text: time(m.sec), pt: s.timePt, weight: 900, align: 'middle', role: 'time', spacingEm: -0.02 }));
-  });
-  items.push(...footerItems(ctx.plan, W, C, footH));
-  return makeLayout({ styleId: 'minimal', widthMm: W, contentMm: C, items, rowCount: rows.length });
-}
-
-exports.default = {
+exports.default = definePreset({
   id: 'minimal',
   name: '極簡大字版',
-  description: '只有 10 公里、半程、30 公里、40 公里和終點五個數字，用最大的字。',
-  bestFor: '視力不好，或只想看幾個關鍵數字的人',
-  widthMm: W,
+  purpose: '只看 5 個數字，字最大，寬版 40 mm。',
+  config: { rows: 'list', kms: [10, 21.0975, 30, 40, 42.195], columns: ['km', 'timeA', 'note'], widthMm: 40, notes: 'place' },
   declared: { minPt: 6, minTimePt: 18 },
-  legend: '只列 10 公里、半程、30 公里、40 公里和終點的累計晶片時間。這是寬版，40 mm，換來最大的字。',
-  layout(ctx) {
-    const rows = selectRows(withTimes(keyMarks(ctx.course), ctx.plan, ctx.fuel, ctx.course));
-    return fit(STEPS, (s) => buildLayout(ctx, s, rows), 'minimal layout');
-  },
-};
+});
+
+
+},
+"src/views/wristband/styles/custom.js": function (exports, __require) {
+// The custom style: rows, columns and width chosen by the runner (see domain/band-config.js).
+const __imp0 = __require("src/views/wristband/define-style.js"); const { defineCustom } = __imp0;
+
+exports.default = defineCustom({
+  id: 'custom',
+  name: '自訂',
+  purpose: '自己選列、欄位和寬度，字級自動放到最大。',
+});
 
 
 },
@@ -3410,26 +3856,27 @@ exports.default = {
 // The ids of the wristband styles, in display order. The id list lives apart from the style modules
 // (styles/index.js) so that code which only needs to validate or carry a style id, like the 3D page keeping
 // the inputs it passes back to the info page, does not load every style layout. A test keeps this list
-// equal to the registry.
-const STYLE_IDS = ['key-points', 'every-km', 'stretches', 'terrain', 'minimal'];
+// equal to the registry. A link that names a style that is not in the list (a removed one) gets the default.
+const STYLE_IDS = ['key-points', 'every-km', 'minimal', 'custom'];
 const DEFAULT_STYLE_ID = STYLE_IDS[0];
+const CUSTOM_STYLE_ID = 'custom';
 
 exports.STYLE_IDS = STYLE_IDS;
 exports.DEFAULT_STYLE_ID = DEFAULT_STYLE_ID;
+exports.CUSTOM_STYLE_ID = CUSTOM_STYLE_ID;
 },
 "src/views/wristband/styles/index.js": function (exports, __require) {
-// The style registry. Each style is a module with the same shape:
-//   { id, name, description, bestFor, widthMm, declared: { minPt, minTimePt }, legend, layout(ctx) }
-// layout({ plan, fuel, course, wristMm }) returns a Layout (see ../layout.js).
-// To add a style: write styles/<id>.js, add it to STYLES below and its id to ../style-ids.js (a test checks they match).
+// The style registry. Each style comes from define-style.js and has the same shape:
+//   { id, name, purpose, config | null, declared | null, configFor(ctx), layout(ctx) }
+// layout({ plan, fuel, course, wristMm, custom }) returns a Layout (see ../layout.js).
+// To add a preset: write styles/<id>.js, add it to STYLES below and its id to ../style-ids.js (a test checks they match).
 const __imp0 = __require("src/views/wristband/styles/key-points.js"); const keyPoints = __imp0.default;
 const __imp1 = __require("src/views/wristband/styles/every-km.js"); const everyKm = __imp1.default;
-const __imp2 = __require("src/views/wristband/styles/stretches.js"); const stretches = __imp2.default;
-const __imp3 = __require("src/views/wristband/styles/terrain.js"); const terrain = __imp3.default;
-const __imp4 = __require("src/views/wristband/styles/minimal.js"); const minimal = __imp4.default;
-const __imp5 = __require("src/views/wristband/style-ids.js"); const { STYLE_IDS, DEFAULT_STYLE_ID } = __imp5;
+const __imp2 = __require("src/views/wristband/styles/minimal.js"); const minimal = __imp2.default;
+const __imp3 = __require("src/views/wristband/styles/custom.js"); const custom = __imp3.default;
+const __imp4 = __require("src/views/wristband/style-ids.js"); const { STYLE_IDS, DEFAULT_STYLE_ID, CUSTOM_STYLE_ID } = __imp4;
 
-const STYLES = [keyPoints, everyKm, stretches, terrain, minimal];
+const STYLES = [keyPoints, everyKm, minimal, custom];
 
 
 /** The style with this id, or undefined. */
@@ -3439,24 +3886,25 @@ exports.STYLES = STYLES;
 exports.getStyle = getStyle;
 exports.STYLE_IDS = STYLE_IDS;
 exports.DEFAULT_STYLE_ID = DEFAULT_STYLE_ID;
+exports.CUSTOM_STYLE_ID = CUSTOM_STYLE_ID;
 },
 "src/views/wristband/wristband.js": function (exports, __require) {
-// Pace wristband print view: a style selector (cards with live miniatures) and the printable sheet.
-// The styles (styles/*.js) decide what goes on a strip. This file only picks styles, draws the cards
-// and the sheet, and formats text. Every number comes from the plan through the styles.
+// Pace wristband print view: a style selector (cards with live miniatures), the options of the custom band
+// and the printable sheet. The styles (styles/*.js) decide what goes on a strip. This file only picks styles,
+// draws the cards and the sheet, and formats text. Every number comes from the plan through the styles.
 const __imp0 = __require("src/domain/input-schema.js"); const { DEFAULT_WRIST_MM } = __imp0;
-const __imp1 = __require("src/views/format.js"); const { esc, num, time } = __imp1;
-const __imp2 = __require("src/views/field.js"); const { renderField } = __imp2;
-const __imp3 = __require("src/views/wristband/geometry.js"); const { CLEARANCE_MM, TAB_MM, BAND_WIDTH_MM } = __imp3;
-const __imp4 = __require("src/views/wristband/render.js"); const { renderBandSvg, totalLengthMm } = __imp4;
-const __imp5 = __require("src/views/wristband/styles/index.js"); const { STYLES, DEFAULT_STYLE_ID, getStyle } = __imp5;
+const __imp1 = __require("src/domain/band-config.js"); const { customConfig } = __imp1;
+const __imp2 = __require("src/views/format.js"); const { esc, num, time } = __imp2;
+const __imp3 = __require("src/views/field.js"); const { renderField } = __imp3;
+const __imp4 = __require("src/views/wristband/geometry.js"); const { CLEARANCE_MM, TAB_MM } = __imp4;
+const __imp5 = __require("src/views/wristband/render.js"); const { renderBandSvg, totalLengthMm } = __imp5;
+const __imp6 = __require("src/views/wristband/layout.js"); const { FitError } = __imp6;
+const __imp7 = __require("src/views/wristband/legend.js"); const { legendText } = __imp7;
+const __imp8 = __require("src/views/wristband/custom-panel.js"); const { renderCustomPanel, readCustomControls, writeCustomControls, syncCustomPanel } = __imp8;
+const __imp9 = __require("src/views/wristband/styles/index.js"); const { STYLES, DEFAULT_STYLE_ID, CUSTOM_STYLE_ID, getStyle } = __imp9;
 
 const CALIBRATION_TEXT = '此線應為 100 mm；列印時選擇 100% 比例';
 const SAME_STYLE = '';
-
-/** The text under a card name: who the style suits, and its guaranteed smallest type. */
-const floorText = (style) => `時間字 ${num(style.declared.minTimePt)} pt 以上，最小字 ${num(style.declared.minPt)} pt 以上`;
-const widthText = (style) => (style.widthMm > BAND_WIDTH_MM ? `寬 ${num(style.widthMm)} mm（寬版）` : `寬 ${num(style.widthMm)} mm`);
 
 function cardHtml(style, checked) {
   return `<label class="style-card" data-style-card="${esc(style.id)}">
@@ -3464,9 +3912,7 @@ function cardHtml(style, checked) {
   <span class="style-face">
     <span class="style-preview" data-preview="${esc(style.id)}" aria-hidden="true"></span>
     <span class="style-name">${esc(style.name)}</span>
-    <span class="style-best">適合：${esc(style.bestFor)}</span>
-    <span class="style-desc">${esc(style.description)}</span>
-    <span class="style-floor">${esc(widthText(style))}。${esc(floorText(style))}。</span>
+    <span class="style-purpose">${esc(style.purpose)}</span>
     <span class="style-now" data-now="${esc(style.id)}"></span>
   </span>
 </label>`;
@@ -3474,7 +3920,7 @@ function cardHtml(style, checked) {
 
 /**
  * Static part of the band view, built once so typing in the wrist field is never interrupted.
- * `raw` holds the raw input strings. The preview slots stay empty until updateBand fills them.
+ * `raw` holds the raw input strings. The preview slots stay empty until updatePreviews fills them.
  */
 function renderToolbar(schema, raw) {
   const wrist = schema.fields.find((x) => x.key === 'wristMm');
@@ -3491,6 +3937,7 @@ function renderToolbar(schema, raw) {
     </fieldset>
     <p class="field-error" id="band-e-bandStyle" role="alert" hidden></p>
   </div>
+  ${renderCustomPanel(raw)}
   <div class="style-second field" data-field="bandStyle2">
     <label for="band-bandStyle2">一頁印兩種</label>
     <select id="band-bandStyle2" name="bandStyle2" aria-describedby="band-e-bandStyle2">
@@ -3508,15 +3955,22 @@ function renderToolbar(schema, raw) {
 </div>`;
 }
 
-/** Layout of every style for the current plan. A style that fails keeps its error, the others still show. */
-function buildLayouts(plan, fuel, course, wristMm) {
-  const ctx = { plan, fuel, course, wristMm };
+/** What a failed style tells the view: why, as a kind the text can be chosen by. */
+const failureOf = (e) => ({ kind: e instanceof FitError ? e.reason : 'other', message: e.message });
+
+/**
+ * Layout of every style for the current plan. A style that fails keeps its failure, the others still show.
+ * `custom` is the configuration of the custom style (customConfig(view)).
+ */
+function buildLayouts(plan, fuel, course, wristMm, custom = customConfig()) {
+  const ctx = { plan, fuel, course, wristMm, custom };
   return STYLES.map((style) => {
+    const config = style.configFor(ctx);
     try {
-      return { style, layout: style.layout(ctx) };
+      return { style, config, layout: style.layout(ctx) };
     } catch (e) {
-      console.error(`band style ${style.id} failed`, e);
-      return { style, layout: null, error: e.message };
+      if (!(e instanceof FitError)) console.error(`band style ${style.id} failed`, e);
+      return { style, config, layout: null, error: e.message, failure: failureOf(e) };
     }
   });
 }
@@ -3529,16 +3983,20 @@ function pickStyles(view = {}) {
 }
 
 function figureHtml(entry) {
-  if (!entry.layout) return `<p class="note error">「${esc(entry.style.name)}」無法顯示。</p>`;
+  if (!entry.layout) {
+    const why = entry.failure?.kind === 'size' ? '，內容太多放不下，請看上方的說明' : entry.failure?.kind === 'empty' ? '，沒有任何一列' : '';
+    return `<p class="note error">「${esc(entry.style.name)}」無法顯示${why}。</p>`;
+  }
   return `<figure class="band-fig" data-style="${esc(entry.style.id)}">${renderBandSvg(entry.layout, { label: `配速手環：${entry.style.name}` })}<figcaption>${esc(entry.style.name)}</figcaption></figure>`;
 }
+
+const widthText = (e) => `${e.style.name} ${num(e.layout?.widthMm ?? e.config.widthMm)} mm`;
 
 function sizeLine(wristMm, entries) {
   const first = entries[0];
   const content = first.layout ? first.layout.contentMm : wristMm - CLEARANCE_MM;
   const total = first.layout ? totalLengthMm(first.layout) : content + TAB_MM;
-  const widths = entries.map((e) => `${e.style.name} ${num(e.style.widthMm)} mm${e.style.widthMm > BAND_WIDTH_MM ? '（寬版）' : ''}`);
-  return `手腕圍 ${esc(String(wristMm))} mm：內容長 ${num(content, 1)} mm（手腕圍減 ${CLEARANCE_MM} mm），加 ${TAB_MM} mm 黏貼處，全長 ${num(total, 1)} mm。寬度：${esc(widths.join('、'))}。`;
+  return `手腕圍 ${esc(String(wristMm))} mm：內容長 ${num(content, 1)} mm（手腕圍減 ${CLEARANCE_MM} mm），加 ${TAB_MM} mm 黏貼處，全長 ${num(total, 1)} mm。寬度：${esc(entries.map(widthText).join('、'))}。`;
 }
 
 /** The printable sheet and its screen-only notes. `layouts` comes from buildLayouts. */
@@ -3548,10 +4006,13 @@ function renderSheet(plan, layouts, view = {}) {
   const entries = picked.map((style) => layouts.find((l) => l.style.id === style.id));
   const distinct = [...new Set(entries.map((e) => e.style.id))].map((id) => entries.find((e) => e.style.id === id));
   const delay = Math.round(plan.inputs.startDelaySec);
-  const legends = distinct.map((e) => `<p class="band-legend"><b>${esc(e.style.name)}：</b>${esc(e.style.legend)}</p>`).join('');
+  const legends = distinct
+    .filter((e) => e.layout)
+    .map((e) => `<p class="band-legend"><b>${esc(e.style.name)}：</b>${esc(legendText(e.config, e.layout))}</p>`)
+    .join('');
   return `<p class="band-size">${sizeLine(wristMm, distinct)}</p>
 ${legends}
-<p class="band-legend">所有時間都是 A 目標（${esc(time(plan.targetSec))}）的累計晶片時間。表尾是 B、C 目標的完賽時間。大會時間 = 晶片時間 + ${esc(String(delay))} 秒。</p>
+<p class="band-legend">時間都是累計晶片時間，A 目標是 ${esc(time(plan.targetSec))}。表尾是 B、C 目標的完賽時間。大會時間 = 晶片時間 + ${esc(String(delay))} 秒。</p>
 <div class="band-sheet">
   <div class="band-pair">${entries.map(figureHtml).join('')}</div>
   <div class="band-calib">
@@ -3561,17 +4022,20 @@ ${legends}
 </div>`;
 }
 
-const nowText = (layout) =>
-  `目前：時間字 ${num(layout.minTimePt)} pt，最小字 ${num(layout.minPt)} pt，${layout.rowCount} 列。`;
+const nowText = (layout) => `寬 ${num(layout.widthMm)} mm，${layout.rowCount} 列，時間字 ${num(layout.mainPt)} pt`;
 
-/** Fill the miniature and the current type sizes of every card. `root` is the band view element. */
-function updatePreviews(root, layouts) {
-  for (const { style, layout, error } of layouts) {
+/**
+ * Fill the miniature and the size line of every card, and bring the custom options up to date.
+ * `root` is the band view element. `state` says whether the custom style is on the sheet and which rows it has.
+ */
+function updatePreviews(root, layouts, state = {}) {
+  for (const { style, layout, failure } of layouts) {
     const slot = root.querySelector(`[data-preview="${style.id}"]`);
     const now = root.querySelector(`[data-now="${style.id}"]`);
     if (slot) slot.innerHTML = layout ? renderBandSvg(layout, { label: `${style.name} 預覽`, preview: true }) : '';
-    if (now) now.textContent = layout ? nowText(layout) : `無法顯示：${error}`;
+    if (now) now.textContent = layout ? nowText(layout) : failure?.kind === 'size' ? '放不下，請減少列或欄位' : '無法顯示';
   }
+  syncCustomPanel(root, { inUse: Boolean(state.inUse), rows: state.rows, entry: layouts.find((l) => l.style.id === CUSTOM_STYLE_ID) ?? null });
 }
 
 /** Read the style controls in the band toolbar. Only controls that exist and hold a value are returned. */
@@ -3581,7 +4045,7 @@ function readStyleControls(root) {
   if (checked) out.bandStyle = checked.value;
   const second = root.querySelector('select[name="bandStyle2"]');
   if (second) out.bandStyle2 = second.value;
-  return out;
+  return { ...out, ...readCustomControls(root) };
 }
 
 /** Set the style controls from raw values (used by reset and when a link names a style). */
@@ -3590,16 +4054,23 @@ function writeStyleControls(root, raw) {
   for (const r of root.querySelectorAll('input[name="bandStyle"]')) r.checked = r.value === want;
   const second = root.querySelector('select[name="bandStyle2"]');
   if (second) second.value = raw?.bandStyle2 ?? SAME_STYLE;
+  writeCustomControls(root, raw);
 }
 
 /**
- * Plan-dependent part of the band view. Fills the cards and returns the sheet HTML.
+ * Plan-dependent part of the band view. Fills the cards and the custom options and returns the sheet HTML.
  * Calling it again after any change keeps the radios and the select (they are static).
  */
 function render(plan, fuel, data, view = {}, root = null) {
   const wristMm = view.wristMm ?? DEFAULT_WRIST_MM;
-  const layouts = buildLayouts(plan, fuel, data.course, wristMm);
-  if (root) updatePreviews(root, layouts);
+  const custom = customConfig(view);
+  const layouts = buildLayouts(plan, fuel, data.course, wristMm, custom);
+  if (root) {
+    // The panel follows the controls, not the last valid view: a list box that was just opened must stay open.
+    const live = readStyleControls(root);
+    const styles = [live.bandStyle ?? view.bandStyle, live.bandStyle2 ?? view.bandStyle2];
+    updatePreviews(root, layouts, { inUse: styles.includes(CUSTOM_STYLE_ID), rows: live.bandRows ?? custom.rows });
+  }
   return renderSheet(plan, layouts, view);
 }
 

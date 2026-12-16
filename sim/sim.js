@@ -5439,11 +5439,164 @@ function buildFuelPlan(plan, course, params) {
 exports.spreadGels = spreadGels;
 exports.buildFuelPlan = buildFuelPlan;
 },
+"src/domain/band-config.js": function (exports, __require) {
+// Custom wristband configuration: the choices a runner has, how they are read from raw strings
+// (the form and the URL) and the error text for bad input. Pure functions, no DOM.
+//
+// A configuration is { rows, kms, columns, widthMm, notes }:
+//   rows     which rows the band has: one of ROW_MODES
+//   kms      the km values of a free list (used when rows is 'list', otherwise empty)
+//   columns  the column ids that are on, in the fixed order of COLUMNS
+//   widthMm  28 or 40
+//   notes    what the note column may say: 'all' (places, plan checkpoints, uphills) or 'place' (place names only)
+// The presets of the wristband view are fixed configurations of this same shape. The custom band always uses 'all'.
+
+/** The finish distance: the largest km a free list may hold. A test keeps it equal to the course. */
+const MARATHON_KM = 42.195;
+// The most km values a free list may hold: one per km marker.
+const MAX_LIST_ITEMS = 44;
+
+/** Row sets: every km / every 5 km / key points / only gel aid stations / a list the runner types. */
+const ROW_MODES = ['km', '5k', 'key', 'gel', 'list'];
+const DEFAULT_ROWS = '5k';
+
+/** Columns in print order. `code` is the letter used in the URL. */
+const COLUMNS = [
+  { id: 'km', code: 'k' },
+  { id: 'timeA', code: 'a' },
+  { id: 'timeB', code: 'b' },
+  { id: 'pace', code: 'p' },
+  { id: 'gel', code: 'g' },
+  { id: 'note', code: 'n' },
+];
+const COLUMN_IDS = COLUMNS.map((c) => c.id);
+const CODE_OF = Object.fromEntries(COLUMNS.map((c) => [c.id, c.code]));
+const ID_OF = Object.fromEntries(COLUMNS.map((c) => [c.code, c.id]));
+const DEFAULT_COLUMNS = ['km', 'timeA', 'gel'];
+
+/** Band widths in mm, as strings (the form and URL values). */
+const WIDTHS = ['28', '40'];
+const DEFAULT_WIDTH = WIDTHS[0];
+
+const ERR_COLUMNS_NEEDED = '「公里」和「A 時間」至少要開一個';
+const ERR_COLUMNS_UNKNOWN = '欄位代碼不正確';
+const ERR_LIST_BLANK = '請輸入公里數，用逗號隔開，例如 5, 10, 21.1, 30';
+
+/** Column ids in canonical order -> URL code such as "kag". */
+const columnsCode = (columns) => COLUMNS.filter((c) => columns.includes(c.id)).map((c) => c.code).join('');
+const DEFAULT_COLUMNS_CODE = columnsCode(DEFAULT_COLUMNS);
+
+/**
+ * Column code text -> column ids. Letters may come in any order; repeats are fine.
+ * @returns {{columns: string[]} | {error: string}}
+ */
+function parseColumns(text) {
+  const letters = [...String(text ?? '').trim().toLowerCase()];
+  if (letters.some((c) => !ID_OF[c])) return { error: ERR_COLUMNS_UNKNOWN };
+  const columns = COLUMN_IDS.filter((id) => letters.includes(CODE_OF[id]));
+  if (!columns.includes('km') && !columns.includes('timeA')) return { error: ERR_COLUMNS_NEEDED };
+  return { columns };
+}
+
+const NUMBER = /^(\d+\.?\d*|\.\d+)$/;
+// Commas (ASCII and full width), the enumeration comma, semicolons and spaces all separate values.
+const SEPARATORS = /[,，、;；\s]+/;
+const round3 = (x) => Number(x.toFixed(3));
+
+/**
+ * Free list text -> km values, sorted and without repeats. Every value must be above 0 and at most 42.195.
+ * @returns {{kms: number[]} | {error: string}} the error names the first bad value
+ */
+function parseKmList(text) {
+  const parts = String(text ?? '').split(SEPARATORS).filter(Boolean);
+  if (parts.length === 0) return { error: ERR_LIST_BLANK };
+  const kms = [];
+  for (const part of parts) {
+    if (!NUMBER.test(part)) return { error: `「${part}」不是數字` };
+    const km = round3(Number(part));
+    if (km <= 0) return { error: `「${part}」要大於 0` };
+    if (km > MARATHON_KM) return { error: `「${part}」超過全程 ${MARATHON_KM} 公里` };
+    kms.push(km);
+  }
+  const sorted = [...new Set(kms)].sort((a, b) => a - b);
+  if (sorted.length > MAX_LIST_ITEMS) return { error: `最多 ${MAX_LIST_ITEMS} 個公里數，現在有 ${sorted.length} 個` };
+  return { kms: sorted };
+}
+
+/** The list as it is written into a URL: sorted values joined with "_" (a character URLSearchParams keeps as it is). */
+const encodeKmList = (kms) => kms.join('_');
+
+/** A URL list value -> list text for the input box, or '' when it is not a valid list. */
+function decodeKmList(urlValue) {
+  const r = parseKmList(String(urlValue ?? '').replace(/_/g, ','));
+  return r.kms ? r.kms.join(', ') : '';
+}
+
+/**
+ * Raw custom values (strings, as read from the form or the URL) -> the same values with every bad one
+ * replaced by its default. Used when a link or the saved state is read: a bad value never raises an error.
+ */
+function normalizeCustomRaw(raw = {}) {
+  const rows = ROW_MODES.includes(raw.bandRows) ? raw.bandRows : DEFAULT_ROWS;
+  const listOk = parseKmList(raw.bandList).kms;
+  const cols = parseColumns(raw.bandCols).columns;
+  return {
+    bandRows: rows === 'list' && !listOk ? DEFAULT_ROWS : rows,
+    bandList: listOk ? listOk.join(', ') : '',
+    bandCols: cols ? columnsCode(cols) : DEFAULT_COLUMNS_CODE,
+    bandWidth: WIDTHS.includes(String(raw.bandWidth)) ? String(raw.bandWidth) : DEFAULT_WIDTH,
+  };
+}
+
+/** The columns that are drawn: with rows 'gel' every row is a gel row, so the gel column adds nothing. */
+const effectiveColumns = (config) => (config.rows === 'gel' ? config.columns.filter((c) => c !== 'gel') : config.columns);
+
+/**
+ * Parsed view settings (the `view` object of the input schema) -> a configuration.
+ * Missing or inconsistent values take their defaults, so any view gives a drawable configuration.
+ */
+function customConfig(view = {}) {
+  const kms = Array.isArray(view.bandList) ? view.bandList : [];
+  const wanted = ROW_MODES.includes(view.bandRows) ? view.bandRows : DEFAULT_ROWS;
+  const columns = Array.isArray(view.bandCols) && view.bandCols.length ? COLUMN_IDS.filter((id) => view.bandCols.includes(id)) : [...DEFAULT_COLUMNS];
+  return {
+    rows: wanted === 'list' && kms.length === 0 ? DEFAULT_ROWS : wanted,
+    kms: wanted === 'list' ? kms : [],
+    columns,
+    widthMm: Number(view.bandWidth) === 40 ? 40 : 28,
+    notes: 'all',
+  };
+}
+
+/** Is this raw state using the custom band (as the first or the second strip)? */
+const usesCustom = (raw = {}) => raw.bandStyle === 'custom' || raw.bandStyle2 === 'custom';
+
+exports.MARATHON_KM = MARATHON_KM;
+exports.MAX_LIST_ITEMS = MAX_LIST_ITEMS;
+exports.ROW_MODES = ROW_MODES;
+exports.DEFAULT_ROWS = DEFAULT_ROWS;
+exports.COLUMNS = COLUMNS;
+exports.COLUMN_IDS = COLUMN_IDS;
+exports.DEFAULT_COLUMNS = DEFAULT_COLUMNS;
+exports.WIDTHS = WIDTHS;
+exports.DEFAULT_WIDTH = DEFAULT_WIDTH;
+exports.columnsCode = columnsCode;
+exports.DEFAULT_COLUMNS_CODE = DEFAULT_COLUMNS_CODE;
+exports.parseColumns = parseColumns;
+exports.parseKmList = parseKmList;
+exports.encodeKmList = encodeKmList;
+exports.decodeKmList = decodeKmList;
+exports.normalizeCustomRaw = normalizeCustomRaw;
+exports.effectiveColumns = effectiveColumns;
+exports.customConfig = customConfig;
+exports.usesCustom = usesCustom;
+},
 "src/domain/input-schema.js": function (exports, __require) {
 // User-input boundary: raw form strings -> buildPlan inputs, with Chinese error messages.
 // Pure functions; no DOM. Raw values are always strings so a half-typed value can be kept and shown.
 const __imp0 = __require("src/domain/time.js"); const { parseTime, formatTime } = __imp0;
 const __imp1 = __require("src/domain/weather-effect.js"); const { raceWindow } = __imp1;
+const __imp2 = __require("src/domain/band-config.js"); const { ROW_MODES, DEFAULT_ROWS, WIDTHS, DEFAULT_WIDTH, DEFAULT_COLUMNS_CODE, parseColumns, columnsCode, parseKmList, encodeKmList, decodeKmList, normalizeCustomRaw, usesCustom } = __imp2;
 
 const DEFAULT_TARGET_SEC = 12450; // 3:27:30, docs/design.md section 6
 const DEFAULT_START_DELAY_SEC = 60;
@@ -5463,10 +5616,16 @@ const show = (x, d) => (typeof x === 'number' && Number.isFinite(x) ? String(rou
  *  - target: key in the buildPlan inputs object, or in the view object when scope is 'view'
  *  - scope 'view': a display setting (the wristband wrist size and styles). parse returns it in `view`, not in `inputs`
  *  - kind 'choice': the value must be one of `choices` (strings). Used for the wristband styles.
+ *  - kind 'flags': a column code such as "kag" (custom band columns). kind 'kmlist': a free list of km values.
+ *  - when(raw): the field is only checked and only written to a query while this is true
  *  - forecast: true when the default comes from the forecast; a blank or unchanged value is then
  *    left out of the inputs, so buildPlan uses the full-precision forecast.
- * options.bandStyles: ids of the wristband styles. Without them the two style fields are left out.
+ * options.bandStyles: ids of the wristband styles. Without them the style fields and the custom band fields are left out.
  *  The first id is the default style. The second style is optional: blank means "the same style twice".
+ *  The custom band fields (rows, list, cols, bw) are view settings too. Their rules live in band-config.js.
+ *
+ * Reading a query (fromQuery, also the saved state) never raises an error: a value that is not valid, such as the
+ * id of a style that no longer exists, is replaced by the default. parse (live form values) reports errors.
  */
 function createInputSchema(params, weather, { bandStyles = [] } = {}) {
   const win = raceWindow(weather);
@@ -5492,6 +5651,10 @@ function createInputSchema(params, weather, { bandStyles = [] } = {}) {
       ? [
           { key: 'bandStyle', param: 'style', group: 'band-style', kind: 'choice', target: 'bandStyle', scope: 'view', choices: [...bandStyles], default: bandStyles[0] },
           { key: 'bandStyle2', param: 'style2', group: 'band-style', kind: 'choice', target: 'bandStyle2', scope: 'view', choices: [...bandStyles], default: '' },
+          { key: 'bandRows', param: 'rows', group: 'band-custom', kind: 'choice', target: 'bandRows', scope: 'view', choices: [...ROW_MODES], default: DEFAULT_ROWS, when: usesCustom },
+          { key: 'bandList', param: 'list', group: 'band-custom', kind: 'kmlist', target: 'bandList', scope: 'view', default: '', when: (raw) => usesCustom(raw) && raw.bandRows === 'list' },
+          { key: 'bandCols', param: 'cols', group: 'band-custom', kind: 'flags', target: 'bandCols', scope: 'view', default: DEFAULT_COLUMNS_CODE, when: usesCustom },
+          { key: 'bandWidth', param: 'bw', group: 'band-custom', kind: 'choice', target: 'bandWidth', scope: 'view', choices: [...WIDTHS], default: DEFAULT_WIDTH, when: usesCustom },
         ]
       : []),
   ];
@@ -5502,6 +5665,14 @@ function createInputSchema(params, weather, { bandStyles = [] } = {}) {
     if (f.kind === 'choice') {
       const v = String(text).trim();
       return f.choices.includes(v) ? { value: v } : { error: '請從列表中選一個樣式' };
+    }
+    if (f.kind === 'flags') {
+      const r = parseColumns(text);
+      return r.error ? r : { value: r.columns };
+    }
+    if (f.kind === 'kmlist') {
+      const r = parseKmList(text);
+      return r.error ? r : { value: r.kms };
     }
     if (f.kind === 'time') {
       let sec;
@@ -5527,8 +5698,11 @@ function createInputSchema(params, weather, { bandStyles = [] } = {}) {
     const view = {};
     const errors = {};
     for (const f of fields) {
+      if (f.when && !f.when(raw ?? {})) continue; // not in use: nothing to check
       const text = raw?.[f.key];
-      if (isBlank(text)) {
+      // A column code or a list that is blank is wrong (nothing chosen), unless the value is missing altogether.
+      const blankIsValue = (f.kind === 'flags' || f.kind === 'kmlist') && text !== undefined && text !== null;
+      if (isBlank(text) && !blankIsValue) {
         if (f.required) errors[f.key] = f.kind === 'time' ? '請輸入時間，格式 h:mm:ss（例如 3:27:30）' : '請輸入數字';
         continue; // optional blank, or forecast field left blank
       }
@@ -5541,21 +5715,45 @@ function createInputSchema(params, weather, { bandStyles = [] } = {}) {
     return { inputs: ok ? inputs : null, view: ok ? view : null, errors };
   }
 
+  /** The short canonical text of a column code or a list (what a query carries), or null when it is not valid. */
+  function canonical(f, text) {
+    if (f.kind === 'flags') {
+      const r = parseColumns(text);
+      return r.columns ? columnsCode(r.columns) : null;
+    }
+    const r = parseKmList(text);
+    return r.kms ? encodeKmList(r.kms) : null;
+  }
+
   /** Raw values -> query string with only the values that differ from the defaults. */
   function toQuery(raw) {
     const q = new URLSearchParams();
     for (const f of fields) {
       const v = raw?.[f.key];
-      if (!isBlank(v) && String(v).trim() !== f.default) q.set(f.param, String(v).trim());
+      if (isBlank(v) || (f.kind === 'kmlist' && raw?.bandRows !== 'list')) continue;
+      const text = f.kind === 'flags' || f.kind === 'kmlist' ? (canonical(f, v) ?? String(v).trim()) : String(v).trim();
+      if (text !== f.default) q.set(f.param, text);
     }
     return q.toString();
   }
 
-  /** Query string -> partial raw values (known params only). */
+  /** A value read from a query, made valid: a bad choice, column code or list becomes the default. */
+  function sanitize(f, text) {
+    if (f.kind === 'choice') return f.choices.includes(text.trim()) ? text.trim() : f.default;
+    if (f.kind === 'flags') return canonical(f, text) ?? f.default;
+    if (f.kind === 'kmlist') return decodeKmList(text);
+    return text;
+  }
+
+  /** Query string -> partial raw values (known params only). Values that are not valid become the default. */
   function fromQuery(search) {
     const q = new URLSearchParams(search);
     const raw = {};
-    for (const f of fields) if (q.has(f.param)) raw[f.key] = q.get(f.param);
+    for (const f of fields) if (q.has(f.param)) raw[f.key] = sanitize(f, q.get(f.param));
+    if (!fields.some((f) => f.group === 'band-custom')) return raw;
+    // Fields that depend on each other (rows 'list' needs a list) are settled together, for the keys the query named.
+    const settled = normalizeCustomRaw({ ...defaults(), ...raw });
+    for (const key of Object.keys(raw)) if (key in settled) raw[key] = settled[key];
     return raw;
   }
 
@@ -5573,12 +5771,14 @@ exports.createInputSchema = createInputSchema;
 // The ids of the wristband styles, in display order. The id list lives apart from the style modules
 // (styles/index.js) so that code which only needs to validate or carry a style id, like the 3D page keeping
 // the inputs it passes back to the info page, does not load every style layout. A test keeps this list
-// equal to the registry.
-const STYLE_IDS = ['key-points', 'every-km', 'stretches', 'terrain', 'minimal'];
+// equal to the registry. A link that names a style that is not in the list (a removed one) gets the default.
+const STYLE_IDS = ['key-points', 'every-km', 'minimal', 'custom'];
 const DEFAULT_STYLE_ID = STYLE_IDS[0];
+const CUSTOM_STYLE_ID = 'custom';
 
 exports.STYLE_IDS = STYLE_IDS;
 exports.DEFAULT_STYLE_ID = DEFAULT_STYLE_ID;
+exports.CUSTOM_STYLE_ID = CUSTOM_STYLE_ID;
 },
 "src/persist.js": function (exports, __require) {
 // Persist the raw input values in the URL query string and in localStorage.
