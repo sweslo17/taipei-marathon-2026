@@ -1,7 +1,7 @@
 # 模型輸出：文章用的數字
 
 由 `articles/tools/plan-numbers.mjs` 產生。模型：`src/domain/pace-model.js` buildPlan、`fuel-model.js` buildFuelPlan。
-天氣：data/weather.json，抓取時間 2026-12-16T14:46:52+08:00。06:00~10:00 平均：氣溫 15.0°C，風速 2.2 m/s，風向 330°。
+天氣：data/weather.json，抓取時間 2026-12-17T15:54:58+08:00。06:00~10:00 平均：氣溫 14.9°C，風速 2.1 m/s，風向 304°。
 風速低於 4 m/s，模型的風係數是 1（只有坡度、起跑擁擠和計畫的後半慢 1%）。起跑延遲用預設 60 秒。
 
 ## 1. 五段平均配速（公里牌配速；括號是比全程平均快或慢幾秒）
