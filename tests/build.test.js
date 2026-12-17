@@ -157,11 +157,11 @@ test('build: the site folder holds the two pages, their assets and the data, and
 const pngsUnder = (dir) =>
   readdirSync(dir, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => f.endsWith('.png')).sort();
 
-test('build: under articles/ only the paste pages and the PNG images go out, never drafts, SVG or tools', () => {
+test('build: under articles/ only the paste pages, the update pages and the PNG images go out, never drafts, SVG or tools', () => {
   withSite(({ files, outDir }) => {
     const mine = files.filter(inArticles).map((f) => f.slice('articles/'.length));
     const pages = mine.filter((f) => !f.startsWith('images/'));
-    for (const f of pages) assert.match(f, /^(\d\d|index)\.html$/, `${f} is a paste page`);
+    for (const f of pages) assert.match(f, /^((\d\d|index)|updates\/[\w-]+)\.html$/, `${f} is a paste page or an update page`);
     const images = mine.filter((f) => f.startsWith('images/')).map((f) => f.slice('images/'.length));
     assert.deepEqual(images, pngsUnder(path.join(ROOT, 'articles', 'images')));
     for (const f of mine) assert.doesNotMatch(f, /\.(md|svg|mjs|json)$|^tools\/|^tables-src\//);

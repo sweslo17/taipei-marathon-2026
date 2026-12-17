@@ -23,6 +23,10 @@ const CSS = `
   pre { overflow-x: auto; padding: 12px; background: #f4f6f8; font-size: 0.85rem; line-height: 1.5; }
   hr { border: 0; border-top: 1px solid #d3dbe2; margin: 2em 0; }
   a { color: #0a5d8f; }
+  .part { margin-top: 2.4em; border-top: 2px solid #d3dbe2; }
+  .part .label { font-size: 1rem; color: #c2410c; margin-top: 1em; }
+  .part .tools { margin: 0.4em 0; font-size: 15px; }
+  .part article { max-width: none; margin: 0; padding: 0 0 0 14px; border-left: 3px solid #eef2f6; }
 `;
 
 /** The copy button: the article goes to the clipboard as HTML and plain text. Falls back to a selection copy. */
@@ -58,7 +62,8 @@ const COPY_SCRIPT = `(function () {
   });
 })();`;
 
-const shell = ({ title, body }) => `<!DOCTYPE html>
+/** The page around a body: head, style sheet, noindex. */
+export const pageShell = ({ title, body }) => `<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -78,7 +83,7 @@ ${body}
  * @param {{ title: string, bodyHtml: string }} article the plain-text title and the article body (h1 included)
  */
 export function pastePage({ title, bodyHtml }) {
-  return shell({
+  return pageShell({
     title: `${title}（貼上用）`,
     body: `<header>
 <p>按「複製全文」，再到 Medium 的新文章貼上。貼完後檢查圖片都有進來。</p>
@@ -97,7 +102,7 @@ ${COPY_SCRIPT}
 /** The list page. Each entry links to its paste page by a relative address. @param {{ href: string, title: string }[]} entries */
 export function indexPage(entries) {
   const items = entries.map((e) => `<li><a href="${esc(e.href)}">${esc(e.title)}</a></li>`).join('\n');
-  return shell({
+  return pageShell({
     title: '貼到 Medium 的文章頁面',
     body: `<main>
 <h1>貼到 Medium 的文章頁面</h1>

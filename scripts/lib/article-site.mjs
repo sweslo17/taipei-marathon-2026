@@ -1,9 +1,11 @@
 // The article part of the site: the paste pages (/articles/01.html ...) and the PNG images they use.
 // The pages are made from the article Markdown at build time, so they are never out of date.
 // Only .png files go out: not the .svg, the .md, the table sources or the tools.
-import { readdirSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { renderArticleFolder, ArticleCheckError } from '../../articles/tools/render.mjs';
+import { updatePage } from '../../articles/tools/update-page.mjs';
+import { ARTICLES_URL } from '../../articles/tools/locations.mjs';
 
 export { ArticleCheckError };
 
@@ -30,6 +32,14 @@ export function articleSiteFiles({ root, strict = false }) {
   } catch (e) {
     if (!(e instanceof ArticleCheckError) || strict) throw e;
     warnings.push(`The article pages were skipped. Fix the articles, then run "node articles/tools/render.mjs --check".\n${e.message}`);
+  }
+  // Update pages: the parts to replace in articles that are already published (articles/updates/*.md).
+  const updatesDir = path.join(articlesDir, 'updates');
+  if (existsSync(updatesDir)) {
+    for (const f of readdirSync(updatesDir).filter((n) => n.endsWith('.md')).sort()) {
+      const { html } = updatePage(readFileSync(path.join(updatesDir, f), 'utf8'), { imageBase: ARTICLES_URL });
+      files.push({ rel: `articles/updates/${f.replace(/\.md$/, '.html')}`, text: html });
+    }
   }
   const imagesDir = path.join(articlesDir, 'images');
   if (existsSync(imagesDir)) {
