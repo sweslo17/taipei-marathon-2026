@@ -9,6 +9,8 @@ import { CLEARANCE_MM, TAB_MM } from './geometry.js';
 import { renderBandSvg, totalLengthMm } from './render.js';
 import { FitError } from './layout.js';
 import { legendText } from './legend.js';
+import { bandOf } from './band-course.js';
+import { RACES } from '../../race.js';
 import { renderCustomPanel, readCustomControls, writeCustomControls, syncCustomPanel } from './custom-panel.js';
 import { STYLES, DEFAULT_STYLE_ID, CUSTOM_STYLE_ID, getStyle } from './styles/index.js';
 
@@ -30,13 +32,15 @@ function cardHtml(style, checked) {
 /**
  * Static part of the band view, built once so typing in the wrist field is never interrupted.
  * `raw` holds the raw input strings. The preview slots stay empty until updatePreviews fills them.
+ * course: the course of the race (its band values name the key marks in the custom options). race: the race id, named in the heading.
  */
-export function renderToolbar(schema, raw) {
+export function renderToolbar(schema, raw, { course = null, race = null } = {}) {
   const wrist = schema.fields.find((x) => x.key === 'wristMm');
+  const raceTag = RACES[race] ? `<span class="band-race">${esc(RACES[race].label)}</span>` : '';
   const chosen = raw?.bandStyle ?? DEFAULT_STYLE_ID;
   const second = raw?.bandStyle2 ?? SAME_STYLE;
   return `<div class="band-toolbar">
-  <h2>配速手環</h2>
+  <h2>配速手環${raceTag}</h2>
   <p>A4 直式，列印比例選 100%（不要選「符合頁面」）。印完量校正線，要剛好 100 mm。沿外框裁下，兩條一樣，可以一條備用。</p>
   <div class="band-wrist">${renderField(wrist, raw?.[wrist.key] ?? wrist.default, { prefix: 'band' })}</div>
   <div class="style-picker" data-field="bandStyle">
@@ -46,7 +50,7 @@ export function renderToolbar(schema, raw) {
     </fieldset>
     <p class="field-error" id="band-e-bandStyle" role="alert" hidden></p>
   </div>
-  ${renderCustomPanel(raw)}
+  ${renderCustomPanel(raw, { band: bandOf(course), maxKm: schema.maxKm })}
   <div class="style-second field" data-field="bandStyle2">
     <label for="band-bandStyle2">一頁印兩種</label>
     <select id="band-bandStyle2" name="bandStyle2" aria-describedby="band-e-bandStyle2">
@@ -108,16 +112,17 @@ function sizeLine(wristMm, entries) {
   return `手腕圍 ${esc(String(wristMm))} mm：內容長 ${num(content, 1)} mm（手腕圍減 ${CLEARANCE_MM} mm），加 ${TAB_MM} mm 黏貼處，全長 ${num(total, 1)} mm。寬度：${esc(entries.map(widthText).join('、'))}。`;
 }
 
-/** The printable sheet and its screen-only notes. `layouts` comes from buildLayouts. */
-export function renderSheet(plan, layouts, view = {}) {
+/** The printable sheet and its screen-only notes. `layouts` comes from buildLayouts. `course` names the marks in the legends. */
+export function renderSheet(plan, layouts, view = {}, course = null) {
   const wristMm = view.wristMm ?? DEFAULT_WRIST_MM;
   const picked = pickStyles(view);
   const entries = picked.map((style) => layouts.find((l) => l.style.id === style.id));
   const distinct = [...new Set(entries.map((e) => e.style.id))].map((id) => entries.find((e) => e.style.id === id));
   const delay = Math.round(plan.inputs.startDelaySec);
+  const band = bandOf(course);
   const legends = distinct
     .filter((e) => e.layout)
-    .map((e) => `<p class="band-legend"><b>${esc(e.style.name)}：</b>${esc(legendText(e.config, e.layout))}</p>`)
+    .map((e) => `<p class="band-legend"><b>${esc(e.style.name)}：</b>${esc(legendText(e.config, e.layout, band))}</p>`)
     .join('');
   return `<p class="band-size">${sizeLine(wristMm, distinct)}</p>
 ${legends}
@@ -180,5 +185,5 @@ export function render(plan, fuel, data, view = {}, root = null) {
     const styles = [live.bandStyle ?? view.bandStyle, live.bandStyle2 ?? view.bandStyle2];
     updatePreviews(root, layouts, { inUse: styles.includes(CUSTOM_STYLE_ID), rows: live.bandRows ?? custom.rows });
   }
-  return renderSheet(plan, layouts, view);
+  return renderSheet(plan, layouts, view, data.course);
 }

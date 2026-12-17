@@ -7,7 +7,7 @@ import { emWidth } from '../sim/core/text-fit.js';
 import { formatTime } from '../src/domain/time.js';
 import { strategy, course, fuel, plan, placed, cheerData, turnarounds } from './sim-fixtures.js';
 
-const cues = buildCues({ strategy, course, fuel, plan, landmarks: placed, cheerSpots: cheerData.spots, turnarounds });
+const cues = buildCues({ race: 'full', strategy, course, fuel, plan, landmarks: placed, cheerSpots: cheerData.spots, turnarounds });
 const PROSE = new Set(['strategy', 'bottleneck', 'general']); // the kinds whose short wording is curated
 const numbersOf = (text) => text.match(/\d+(?:\.\d+)?/g) ?? [];
 
@@ -40,11 +40,11 @@ test('a short form is shorter than the long text it stands for, and never has an
 
 test('every note of the strategy and every bottleneck has exactly one curated short wording, and the table has no stale entry', () => {
   for (const c of cues.filter((x) => PROSE.has(x.kind))) {
-    const hits = curatedFor(c);
+    const hits = curatedFor(c, 'full');
     assert.equal(hits.length, 1, `${hits.length} entries for: ${sourceOf(c)}`);
   }
-  for (const e of CURATED) assert.ok(cues.some((c) => PROSE.has(c.kind) && sourceOf(c).startsWith(e.at)), `stale entry: ${e.at}`);
-  assert.equal(new Set(CURATED.map((e) => e.at)).size, CURATED.length, 'the keys are unique');
+  for (const e of CURATED.full) assert.ok(cues.some((c) => PROSE.has(c.kind) && sourceOf(c).startsWith(e.at)), `stale entry: ${e.at}`);
+  assert.equal(new Set(CURATED.full.map((e) => e.at)).size, CURATED.full.length, 'the keys are unique');
 });
 
 test('the numbers in a short form are the cue numbers or the numbers of its own source sentence', () => {
@@ -74,7 +74,7 @@ test('checkpoints: the time in the short form is the A goal time of the plan', (
     const cp = plan.goals.A.checkpoints.find((x) => Math.abs(x.km - c.km) < 0.05);
     assert.ok(cp, `a plan checkpoint at ${c.km}`);
     assert.equal(c.timeText, formatTime(cp.cumChipSec));
-    if (c.kind === 'checkpoint' || curatedFor(c)[0]?.short.includes('{time}')) assert.ok(c.short.includes(c.timeText), c.short); // the decision point has its own wording: no time
+    if (c.kind === 'checkpoint' || curatedFor(c, 'full')[0]?.short.includes('{time}')) assert.ok(c.short.includes(c.timeText), c.short); // the decision point has its own wording: no time
   }
   assert.match(cues.find((c) => c.kind === 'checkpoint').short, /^\d+(\.\d)?K 檢查點：目標 \d:\d\d:\d\d$/);
 });

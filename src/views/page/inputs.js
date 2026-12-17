@@ -2,22 +2,35 @@
 // renderStatic builds the form once (so typing never loses focus).
 // render fills the plan-dependent feedback: warnings and the Vickers check.
 import { esc, badge, timeToMinute, time } from '../format.js';
-import { renderField, applyFieldErrors } from '../field.js';
+import { renderField, applyFieldErrors, fieldHelp } from '../field.js';
+import { lowestConfidence } from '../../domain/weather-effect.js';
+import { RACES, DEFAULT_RACE } from '../../race.js';
 
-const GROUPS = [
-  { id: 'goal', title: '目標', hint: '' },
-  { id: 'weather', title: '氣溫與風（預報預填，可覆寫）', hint: '氣溫、風速、風向預填 06:00~10:00 的預報平均。改掉就是覆寫，清空就回到預報。' },
-  { id: 'runner', title: '選填：體重、半馬成績、週跑量', hint: '體重用來算咖啡因和肝醣超補。半馬成績加週跑量用來檢查目標。' },
-  { id: 'fuel', title: '補給：碳水目標與每包能量膠', hint: '' },
-  { id: 'band', title: '手環：手腕圍', hint: '' },
-];
+const METHOD_NAMES = { vickers: 'Vickers', riegel: 'Riegel' };
 
-/** Static form HTML. schema comes from createInputSchema, raw is the current raw values. */
-export function renderStatic(schema, raw) {
+/**
+ * The groups of the form. The weather hint names the hours of this race (course.weatherWindow). The runner group names
+ * the reference race of this race (the schema field refTime carries its label) and has the weekly km only when the schema has it.
+ */
+function groupsOf(schema, course) {
+  const refLabel = schema.fields.find((f) => f.key === 'refTime')?.label ?? '參考成績';
+  const weekly = schema.fields.some((f) => f.key === 'weeklyKm');
+  const hours = course?.weatherWindow?.length === 2 ? ` ${course.weatherWindow.join('~')} ` : '';
+  return [
+    { id: 'goal', title: '目標', hint: '' },
+    { id: 'weather', title: '氣溫與風（預報預填，可覆寫）', hint: `氣溫、風速、風向預填${hours}的預報平均。改掉就是覆寫，清空就回到預報。` },
+    { id: 'runner', title: `選填：體重、${refLabel}${weekly ? '、週跑量' : ''}`, hint: `體重用來算咖啡因和肝醣超補。${refLabel}${weekly ? '加週跑量' : ''}用來檢查目標。` },
+    { id: 'fuel', title: '補給：碳水目標與每包能量膠', hint: '' },
+    { id: 'band', title: '手環：手腕圍', hint: '' },
+  ];
+}
+
+/** Static form HTML. schema comes from createInputSchema, raw is the current raw values, data is the data of the race. */
+export function renderStatic(schema, raw, data = {}) {
   const noForecast = schema.fields.filter((f) => f.forecast).every((f) => f.default === '');
-  const groups = GROUPS.map((g) => {
+  const groups = groupsOf(schema, data.course).map((g) => {
     const fields = schema.fields.filter((f) => f.group === g.id);
-    const body = `${g.hint ? `<p class="help group-hint">${esc(g.hint)}</p>` : ''}<div class="fields">${fields.map((f) => renderField(f, raw?.[f.key] ?? f.default, { fallbackHelp: f.forecast && noForecast ? '沒有預報資料' : '' })).join('')}</div>`;
+    const body = `${g.hint ? `<p class="help group-hint">${esc(g.hint)}</p>` : ''}<div class="fields">${fields.map((f) => renderField(f, raw?.[f.key] ?? f.default, { fallbackHelp: f.forecast && noForecast ? '沒有預報資料' : '', help: fieldHelp(f, data.params) })).join('')}</div>`;
     if (g.id === 'goal') {
       return `<fieldset class="group group-${g.id}"><legend>${esc(g.title)}</legend>${body}</fieldset>`;
     }
@@ -68,16 +81,26 @@ export function writeRaw(root, schema, raw) {
   for (const f of schema.fields) if (form.elements[f.key]) form.elements[f.key].value = raw[f.key] ?? '';
 }
 
+// The parameter that carries the confidence of each prediction method.
+const METHOD_PARAM = { vickers: 'vickersIntercept', riegel: 'riegelK' };
+
+/** The goal check: the Vickers model for the full marathon (a half marathon result and the weekly km), Riegel for the half (a 10 km result). */
 function predictionNote(plan, data) {
   const p = plan.prediction;
-  const conf = data?.params?.prediction?.vickersIntercept?.confidence;
+  const P = data?.params?.prediction;
+  const ref = P?.reference?.value;
   if (!p) {
-    return '<p class="note muted">填入半馬成績和週跑量，這裡會用 Vickers 公式檢查目標是否合理。</p>';
+    const needs = `${ref?.label ?? '參考成績'}${ref?.vickers ? '和週跑量' : ''}`;
+    return `<p class="note muted">填入${esc(needs)}，這裡會用 ${esc(METHOD_NAMES[ref?.vickers ? 'vickers' : 'riegel'])} 公式檢查目標是否合理。</p>`;
   }
-  const verdict = plan.targetSec < p.vickersSec ? '目標比預測快，偏積極。' : '目標沒有比預測快。';
+  const conf = P ? lowestConfidence(P[METHOD_PARAM[p.method]].confidence, P.reference.confidence) : undefined;
+  const verdict = plan.targetSec < p.predictedSec ? '目標比預測快，偏積極。' : '目標沒有比預測快。';
+  const raceLabel = RACES[data?.race ?? DEFAULT_RACE].label;
+  // Vickers also shows what the reference result alone gives (Riegel), so the two can be compared.
+  const alone = p.method === 'vickers' ? `（只看${esc((ref?.label ?? '參考成績').replace(/成績$/, ''))}時的 Riegel 預測約 <span class="num">${esc(timeToMinute(p.riegelSec))}</span>）` : '';
   return `<div class="check">
   <h3>目標檢查 ${badge(conf)}</h3>
-  <p>Vickers 預測全馬約 <b class="num">${esc(timeToMinute(p.vickersSec))}</b>（只看半馬時的 Riegel 預測約 <span class="num">${esc(timeToMinute(p.riegelSec))}</span>）。${esc(verdict)}</p>
+  <p>${esc(METHOD_NAMES[p.method])} 預測${esc(raceLabel)}約 <b class="num">${esc(timeToMinute(p.predictedSec))}</b>${alone}。${esc(verdict)}</p>
 </div>`;
 }
 

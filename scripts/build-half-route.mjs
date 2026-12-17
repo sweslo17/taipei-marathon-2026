@@ -94,7 +94,11 @@ export function buildHalfRoute({ full, tail, osm, course, builtAt = new Date().t
   const iLizheng = nearestIndex(C, K, P.zhongshanSouth.points[0], 5.8, 7.5); // 愛國東路/中山南路 (麗正門)
   const iJingfu = K.findIndex((k) => k >= 10 - 1e-9); // the full anchor 景福門 10.0
   const iRamp = K.findIndex((k) => k >= 20.4 - 1e-9); // the full anchor 環東匝道口 20.4
-  const iNanjing = nearestIndex(C, K, tail.points[tail.marks.nanjing], 39.5, 41);
+  // 麥帥一橋 lands on 南京東路五段 west of 塔悠路 (about full km 40.4). Join the full line at the first vertex west of
+  // the landing point, so that the line does not run back east to the 塔悠路 junction.
+  const landing = P.maishuai1.points.at(-1);
+  let iNanjing = nearestIndex(C, K, landing, 40, 41);
+  while (C[iNanjing][0] > landing[0]) iNanjing++;
 
   // Vertices: [lon, lat, ele, deckM, tag]. tag names the piece, and full vertices keep their full km.
   const verts = [];
@@ -333,19 +337,30 @@ const MIN_SPOT_KM = 0.1;
 const MIN_SPOT_SHARE = 0.5;
 
 /** The cheer spots on shared road, with half km. A spot that is only partly shared keeps the shared part. */
-export function mapCheerSpots(doc, shared) {
-  const spots = [];
-  for (const s of doc.spots) {
+/** Spans of the full course (cheer spots or quiet zones) that are on shared road, with half km. Other spans are dropped. */
+function mapSpans(spans, shared) {
+  const out = [];
+  const halfKm = (r, km) => Math.min(HALF_KM, +halfKmOf([r], km).toFixed(2));
+  for (const s of spans ?? []) {
     for (const r of shared) {
       const lo = Math.max(s.fromKm, r.fromFullKm);
       const hi = Math.min(s.toKm, r.toFullKm);
       const point = s.fromKm === s.toKm && lo === hi;
       if (!point && (hi - lo < MIN_SPOT_KM || hi - lo < (s.toKm - s.fromKm) * MIN_SPOT_SHARE)) continue;
-      spots.push({ ...s, fromKm: +halfKmOf([r], lo).toFixed(2), toKm: +halfKmOf([r], hi).toFixed(2) });
+      out.push({ ...s, fromKm: halfKm(r, lo), toKm: halfKm(r, hi) });
       break;
     }
   }
-  return { ...doc, note: `${doc.note} Half course: the spots of data/cheer-spots.json on shared road, with half km (scripts/build-half-route.mjs).`, spots };
+  return out;
+}
+
+export function mapCheerSpots(doc, shared) {
+  return {
+    ...doc,
+    note: `${doc.note} Half course: the spots and quiet zones of data/cheer-spots.json on shared road, with half km (scripts/build-half-route.mjs).`,
+    spots: mapSpans(doc.spots, shared),
+    quiet: mapSpans(doc.quiet, shared),
+  };
 }
 
 // ---------- CLI ----------

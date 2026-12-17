@@ -31,6 +31,9 @@ export function distanceText(distKm) {
   return distKm < 1 ? `${Math.max(10, Math.round((distKm * 1000) / 10) * 10)} 公尺` : `${distKm.toFixed(1)} 公里`;
 }
 
+/** "12.3 / 21.0975 公里": the position of the scrubber and the length of the course. */
+export const scrubText = (km, totalKm) => `${km.toFixed(1)} / ${totalKm} 公里`;
+
 /**
  * The finish banner: the plan's finish time. Chip time runs from the start line, gun time from the starting gun
  * (the plan's start delay later: the walk from the pen to the line), and the clock is the time of day at the finish line.

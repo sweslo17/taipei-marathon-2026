@@ -2,7 +2,7 @@
 // Pure geometry on top of the route: no DOM, no MapLibre.
 import { MeshBuilder } from './mesh.js';
 import { addRunner, addBalloon, pickColors, SHIRT_COLORS } from './figure.js';
-import { packAt, WINDOW } from './pack.js';
+import { packAt, PACK_TABLES, WINDOW } from './pack.js';
 import { placeBesideRoute } from './placement.js';
 import { localFrame } from './geo.js';
 import { RUNNER_COLORS } from './palette.js';
@@ -13,14 +13,17 @@ const DEG = Math.PI / 180;
 export const STEP_HZ = 1.4; // leg cycles per second of animation time
 export const DEFAULTS = { maxRunners: 70, maxFull: 30, maxDistM: 200 };
 
-const HALF_BIB = '#2e7dd7';
+/** The bib colour of each race: half marathon runners wear blue, so that they stand out in a full marathon field and the other way round. */
+export const RACE_BIB = { full: '#ffffff', half: '#2e7dd7' };
+/** Stride speed of each pool, as a multiple of the viewer's. The pace group keeps its own bibs. */
 const POOL_STYLE = {
-  main: { bib: '#ffffff', speed: 1 },
-  over: { bib: HALF_BIB, speed: 1.12 },
-  walk: { bib: '#ffffff', speed: 0.55 },
-  opp: { bib: HALF_BIB, speed: 1 },
+  main: { speed: 1 },
+  over: { speed: 1.12 },
+  walk: { speed: 0.55 },
+  slow: { speed: 0.85 },
+  opp: { speed: 1 },
   pacer: { bib: '#ffd000', speed: 1 },
-  'pace-follower': { bib: '#ffffff', speed: 1 },
+  'pace-follower': { bib: RACE_BIB.full, speed: 1 },
 };
 const WALKER_SHIRTS = ['#455a64', '#6d4c41', '#37474f', '#795548', '#546e7a'];
 const PACER_SHIRT = '#ffd000';
@@ -42,6 +45,7 @@ export function squeezeAtAid(lateral, km, aidKms = []) {
  * @param {{ lon: number, lat: number }} p.origin ground point under the viewer: the mesh origin
  * @param {{ lon: number, lat: number }} p.camera where the camera is (for the nearest-first cap and the level of detail)
  * @param {object} p.pack from createPack()
+ * @param {object} [p.tables] the race's pack tables (PACK_TABLES.full, the default, or .half)
  * @param {number} p.targetSec for the pace group
  * @param {number} p.animTime seconds of running animation
  * @param {number} [p.motion] 1 = running (default), 0 = standing still: how much of the stride everybody keeps (the finish)
@@ -56,6 +60,7 @@ export function squeezeAtAid(lateral, km, aidKms = []) {
  */
 export function buildRunnerMesh(mb, p) {
   const { maxRunners, maxFull, maxDistM } = { ...DEFAULTS, ...p.limits };
+  const tables = p.tables ?? PACK_TABLES.full;
   const frame = localFrame([p.origin.lon, p.origin.lat]);
   const [camX, camY] = frame.toXY([p.camera.lon, p.camera.lat]);
   mb.clear();
@@ -67,7 +72,7 @@ export function buildRunnerMesh(mb, p) {
   if (p.showSelf !== false) {
     addRunner(mb, {
       x: self.x, y: self.y, z: self.z, headingDeg: self.heading, phase: selfPhase, amp: p.motion ?? 1, lod: 'full', scale: selfScale,
-      colors: { shirt: RUNNER_COLORS.body, shorts: '#1a237e', skin: '#d9a27a', hair: '#1c1c1c', shoe: '#ffffff', bib: '#ffffff' },
+      colors: { shirt: RUNNER_COLORS.body, shorts: '#1a237e', skin: '#d9a27a', hair: '#1c1c1c', shoe: '#ffffff', bib: RACE_BIB[tables.race] },
     });
   }
   if (p.showSelf !== false && p.halo !== false) {
@@ -81,7 +86,7 @@ export function buildRunnerMesh(mb, p) {
   // the others, nearest to the camera first
   const packScale = p.packScale ?? 1;
   // Big figures need room: the pace group is listed first and keeps its place, then the pack in its fixed order.
-  const all = packAt({ km: p.km, pack: p.pack, targetSec: p.targetSec ?? 0, figureScale: packScale });
+  const all = packAt({ km: p.km, pack: p.pack, totalKm: p.route.totalKm, tables, targetSec: p.targetSec ?? 0, figureScale: packScale });
   const pacerFirst = [...all.filter((r) => r.pool === 'pacer' || r.pool === 'pace-follower'), ...all.filter((r) => r.pool !== 'pacer' && r.pool !== 'pace-follower')];
   const spots = pacerFirst.map((r) => ({ r, alongM: (r.kmAbs - p.km) * 1000, lateralM: squeezeAtAid(r.lateral, r.kmAbs, p.aidKms), scale: r.scale * packScale }));
   const viewer = p.showSelf !== false ? [{ alongM: 0, lateralM: 0, scale: selfScale }] : [];
@@ -100,7 +105,7 @@ export function buildRunnerMesh(mb, p) {
   for (const { r, pos } of placed) {
     if (drawn >= maxRunners && r.pool !== 'pacer') break;
     const style = POOL_STYLE[r.pool];
-    const colors = pickColors(r.hash, { bib: style.bib, shirtPool: r.pool === 'walk' ? WALKER_SHIRTS : SHIRT_COLORS });
+    const colors = pickColors(r.hash, { bib: style.bib ?? RACE_BIB[r.race], shirtPool: r.pool === 'walk' ? WALKER_SHIRTS : SHIRT_COLORS });
     if (r.pool === 'pacer') colors.shirt = PACER_SHIRT;
     const lod = full < maxFull ? 'full' : 'lite';
     if (lod === 'full') full++;

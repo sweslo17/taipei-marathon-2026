@@ -1,11 +1,12 @@
 // Rows of a wristband: which km values a band lists, and what each row carries.
 //
-// A row is { km, label, place, note, sec, secB, paceSec, gelKm, inViaduct }. Every number comes from the plan
+// A row is { km, label, place, note, sec, secB, paceSec, gelKm, inShade }. Every number comes from the plan
 // (cumulative times, stretch pace) or the fuel plan (gel km); this file only picks km values and attaches them.
 // The builder (band-builder.js) lays the rows out. The configuration is described in domain/band-config.js.
 import { timeAtKm } from '../../domain/pace-model.js';
 import { stretch, goalSecAtKm, gradeMarks } from '../../domain/plan-queries.js';
-import { viaductRange, inRange, kmLabel } from './parts.js';
+import { inRange, kmLabel } from './parts.js';
+import { bandOf, shadeRange } from './band-course.js';
 
 const EPS = 1e-9;
 // Marks closer than this (km) count as the same place.
@@ -15,7 +16,8 @@ const UPHILL_PCT = 2;
 const EVERY_KM = 1;
 const EVERY_FIVE_KM = 5;
 
-export const TAG = { half: '半程', finish: '終點', viaductStart: '環東起', viaductEnd: '環東終' };
+/** The names of the two places every course has. The other marks (the start and end of a bridge or a viaduct) come from course.band. */
+export const TAG = { half: '半程', finish: '終點' };
 const NOTE = { check: '檢查', uphill: '上坡' };
 
 const total = (course) => course.distanceKm;
@@ -53,10 +55,8 @@ export function markKms(config, course, fuel) {
       return mergeKms([...multiples(EVERY_KM, course), ...named]);
     case '5k':
       return mergeKms([...multiples(EVERY_FIVE_KM, course), ...named]);
-    case 'key': {
-      const v = viaductRange(course);
-      return mergeKms([...multiples(EVERY_FIVE_KM, course), ...named, ...(v ? [v.fromKm, v.toKm] : [])]);
-    }
+    case 'key':
+      return mergeKms([...multiples(EVERY_FIVE_KM, course), ...named, ...bandOf(course).marks.map((m) => m.km)]);
     case 'gel':
       return mergeKms(fuel.gelKm);
     case 'list':
@@ -77,15 +77,12 @@ function assignGels(kms, gelKm) {
   });
 }
 
-/** The name of the place a row is at (finish, half marathon, start or end of the viaduct), or ''. */
+/** The name of the place a row is at (finish, halfway, or a key mark of course.band), or ''. */
 function placeOf(km, course) {
-  const v = viaductRange(course);
   const at = (place) => Math.abs(km - place) < SAME_PLACE_KM;
   if (at(total(course))) return TAG.finish;
   if (at(half(course))) return TAG.half;
-  if (v && at(v.fromKm)) return TAG.viaductStart;
-  if (v && at(v.toKm)) return TAG.viaductEnd;
-  return '';
+  return bandOf(course).marks.find((m) => at(m.km))?.tag ?? '';
 }
 
 /** A plan checkpoint at this row, else an uphill in the stretch before it, else ''. */
@@ -98,11 +95,11 @@ function extraNoteOf(km, prevKm, { checkpointKms, climbs }) {
 /**
  * Rows for the km values. paceSec is the watch pace of the stretch from the previous row (the start for the
  * first row) to this row. secB is the cumulative time of goal B. gelKm lists the gels due before the next row.
- * place is the name of the place (半程, 終點, 環東起, 環東終). note is the place, or with extraNotes also a plan
+ * place is the name of the place (半程, 終點, or a mark of course.band such as 環東起). note is the place, or with extraNotes also a plan
  * checkpoint (檢查) or an uphill before the row (上坡): one short text per row.
  */
 function buildRows(kms, plan, fuel, course, { extraNotes = true } = {}) {
-  const v = viaductRange(course);
+  const shade = shadeRange(course);
   const ctx = {
     course,
     checkpointKms: plan.goals.A.checkpoints.map((c) => c.km),
@@ -121,7 +118,7 @@ function buildRows(kms, plan, fuel, course, { extraNotes = true } = {}) {
       secB: goalSecAtKm(plan, 'B', km),
       paceSec: stretch(plan, prevKm, km).watchPaceSec,
       gelKm: gels[i],
-      inViaduct: inRange(v, km),
+      inShade: inRange(shade, km),
     };
   });
 }

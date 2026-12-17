@@ -74,9 +74,9 @@ test('gels: every planned gel shows on exactly one row, whatever the row set', (
   }
 });
 
-test('rows: the viaduct rows are flagged', () => {
+test('rows: the rows inside the shaded stretch are flagged', () => {
   const rows = rowsOf(cfg({ rows: 'key' }));
-  assert.deepEqual(rows.filter((r) => r.inViaduct).map((r) => r.km), [20.4, 21.0975, 25, 26.5]);
+  assert.deepEqual(rows.filter((r) => r.inShade).map((r) => r.km), [20.4, 21.0975, 25, 26.5]);
 });
 
 test('notes: place names, then plan checkpoints (檢查), then an uphill before the row (上坡), one per row', () => {

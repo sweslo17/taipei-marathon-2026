@@ -38,7 +38,7 @@ export const DEFAULT_WIDTH = WIDTHS[0];
 
 const ERR_COLUMNS_NEEDED = '「公里」和「A 時間」至少要開一個';
 const ERR_COLUMNS_UNKNOWN = '欄位代碼不正確';
-const ERR_LIST_BLANK = '請輸入公里數，用逗號隔開，例如 5, 10, 21.1, 30';
+const ERR_LIST_BLANK = '請輸入公里數，用逗號隔開，例如 5, 10, 15, 20';
 
 /** Column ids in canonical order -> URL code such as "kag". */
 export const columnsCode = (columns) => COLUMNS.filter((c) => columns.includes(c.id)).map((c) => c.code).join('');
@@ -60,6 +60,8 @@ const NUMBER = /^(\d+\.?\d*|\.\d+)$/;
 // Commas (ASCII and full width), the enumeration comma, semicolons and spaces all separate values.
 const SEPARATORS = /[,，、;；\s]+/;
 const round3 = (x) => Number(x.toFixed(3));
+// A value up to 50 m past the finish (for example 21.1 for 21.0975) means the finish.
+const KM_TOLERANCE = 0.05;
 
 /**
  * Free list text -> km values, sorted and without repeats. Every value must be above 0 and at most maxKm (the race distance).
@@ -73,8 +75,8 @@ export function parseKmList(text, maxKm = MARATHON_KM) {
     if (!NUMBER.test(part)) return { error: `「${part}」不是數字` };
     const km = round3(Number(part));
     if (km <= 0) return { error: `「${part}」要大於 0` };
-    if (km > maxKm) return { error: `「${part}」超過全程 ${maxKm} 公里` };
-    kms.push(km);
+    if (km > maxKm + KM_TOLERANCE) return { error: `「${part}」超過全程 ${maxKm} 公里` };
+    kms.push(Math.min(km, maxKm));
   }
   const sorted = [...new Set(kms)].sort((a, b) => a - b);
   if (sorted.length > MAX_LIST_ITEMS) return { error: `最多 ${MAX_LIST_ITEMS} 個公里數，現在有 ${sorted.length} 個` };

@@ -1,10 +1,18 @@
 // Sticky in-page navigation and the page shell.
 import { esc } from '../format.js';
-import { renderSiteBar } from '../site-bar.js';
+import { renderSiteBar, renderRaceSwitch } from '../site-bar.js';
 import { renderFooter } from '../footer.js';
+import { SITE_TITLE } from '../../site.js';
+import { RACES, DEFAULT_RACE } from '../../race.js';
 
-/** Page header + sticky nav + empty block containers. blocks come from page/index.js. */
-export function renderShell(blocks, course) {
+/** The document title: the site, the race and what the page is. */
+export const pageTitle = (race = DEFAULT_RACE) => `${SITE_TITLE} ${RACES[race]?.label ?? RACES[DEFAULT_RACE].label}配速策略`;
+
+/**
+ * Page header + sticky nav + empty block containers. blocks come from page/index.js.
+ * The header names the race and its start time and holds the race switch, so a first visit shows at once which plan this is.
+ */
+export function renderShell(blocks, course, { race = DEFAULT_RACE } = {}) {
   const links = blocks.map((b) => `<a href="#${esc(b.id)}" data-nav="${esc(b.id)}">${esc(b.nav)}</a>`).join('');
   const sections = blocks
     .map(
@@ -17,8 +25,9 @@ export function renderShell(blocks, course) {
     .join('');
   return `${renderSiteBar('info')}
 <header class="masthead">
-  <p class="eyebrow num">${esc(course.raceDate)}　${esc(course.startClock)} 起跑</p>
+  <p class="eyebrow num">${esc(course.raceDate)}　<b class="eyebrow-race">${esc(RACES[race]?.label ?? '')}</b>　${esc(course.startClock)} 起跑</p>
   <h1>${esc(course.name)}<span class="h1-sub">配速策略</span></h1>
+  ${renderRaceSwitch('info', race)}
 </header>
 <nav class="topnav" aria-label="頁面區塊">
   <div class="nav-links">${links}</div>

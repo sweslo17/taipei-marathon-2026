@@ -13,9 +13,16 @@ export const TERRAIN_TILEJSON = 'https://tiles.mapterhorn.com/tilejson.json';
 /** Mapterhorn has no tiles above z12 around Taipei (404): stop requesting there. Checked 2026-12-15. */
 export const TERRAIN_MAXZOOM = 12;
 
-export const ROUTE_URL = '../data/route.geojson';
-export const LANDMARKS_URL = '../data/landmarks.json';
-export const CHEER_URL = '../data/cheer-spots.json';
+/**
+ * The files the page fetches at run time, one set for each race (relative to sim/). The build copies every one of them into dist/.
+ * The route is the geometry of the course, the landmarks and the cheer spots are placed along it by km.
+ */
+export const RACE_FILES = {
+  full: { route: '../data/route.geojson', landmarks: '../data/landmarks.json', cheer: '../data/cheer-spots.json' },
+  half: { route: '../data/half/route.geojson', landmarks: '../data/half/landmarks.json', cheer: '../data/half/cheer-spots.json' },
+};
+/** The files of one race. An unknown id gives the full marathon (the default race, see src/race.js). */
+export const filesFor = (race) => RACE_FILES[race] ?? RACE_FILES.full;
 /** Length of the "導覽" tour in video seconds when it plays on screen (the recorder passes its own). */
 export const TOUR_DURATION_SEC = 270;
 /** The route is a GPS track that wobbles a few metres around the road: smooth it over +-30 m for drawing. */
@@ -27,7 +34,7 @@ export const ROUTE_SMOOTH_M = 30;
  */
 export const BUILDING_CORRIDOR = { nearM: 70, farM: 180, capM: 24, lineEveryNthVertex: 3 };
 
-export const START_VIEW = { lon: 121.5624, lat: 25.0375 }; // the start line, used before the first frame
+export const START_VIEW = { lon: 121.5624, lat: 25.0375 }; // the start line (the same for both races), used before the first frame
 export const DEFAULT_SPEED = 60;
 export const IDLE_TIMEOUT_MS = 60000;
 

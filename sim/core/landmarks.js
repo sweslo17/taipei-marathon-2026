@@ -49,6 +49,20 @@ export function headingOf(lm, route) {
   return normDeg(toRoad);
 }
 
+/** The finish gantry of a course whose landmark file has none (the half marathon): it stands on the finish line. */
+export function finishArchOf(route) {
+  const end = route.pointAt(route.totalKm);
+  return {
+    id: 'finish-arch', name: '終點拱門', km: route.totalKm, lon: end.lon, lat: end.lat, side: 'right', distM: 0, kind: 'arch', model: 'arch_finish',
+    source: 'route.geojson finish point',
+  };
+}
+
+/** The list with a finish gantry on the finish line, unless the list has one already. The list stays sorted by km. */
+export function withFinishArch(list, route) {
+  return list.some((lm) => lm.model === 'arch_finish') ? list : [...list, finishArchOf(route)];
+}
+
 /** The list with a heading, a model flag and the real distance to the course on every entry. */
 export function placeLandmarks(list, route) {
   return list.map((lm) => ({

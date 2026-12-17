@@ -3,7 +3,8 @@
 //
 //   dist/index.html        the info page: one self-contained file (CSS, JS modules and JSON inlined), also opens from file://
 //   dist/sim/index.html    the 3D page, with sim/sim.css and sim/sim.js (all its modules and the JSON bundled into one script)
-//   dist/data/*.json       the three files the 3D page fetches at run time (the URLs are in sim/config.js, relative to sim/)
+//   dist/data/, dist/data/half/   the files the 3D page fetches at run time: route, landmarks and cheer spots of each race
+//                          (the URLs are in sim/config.js, relative to sim/)
 //   dist/articles/         the article pages to paste into Medium (01.html ...) and the PNG images they use (articles/images/)
 //   dist/404.html          a short page with a link home
 //   dist/.nojekyll         tells GitHub Pages to serve the files as they are
@@ -25,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { bundle } from './bundle.mjs';
 import { createArgs } from './lib/args.mjs';
 import { articleSiteFiles, ArticleCheckError } from './lib/article-site.mjs';
-import { ROUTE_URL, LANDMARKS_URL, CHEER_URL } from '../sim/config.js';
+import { RACE_FILES } from '../sim/config.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(f, 'utf8');
@@ -76,9 +77,11 @@ export function buildSimPage({ root = ROOT } = {}) {
   return { html, assets };
 }
 
-/** Files the 3D page fetches at run time, as paths under the site root. The URLs in sim/config.js are relative to sim/. */
+/** Files the 3D page fetches at run time (both races), as paths under the site root. The URLs in sim/config.js are relative to sim/. */
 export function runtimeDataFiles() {
-  return [ROUTE_URL, LANDMARKS_URL, CHEER_URL].map((u) => path.posix.normalize(path.posix.join('sim', u)));
+  return Object.values(RACE_FILES)
+    .flatMap((files) => Object.values(files))
+    .map((u) => path.posix.normalize(path.posix.join('sim', u)));
 }
 
 /** A page for a missing address. GitHub Pages serves it for any depth, so its link is computed from the address. */

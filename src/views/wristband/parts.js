@@ -1,4 +1,4 @@
-// Building blocks shared by every wristband: the viaduct range, the header and footer, colours and the
+// Building blocks shared by every wristband: the shaded stretch, the header and footer, colours and the
 // solid mark. Every number comes from the plan. Formatting only. Rows are in rows.js.
 import { avgWatchPaceSec } from '../../domain/plan-queries.js';
 import { km as kmText, time, pace } from '../format.js';
@@ -6,17 +6,10 @@ import { text, rect } from './layout.js';
 import { ptToMm, textWidthMm } from './geometry.js';
 
 const EPS = 1e-9;
-const VIADUCT_ID = 'viaduct';
-export const VIADUCT_GREY = '#d6d6d6';
+export const SHADE_GREY = '#d6d6d6';
 export const RULE_GREY = '#666';
 export const BLACK = '#000';
 export const WHITE = '#fff';
-
-/** The viaduct range from course.sections, or null. */
-export function viaductRange(course) {
-  const v = (course.sections ?? []).find((s) => s.id === VIADUCT_ID);
-  return v ? { fromKm: v.fromKm, toKm: v.toKm } : null;
-}
 
 export const inRange = (range, km) => Boolean(range) && km >= range.fromKm - EPS && km <= range.toKm + EPS;
 

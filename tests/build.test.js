@@ -6,7 +6,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { bundle } from '../scripts/bundle.mjs';
-import { build } from '../scripts/build.mjs';
+import { build, runtimeDataFiles } from '../scripts/build.mjs';
+import { RACE_FILES, filesFor } from '../sim/config.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -145,7 +146,7 @@ const inArticles = (f) => f.startsWith('articles/');
 
 test('build: the site folder holds the two pages, their assets and the data, and the article files', () => {
   withSite(({ files }) => {
-    assert.deepEqual(files.filter((f) => !inArticles(f)), ['.nojekyll', '404.html', 'data/cheer-spots.json', 'data/landmarks.json', 'data/route.geojson', 'index.html', 'sim/index.html', 'sim/sim.css', 'sim/sim.js']);
+    assert.deepEqual(files.filter((f) => !inArticles(f)), ['.nojekyll', '404.html', 'data/cheer-spots.json', 'data/half/cheer-spots.json', 'data/half/landmarks.json', 'data/half/route.geojson', 'data/landmarks.json', 'data/route.geojson', 'index.html', 'sim/index.html', 'sim/sim.css', 'sim/sim.js']);
     for (const f of files.filter((x) => !inArticles(x))) {
       const top = f.split('/')[0];
       assert.ok(!['docs', 'out', 'research', 'tests', 'scripts', 'src', 'node_modules'].includes(top), `${f} must not be published`);
@@ -180,7 +181,7 @@ test('build: no URL in the output starts at the site root, so the site works und
       assert.doesNotMatch(text, /\b(?:href|src)\s*=\s*["']\/\//i, `${f}: protocol-relative URL`);
       assert.doesNotMatch(text, /\burl\(\s*["']?\/(?!\/)/i, `${f}: css url(/...)`);
       assert.doesNotMatch(text, /\b(?:fetch|import)\s*\(\s*["'`]\/(?!\/)/, `${f}: fetch or import of /...`);
-      assert.doesNotMatch(text, /(?:ROUTE|LANDMARKS|CHEER)_URL\s*=\s*["']\//, `${f}: data URL starting with /`);
+      assert.doesNotMatch(text, /(?:route|landmarks|cheer):\s*["']\//, `${f}: data URL starting with /`);
     }
   });
 });
@@ -198,11 +199,13 @@ test('build: the 3D page is a classic script plus css, all relative, and its run
     new vm.Script(code); // parses as a classic script (no module syntax)
     // The only dynamic import left is the MapLibre CDN load, by variable.
     assert.deepEqual([...code.matchAll(/\bimport\s*\(([^)]*)\)/g)].map((m) => m[1]), ['MAPLIBRE_JS']);
-    // Each URL the page fetches resolves from sim/index.html to a file in the folder.
-    for (const name of ['ROUTE_URL', 'LANDMARKS_URL', 'CHEER_URL']) {
-      const url = new RegExp(`${name} = '([^']+)'`).exec(code)?.[1];
-      assert.ok(url && !url.startsWith('/') && !/^[a-z]+:/.test(url), `${name}: ${url}`);
-      assert.ok(files.includes(path.posix.normalize(path.posix.join('sim', url))), `${name} -> ${url}`);
+    // Each URL the page fetches, for each race, resolves from sim/index.html to a file in the folder.
+    for (const [race, set] of Object.entries(RACE_FILES)) {
+      for (const [name, url] of Object.entries(set)) {
+        assert.ok(!url.startsWith('/') && !/^[a-z]+:/.test(url), `${race} ${name}: ${url}`);
+        assert.ok(code.includes(`'${url}'`), `${race} ${name}: the bundle holds ${url}`);
+        assert.ok(files.includes(path.posix.normalize(path.posix.join('sim', url))), `${race} ${name} -> ${url}`);
+      }
     }
     // The info page links to the 3D page with a relative path. (The links back are built at run time from src/site.js.)
     const info = readFileSync(path.join(outDir, 'index.html'), 'utf8');
@@ -226,7 +229,7 @@ test('build: a second build replaces the first, a folder that is not build outpu
     writeFileSync(path.join(outDir, 'sim', 'stale.js'), 'old');
     const again = build({ root: ROOT, outDir });
     assert.ok(!existsSync(path.join(outDir, 'sim', 'stale.js')), 'a stale file is removed');
-    assert.equal(again.files.filter((f) => !inArticles(f)).length, 9);
+    assert.equal(again.files.filter((f) => !inArticles(f)).length, 12);
     const other = path.join(dir, 'mine');
     mkdirSync(other);
     writeFileSync(path.join(other, 'notes.txt'), 'keep me');
@@ -273,4 +276,19 @@ globalThis.out = {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('build: the 3D page has one set of run-time files for each race, and the build copies exactly those', () => {
+  assert.deepEqual(Object.keys(RACE_FILES).sort(), ['full', 'half']);
+  assert.equal(filesFor('half'), RACE_FILES.half);
+  assert.equal(filesFor('nope'), RACE_FILES.full, 'an unknown race gives the full marathon');
+  for (const [race, set] of Object.entries(RACE_FILES)) assert.deepEqual(Object.keys(set).sort(), ['cheer', 'landmarks', 'route'], race);
+  const wanted = runtimeDataFiles();
+  assert.equal(wanted.length, 6);
+  assert.equal(new Set(wanted).size, 6, 'no file twice');
+  for (const rel of wanted) {
+    assert.ok(existsSync(path.join(ROOT, rel)), `${rel} exists in the project`);
+    assert.ok(rel.startsWith('data/'), rel);
+  }
+  assert.ok(wanted.includes('data/half/route.geojson') && wanted.includes('data/route.geojson'));
 });

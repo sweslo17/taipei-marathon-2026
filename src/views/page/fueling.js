@@ -40,6 +40,13 @@ function total(label, value, conf, sub = '') {
   return `<div class="total"><span class="stat-label">${esc(label)}</span><span class="stat-value num">${value}</span>${sub ? `<span class="stat-sub">${sub}</span>` : ''}${badge(conf)}</div>`;
 }
 
+/** The sentence on the gels the organizer gives: where they are (course.aidStations[].gel), or that there are none. */
+function officialGels(course) {
+  const kms = (course.aidStations ?? []).filter((a) => a.gel).map((a) => a.km);
+  if (!kms.length) return '大會沒有供應能量膠，要自己帶。';
+  return `能量膠自己帶。${kms.map(km).join('、')} km 有大會能量膠，吃過同款的話可以拿來替代自己的膠。`;
+}
+
 /** "膠 44 g＋運動飲料約 14 g（飲料是估計值）。目標 50～60 g/h". */
 export function carbSplit(fuel, F) {
   const g = (x) => (isNum(x) ? String(Math.round(x)) : '—');
@@ -66,7 +73,7 @@ export function render(plan, fuel, data) {
 ${warns}
 <div class="table-wrap" tabindex="0" role="region" aria-label="補給逐站表">
 <table class="tbl stations">
-  <caption>逐站補給。時間是預計經過時間（大會時鐘，起跑 ${esc(data.course.startClock)}），能量膠自己帶。20、30 km 有大會能量膠，吃過同款的話可以拿來替代自己的膠。</caption>
+  <caption>逐站補給。時間是預計經過時間（大會時鐘，起跑 ${esc(data.course.startClock)}）。${esc(officialGels(data.course))}</caption>
   <thead><tr><th scope="col">公里</th><th scope="col">預計時間</th><th scope="col">喝</th><th scope="col">膠</th></tr></thead>
   ${stationRows(fuel)}
 </table>

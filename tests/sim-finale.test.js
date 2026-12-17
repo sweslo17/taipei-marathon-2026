@@ -54,7 +54,7 @@ const dist = (f, a, b) => {
 
 test('state 0 leaves the follow camera alone', () => {
   const rig = follow(TOTAL);
-  const out = finaleCamera(rig, VIEWS.chase, NONE, { finish, stadium });
+  const out = finaleCamera(rig, VIEWS.chase, NONE, { finish, centre: stadium });
   assert.equal(out.camera, rig.camera);
   assert.equal(out.target, rig.target);
   assert.equal(out.fovDeg, VIEWS.chase.fovDeg);
@@ -62,7 +62,7 @@ test('state 0 leaves the follow camera alone', () => {
 
 test('the lead-in only tilts the camera up: the camera stays where it is, the target rises by leadTiltM', () => {
   const rig = follow(TOTAL);
-  const out = finaleCamera(rig, VIEWS.chase, { lead: 1, show: 0 }, { finish, stadium });
+  const out = finaleCamera(rig, VIEWS.chase, { lead: 1, show: 0 }, { finish, centre: stadium });
   const f = localFrame([finish.lon, finish.lat]);
   assert.ok(dist(f, out.camera, rig.camera) < 0.01 && out.camera.upM === rig.camera.upM, 'the camera does not move');
   assert.ok(dist(f, out.target, rig.target) < 0.01);
@@ -72,7 +72,7 @@ test('the lead-in only tilts the camera up: the camera stays where it is, the ta
 
 test('show 1: a wide camera high behind the finish line looking up at the sky over the stadium', () => {
   const rig = follow(TOTAL);
-  const out = finaleCamera(rig, VIEWS.chase, { lead: 1, show: 1 }, { finish, stadium });
+  const out = finaleCamera(rig, VIEWS.chase, { lead: 1, show: 1 }, { finish, centre: stadium });
   const f = localFrame([finish.lon, finish.lat]);
   const [cx, cy] = f.toXY([out.camera.lon, out.camera.lat]);
   const [tx, ty] = f.toXY([out.target.lon, out.target.lat]);
@@ -93,7 +93,7 @@ test('the swing goes around the finish line: the camera never comes closer to th
   const rig = follow(TOTAL);
   const f = localFrame([finish.lon, finish.lat]);
   const radius = (show) => {
-    const out = finaleCamera(rig, VIEWS.chase, { lead: 1, show }, { finish, stadium });
+    const out = finaleCamera(rig, VIEWS.chase, { lead: 1, show }, { finish, centre: stadium });
     const [x, y] = f.toXY([out.camera.lon, out.camera.lat]);
     return Math.hypot(x, y);
   };
@@ -106,7 +106,7 @@ test('the swing goes around the finish line: the camera never comes closer to th
   // and it moves a little at a time (no jump between two neighbouring frames)
   let prev = null;
   for (let show = 0; show <= 1.0001; show += 0.02) {
-    const out = finaleCamera(rig, VIEWS.chase, { lead: 1, show }, { finish, stadium });
+    const out = finaleCamera(rig, VIEWS.chase, { lead: 1, show }, { finish, centre: stadium });
     if (prev) assert.ok(dist(f, out.camera, prev) < 8, `a step of ${dist(f, out.camera, prev).toFixed(1)} m`);
     prev = out.camera;
   }
@@ -114,7 +114,7 @@ test('the swing goes around the finish line: the camera never comes closer to th
 
 test('the blend is smooth: halfway in height and in view angle, and every value is finite', () => {
   const rig = follow(TOTAL);
-  const half = finaleCamera(rig, VIEWS.chase, { lead: 1, show: 0.5 }, { finish, stadium });
+  const half = finaleCamera(rig, VIEWS.chase, { lead: 1, show: 0.5 }, { finish, centre: stadium });
   assert.ok(Math.abs(half.camera.upM - (rig.camera.upM + SKY.upM) / 2) < 1e-9);
   assert.ok(Math.abs(half.fovDeg - (VIEWS.chase.fovDeg + SKY.fovDeg) / 2) < 1e-9);
   for (const v of [half.camera.lon, half.camera.lat, half.target.lon, half.target.lat]) assert.ok(Number.isFinite(v));
@@ -122,7 +122,7 @@ test('the blend is smooth: halfway in height and in view angle, and every value 
 
 test('the picture holds the runner at the line and the whole show: bursts over the stadium, the viewer below', () => {
   const rig = follow(TOTAL);
-  const out = finaleCamera(rig, VIEWS.chase, { lead: 1, show: 1 }, { finish, stadium });
+  const out = finaleCamera(rig, VIEWS.chase, { lead: 1, show: 1 }, { finish, centre: stadium });
   const f = localFrame([finish.lon, finish.lat]);
   const [cx, cy] = f.toXY([out.camera.lon, out.camera.lat]);
   const [tx, ty] = f.toXY([out.target.lon, out.target.lat]);

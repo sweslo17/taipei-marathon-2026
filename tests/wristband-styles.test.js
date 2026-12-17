@@ -138,7 +138,7 @@ test('key-points: 12 rows at the key marks, times from the plan, each gel km sho
     assert.deepEqual(stringsOf(layout, 'label').filter((s) => ['環東起', '半程', '環東終', '終點', '檢查', '上坡'].includes(s)), ['環東起', '半程', '環東終', '終點'], 'place names only: no checkpoint or uphill notes on this preset');
     assert.deepEqual(rows.flatMap((r) => r.gelKm).sort((a, b) => a - b), [...ctx.fuel.gelKm].sort((a, b) => a - b));
     assert.equal(stringsOf(layout, 'mark').filter((s) => s === '膠').length, rows.filter((r) => r.gelKm.length).length);
-    assert.deepEqual(rows.filter((r) => r.inViaduct).map((r) => r.km), [20.4, 21.0975, 25, 26.5]);
+    assert.deepEqual(rows.filter((r) => r.inShade).map((r) => r.km), [20.4, 21.0975, 25, 26.5]);
   }
 });
 

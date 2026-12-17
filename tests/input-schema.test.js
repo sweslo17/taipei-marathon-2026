@@ -281,7 +281,7 @@ test('custom band: live form values report clear errors in Chinese', () => {
   assert.match(list(''), /請輸入公里數/);
   assert.match(list('5, abc'), /「abc」不是數字/);
   assert.match(list('0, 5'), /「0」要大於 0/);
-  assert.match(list('5, 42.2'), /「42.2」超過全程 42.195 公里/);
+  assert.match(list('5, 42.3'), /「42.3」超過全程 42.195 公里/);
   assert.equal(list('5, 10, 42.195'), undefined);
   assert.match(styled.parse(custom({ bandCols: 'pgn' })).errors.bandCols, /「公里」和「A 時間」至少要開一個/);
   assert.match(styled.parse(custom({ bandCols: '' })).errors.bandCols, /至少要開一個/);

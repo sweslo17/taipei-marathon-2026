@@ -1,7 +1,8 @@
 // The finish fireworks: a fixed show that is a pure function of time. No clock, no random numbers at run time, so the
 // same position in the video (or the same seek) always gives the same sky. Pure functions.
 //
-// Positions are metres east, north and up from the centre of the stadium. A particle is 8 floats:
+// Positions are metres east, north and up from the centre of the show (the stadium, or the road past the finish line).
+// A particle is 8 floats:
 // x y z size r g b a (size is the diameter in metres; colour and alpha are for additive blending).
 import { rng } from './pack.js';
 import { smoothstep } from './geo.js';
@@ -9,8 +10,18 @@ import { smoothstep } from './geo.js';
 export const PARTICLE_FLOATS = 8;
 export const MAX_PARTICLES = 4200;
 
-/** The teaser: a few small bursts while the runner enters the stadium. Their age follows the km, not the clock. */
-export const TEASER = { fromKm: 42.0, toKm: 42.195, spanSec: 6 };
+/**
+ * The teaser: a few small bursts in the last leadKm before the finish line. Their age follows the km, not the clock.
+ * The distances are counted back from the finish, so that every race has its teaser.
+ */
+export const TEASER = { leadKm: 0.195, spanSec: 6 };
+/** The km where the teaser starts on a course of totalKm. */
+export const teaserFromKm = (totalKm) => totalKm - TEASER.leadKm;
+
+function needTotal(totalKm) {
+  if (!(totalKm > TEASER.leadKm)) throw new RangeError('fireworks: totalKm (the length of the course) is required');
+  return totalKm;
+}
 
 const TAU = Math.PI * 2;
 const GRAVITY = 9.8;
@@ -50,7 +61,7 @@ export const SHOW_SHELLS = [
   shell(6.3, 0, 0, 128, 'gold', 'willow', { count: 180, lifeSec: 3.2, speed: 62, size: 4.8 }),
 ];
 
-/** Small bursts for the teaser. at = how far along the last 195 m (0 to 1) the shell is fired. */
+/** Small bursts for the teaser. at = how far along the lead-in (0 to 1) the shell is fired. */
 export const TEASER_SHELLS = [
   { at: 0.1, ...shell(0, -14, 8, 42, 'gold', 'peony', { count: 50, speed: 30, lifeSec: 2.0, size: 3.0 }) },
   { at: 0.36, ...shell(0, 16, -8, 48, 'red', 'peony', { count: 50, speed: 30, lifeSec: 2.0, size: 3.0 }) },
@@ -64,8 +75,8 @@ export const SHOW_END_SEC = Math.max(...SHOW_SHELLS.map((s) => s.launchT + RISE_
 export const FINISH_HOLD_SEC = Math.ceil((SHOW_END_SEC + 0.8) * 2) / 2;
 
 /** Teaser age in seconds for a shell at km (negative: not fired yet). */
-export const teaserAge = (km, at, finishT = null) => {
-  const p = Math.min(1, Math.max(0, (km - TEASER.fromKm) / (TEASER.toKm - TEASER.fromKm)));
+export const teaserAge = (km, at, finishT, totalKm) => {
+  const p = Math.min(1, Math.max(0, (km - teaserFromKm(needTotal(totalKm))) / TEASER.leadKm));
   return (p - at) * TEASER.spanSec + (finishT ?? 0);
 };
 
@@ -75,8 +86,8 @@ export const teaserAge = (km, at, finishT = null) => {
  */
 export const DUSK_MAX = 0.58;
 const TEASER_DUSK = 0.3;
-export function duskAt({ km, finishT = null }) {
-  const lead = smoothstep(TEASER.fromKm, TEASER.toKm, km) * TEASER_DUSK;
+export function duskAt({ km, finishT = null, totalKm }) {
+  const lead = smoothstep(teaserFromKm(needTotal(totalKm)), totalKm, km) * TEASER_DUSK;
   if (finishT === null || finishT === undefined) return lead;
   const deepen = Math.max(lead, DUSK_MAX * smoothstep(0, 1.4, finishT));
   return deepen * (1 - smoothstep(SHOW_END_SEC - 0.6, SHOW_END_SEC + 0.6, finishT));
@@ -171,14 +182,14 @@ function addShell(out, n, s, age, scale = 1) {
 
 /**
  * The sky at this moment.
- * @param {{ km: number, finishT: number | null }} p km of the viewer; finishT = seconds since the runner reached the
- *   finish (null before)
+ * @param {{ km: number, finishT: number | null, totalKm: number }} p km of the viewer; finishT = seconds since the runner
+ *   reached the finish (null before); totalKm = the length of the course
  * @returns {{ data: Float32Array, count: number }} data is reused by the next call: use it before calling again
  */
-export function fireworksAt({ km, finishT = null }) {
+export function fireworksAt({ km, finishT = null, totalKm }) {
   let n = 0;
-  if (km >= TEASER.fromKm) {
-    for (const t of TEASER_SHELLS) n = addShell(scratch, n, t, teaserAge(km, t.at, finishT), 1);
+  if (km >= teaserFromKm(needTotal(totalKm))) {
+    for (const t of TEASER_SHELLS) n = addShell(scratch, n, t, teaserAge(km, t.at, finishT, totalKm), 1);
   }
   if (finishT !== null && finishT >= 0) {
     for (const s of SHOW_SHELLS) n = addShell(scratch, n, s, finishT - s.launchT, 1);

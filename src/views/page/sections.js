@@ -17,7 +17,7 @@ function bottleneck(b) {
 function card(sec, index, course, strategy) {
   const s = strategy.sections?.[sec.id];
   const bn = bottlenecksFor(course, sec);
-  return `<article class="card section-card${sec.id === 'viaduct' ? ' is-key' : ''}" id="section-${esc(sec.id)}">
+  return `<article class="card section-card${sec.id === course.keySectionId ? ' is-key' : ''}" id="section-${esc(sec.id)}">
   <header>
     <h3><span class="legend-no num">${index + 1}</span>${esc(sec.name)}</h3>
     <p class="card-meta num">${esc(km(sec.fromKm))}~${esc(km(sec.toKm))} km　平均 <b>${esc(pace(sec.avgPaceSec))}</b>/km　比均速 <b>${esc(delta(sec.deltaVsAvgSec))}</b> 秒</p>

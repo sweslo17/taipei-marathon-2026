@@ -6,16 +6,19 @@ import { buildBand } from './band-builder.js';
 /**
  * A style with a fixed configuration.
  * declared: the smallest type the style guarantees, { minPt, minTimePt }. A test holds the builder to it.
+ * forCourse(config, course) is optional: it adapts the configuration to the course (the minimal band lists other km on
+ * another course). Without a course in the context, configFor gives the configuration as it is.
  */
-export function definePreset({ id, name, purpose, config, declared }) {
+export function definePreset({ id, name, purpose, config, declared, forCourse = null }) {
+  const configFor = (ctx) => (forCourse && ctx?.course ? forCourse(config, ctx.course) : config);
   return {
     id,
     name,
     purpose,
     config,
     declared,
-    configFor: () => config,
-    layout: (ctx) => buildBand(ctx, config, { styleId: id }),
+    configFor,
+    layout: (ctx) => buildBand(ctx, configFor(ctx), { styleId: id }),
   };
 }
 

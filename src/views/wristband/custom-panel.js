@@ -1,28 +1,34 @@
 // The options of the custom band in the band toolbar: the HTML, reading and writing the controls, the
 // readability hint and the "does it fit" message. Formatting and DOM access only: the rules for what a
 // valid choice is live in domain/band-config.js, and the strip itself is built by band-builder.js.
-import { esc, num } from '../format.js';
+import { esc, num, km } from '../format.js';
 import {
-  ROW_MODES, COLUMNS, WIDTHS, DEFAULT_COLUMNS, DEFAULT_ROWS, DEFAULT_WIDTH, parseColumns, columnsCode,
+  ROW_MODES, COLUMNS, WIDTHS, DEFAULT_COLUMNS, DEFAULT_ROWS, DEFAULT_WIDTH, MARATHON_KM, parseColumns, columnsCode,
 } from '../../domain/band-config.js';
 import { MIN_PT } from './band-builder.js';
+import { bandOf, markNames } from './band-course.js';
 
-const ROW_LABELS = {
+// How many km of the minimal band the list box shows as an example.
+const EXAMPLE_KMS = 4;
+
+/** The labels of the row choices. The key points name the marks of the course. */
+const rowLabels = (band) => ({
   km: '每公里（加半程、終點）',
   '5k': '每 5 公里（加半程、終點）',
-  key: '關鍵點（每 5 公里、半程、環東起訖、終點）',
+  key: `關鍵點（每 5 公里、半程、${markNames(band) ? `${markNames(band)}、` : ''}終點）`,
   gel: '只列有吃膠的水站',
   list: '自己輸入公里數',
-};
-const COLUMN_LABELS = {
+});
+const columnLabels = (band) => ({
   km: '公里',
   timeA: 'A 目標累計時間',
   timeB: 'B 目標累計時間',
   pace: '這一段配速',
   gel: '吃膠標記',
-  note: '備註（半程、環東、檢查、上坡）',
-};
-const LIST_PLACEHOLDER = '例如 5, 10, 21.1, 30';
+  note: `備註（半程、${band.shade ? `${band.shade.label}、` : ''}檢查、上坡）`,
+});
+/** An example for the list box: the first km of the minimal band, so every value is on this course. */
+const listPlaceholder = (band) => `例如 ${band.minimalKms.slice(0, EXAMPLE_KMS).map(km).join(', ')}`;
 
 // Readability of the main type (times), by size in pt.
 const READABILITY = [
@@ -57,8 +63,13 @@ export function fitSummary(entry) {
 
 const field = (key, body, cls = '') => `<div class="field ${cls}" data-field="${key}">${body}<p class="field-error" id="band-e-${key}" role="alert" hidden></p></div>`;
 
-/** The options block. `raw` holds the raw values (strings). It stays hidden until the custom band is in use. */
-export function renderCustomPanel(raw) {
+/**
+ * The options block. `raw` holds the raw values (strings). It stays hidden until the custom band is in use.
+ * band: bandOf(course). maxKm: the race distance (the largest km a list may hold). Both default to the full marathon.
+ */
+export function renderCustomPanel(raw, { band = bandOf(), maxKm = MARATHON_KM } = {}) {
+  const ROW_LABELS = rowLabels(band);
+  const COLUMN_LABELS = columnLabels(band);
   const rowsNow = ROW_MODES.includes(raw?.bandRows) ? raw.bandRows : DEFAULT_ROWS;
   const cols = parseColumns(raw?.bandCols).columns ?? DEFAULT_COLUMNS;
   const width = WIDTHS.includes(String(raw?.bandWidth)) ? String(raw.bandWidth) : DEFAULT_WIDTH;
@@ -69,8 +80,8 @@ export function renderCustomPanel(raw) {
       ${field('bandRows', `<label for="band-bandRows">列</label>
       <select id="band-bandRows" name="bandRows">${ROW_MODES.map((m) => `<option value="${m}"${m === rowsNow ? ' selected' : ''}>${esc(ROW_LABELS[m])}</option>`).join('')}</select>`)}
       ${field('bandList', `<label for="band-bandList">公里數（用逗號隔開）</label>
-      <input id="band-bandList" name="bandList" type="text" value="${esc(raw?.bandList ?? '')}" placeholder="${LIST_PLACEHOLDER}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="band-e-bandList">
-      <p class="help">0 到 42.195 之間，會自動排序。</p>`)}
+      <input id="band-bandList" name="bandList" type="text" value="${esc(raw?.bandList ?? '')}" placeholder="${esc(listPlaceholder(band))}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="band-e-bandList">
+      <p class="help">0 到 ${esc(km(maxKm))} 之間，會自動排序。</p>`)}
       <fieldset class="custom-width" data-field="bandWidth">
         <legend>寬度</legend>
         <div class="custom-checks">${WIDTHS.map((w) => `<label class="custom-check"><input type="radio" name="bandWidth" value="${w}"${w === width ? ' checked' : ''}> ${w} mm${w === '40' ? '（寬版）' : ''}</label>`).join('')}</div>

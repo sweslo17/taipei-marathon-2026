@@ -6,11 +6,13 @@
 // One source for both forms:
 //   - Cues that come from numbers (aid stations, checkpoints, grades, turnarounds, landmarks, cheer spots) get their short
 //     text from the same fields as the long text, so the numbers cannot differ.
-//   - The notes in data/strategy.json and the bottlenecks in data/course.json are prose. Their short wording is the
-//     CURATED table below, keyed by the start of the source sentence. A number that varies is a token ({km} {end} {len}
-//     {time}), filled in from the cue. A fixed number that the sentence itself has (30 seconds, 90 seconds) is written in
-//     the short text, and tests/sim-cue-short.test.js checks that it occurs in the source sentence.
+//   - The notes in data/strategy.json and the bottlenecks in data/course.json (and their half marathon twins in data/half/)
+//     are prose. Their short wording is the CURATED table of the race, keyed by the start of the source sentence. A number
+//     that varies is a token ({km} {end} {len} {time}), filled in from the cue. A fixed number that the sentence itself has
+//     (30 seconds, 90 seconds) is written in the short text, and tests/sim-cue-short.test.js checks that it occurs in the
+//     source sentence. A sentence that both races say, with the same numbers, shares one entry.
 import { abbreviate } from './text-fit.js';
+import { DEFAULT_RACE } from '../../src/race.js';
 
 /** At 320 px one line holds about 14 em of bold 17 px type; the band holds two lines. */
 export const ONE_LINE_EM = 14.5;
@@ -25,12 +27,16 @@ export const BRIEF_SEPARATOR = /[：，]/;
 const T = (at, short, opts = {}) => ({ at, short, ...opts });
 const URGENT = { urgent: true };
 
-/** Curated short wording, in course order. `at` is the start of the source sentence (after "留意：" for a bottleneck). */
-export const CURATED = [
+// Entries that both races share (the same sentence, the same numbers).
+const NO_AID_BEFORE_5 = T('0~5 公里沒有水站', '{end}K 前沒水站：到站拿後段桌', { icon: 'drink' });
+const CAT_EYES = T('仁愛路有貓眼石', '仁愛路有貓眼石：雨天路面滑', { icon: 'warn' });
+
+/** Curated short wording of the full marathon, in course order. `at` is the start of the source sentence (after "留意：" for a bottleneck). */
+const FULL = [
   T('人多。不要推擠', '人多：不要推擠', { icon: 'warn' }),
-  T('0~5 公里沒有水站', '{end}K 前沒水站：到站拿後段桌', { icon: 'drink' }),
+  NO_AID_BEFORE_5,
   T('第 1 公里人多', '人多：慢 5~15 秒，不要左右穿插', { icon: 'warn' }),
-  T('仁愛路有貓眼石', '仁愛路有貓眼石：雨天路面滑', { icon: 'warn' }),
+  CAT_EYES,
   T('4.5~10 公里有 7 個轉彎', '{km}~{end}K 有 7 個轉彎：走內側', { icon: 'turn' }),
   T('第一個水站幾乎一定壅擠', '第一個水站很擠', { icon: 'warn' }),
   T('8.4~8.8 公里（忠孝西路', '高樓多：看圈平均配速', { icon: 'warn' }),
@@ -71,11 +77,46 @@ export const CURATED = [
   T('最後左轉進臺北田徑場', '左轉進田徑場：終點在場內', { icon: 'turn' }),
 ];
 
+/** Curated short wording of the half marathon, in course order. */
+const HALF = [
+  T('半馬 19,000 人同一槍起跑。後段分區過起跑線要 7~15 分鐘。前', '前 2 公里很擠：慢 30 秒正常', { icon: 'warn' }),
+  T('半馬 19,000 人同一槍起跑。後段分區過起跑線要 7~15 分鐘。關門', '後段分區過起跑線要 7~15 分鐘', { icon: 'clock' }),
+  NO_AID_BEFORE_5,
+  T('第 1 公里人多，會慢 15~40 秒', '人多：慢 15~40 秒，別左右穿插', { icon: 'warn' }),
+  CAT_EYES,
+  T('第一個水站很擠', '第一個水站很擠：拿後段桌', { icon: 'warn' }),
+  T('5.8 公里在杭州南路過金華街口後 180 度折返', '{km}K 180 度折返：減速走內側', { ...URGENT, icon: 'turn' }),
+  T('杭州南路過金華街口後 180°', '180 度折返：減速通過', { ...URGENT, icon: 'turn' }),
+  T('7.1 公里景福門是第一個關門點', '{km}K 第一個關門點 08:15', { icon: 'clock' }),
+  T('7.1 公里起比較慢的全馬跑者', '全馬跑者同路：超車先看清楚', { icon: 'warn' }),
+  T('7.5 公里吃第一包能量膠', '{km}K 吃第一包能量膠', { ...URGENT, icon: 'gel' }),
+  T('10.65~11.0 公里上中山橋', '上橋 {len} 公里：慢一點沒關係', { ...URGENT, icon: 'climb' }),
+  T('中山橋上人很多', '橋上人多：橋尾後機車道較窄', { icon: 'warn' }),
+  T('11.1 公里中山橋尾是第二個關門點', '{km}K 第二個關門點 08:49', { icon: 'clock' }),
+  T('人潮到樂群一路才散開', '人多：到樂群一路才散開', { icon: 'warn' }),
+  T('北安路到樂群一路往東，路平', '路平：到樂群一路人潮才散開'),
+  T('15 公里吃第二包能量膠', '{km}K 吃第二包能量膠', { ...URGENT, icon: 'gel' }),
+  T('15 公里檢查', '{km}K 決定點：落後 60 秒改 B', { ...URGENT, icon: 'decision' }),
+  T('堤頂大道往南，沒有遮蔽', '沒遮蔽：有風跟在別人後面'),
+  T('17.36 公里全馬跑者往左上', '全馬往左上匝道：半馬直行', { icon: 'turn' }),
+  T('17.9 公里麥帥二橋匝道旁', '{km}K 最後關門點 09:47', { icon: 'clock' }),
+  T('18.6 公里右轉南京東路六段', '右轉上麥帥一橋：縮小步幅', { ...URGENT, icon: 'climb' }),
+  T('終點在南京東路四段', '終點在健康路口前：過線繼續走', { icon: 'flag' }),
+  T('麥帥一橋：最後 3 km', '麥帥一橋：最後的難點，別硬衝', { icon: 'climb' }),
+  T('過基隆河之後下橋', '下橋：放鬆讓重力帶，不要衝', { icon: 'down' }),
+  T('20 公里水站在南京東路五段', '不吃膠：喝一口水就好', { icon: 'drink' }),
+  T('南京東路最後直線約 1.4 公里', '最後直線：有力氣就加快'),
+  T('終點前很擠', '終點前很擠：過線繼續走', { icon: 'warn' }),
+];
+
+/** Curated short wording by race. */
+export const CURATED = { full: FULL, half: HALF };
+
 /** The sentence a curated entry is matched against. */
 export const sourceOf = (cue) => (cue.raw ?? cue.text).replace(/^留意：/, '');
 
-/** The curated entries that match a cue (one for every real cue: the tests check it). */
-export const curatedFor = (cue) => CURATED.filter((e) => sourceOf(cue).startsWith(e.at));
+/** The curated entries of a race that match a cue (one for every real cue: the tests check it). */
+export const curatedFor = (cue, race = DEFAULT_RACE) => (CURATED[race] ?? CURATED[DEFAULT_RACE]).filter((e) => sourceOf(cue).startsWith(e.at));
 
 const TOKENS = {
   '{km}': (c) => kmText(c.km),
@@ -99,7 +140,7 @@ export function briefOf(short) {
 export const bareOf = (brief) => brief.replace(/（.*?）/g, '').trim() || brief;
 
 /** The short text, tone and icon of a cue by its kind. */
-function formOf(cue) {
+function formOf(cue, race) {
   switch (cue.kind) {
     case 'aid':
       return { short: `${kmText(cue.stationKm)}K 水站：${cue.planText}`, urgent: cue.gel, icon: cue.gel ? 'gel' : 'drink' };
@@ -118,7 +159,7 @@ function formOf(cue) {
       return { short: cue.text, icon: ICON_BY_KIND[cue.kind] };
     default: {
       // strategy, bottleneck, general: the curated wording, or (never for the real data) a cut of the long text
-      const [entry] = curatedFor(cue);
+      const [entry] = curatedFor(cue, race);
       if (entry) return { short: fillTokens(entry.short, cue), urgent: Boolean(entry.urgent), icon: entry.icon ?? ICON_BY_KIND[cue.kind] ?? 'note' };
       return { short: abbreviate(sourceOf(cue), FALLBACK_CHARS), icon: ICON_BY_KIND[cue.kind] ?? 'note' };
     }
@@ -127,11 +168,12 @@ function formOf(cue) {
 
 /**
  * @param {object} cue a cue of core/cues.js with the fields its kind needs (see buildCues)
+ * @param {string} [race] 'full' or 'half': the prose of each race has its own curated wording
  * @returns {{ short: string, brief: string, bare: string, tone: 'urgent' | 'info', icon: string }}
  *   brief and bare are the shorter forms of the next line, for a screen where the short form does not fit beside the distance
  */
-export function phoneForm(cue) {
-  const { short, urgent = false, icon } = formOf(cue);
+export function phoneForm(cue, race = DEFAULT_RACE) {
+  const { short, urgent = false, icon } = formOf(cue, race);
   const brief = briefOf(short);
   return { short, brief, bare: bareOf(brief), tone: urgent ? 'urgent' : 'info', icon };
 }

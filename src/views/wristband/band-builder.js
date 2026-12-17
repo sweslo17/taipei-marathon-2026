@@ -10,7 +10,7 @@
 // length and width. Nothing below MIN_PT is drawn: the builder throws a FitError instead of shrinking further.
 import { contentLengthMm, ptToMm, textWidthMm } from './geometry.js';
 import { text, line, rect, makeLayout, fit, FitError } from './layout.js';
-import { HEAD_TIERS, FOOT_HEIGHTS, headerItems, footerItems, solidBlock, kmLabel, VIADUCT_GREY, RULE_GREY } from './parts.js';
+import { HEAD_TIERS, FOOT_HEIGHTS, headerItems, footerItems, solidBlock, kmLabel, SHADE_GREY, RULE_GREY } from './parts.js';
 import { rowsFor, TAG } from './rows.js';
 import { effectiveColumns } from '../../domain/band-config.js';
 import { time, pace } from '../format.js';
@@ -147,7 +147,7 @@ const stackedArrangement = (perLine) => ({
     const items = headingItems(spec, g.slots);
     rows.forEach((r, i) => {
       const y0 = spec.bodyTop + i * g.rowH;
-      if (r.inViaduct) items.push(rect({ x: 0, y: y0, w: W, h: g.rowH, fill: VIADUCT_GREY }));
+      if (r.inShade) items.push(rect({ x: 0, y: y0, w: W, h: g.rowH, fill: SHADE_GREY }));
       items.push(rowRule(0, W, y0 + g.rowH));
       const y1 = y0 + g.pad;
       let left = PAD_X;
@@ -249,7 +249,7 @@ const inlineArrangement = (blocks) => ({
       const x0 = Math.floor(i / g.per) * g.blockW;
       const y0 = spec.bodyTop + (i % g.per) * g.rowH;
       const five = spec.dense && Number.isInteger(r.km) && r.km % 5 === 0;
-      if (r.inViaduct) items.push(rect({ x: x0, y: y0, w: g.blockW, h: g.rowH, fill: VIADUCT_GREY }));
+      if (r.inShade) items.push(rect({ x: x0, y: y0, w: g.blockW, h: g.rowH, fill: SHADE_GREY }));
       items.push(five ? rowRule(x0, x0 + g.blockW, y0 + g.rowH, FIVE_KM_RULE, '#000') : rowRule(x0, x0 + g.blockW, y0 + g.rowH, spec.dense ? THIN_RULE : ROW_RULE));
       if (cols.has('gel') && g.gelAs === 'bar' && r.gelKm.length) items.push(rect({ x: x0 + BAR_X, y: y0 + 0.4, w: BAR_W, h: g.rowH - 0.8, fill: '#000' }));
       for (const c of g.parts) {

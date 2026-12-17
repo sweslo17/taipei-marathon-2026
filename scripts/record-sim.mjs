@@ -7,8 +7,8 @@
 //        tour mode (default): the video is the variable-speed tour of --duration seconds, then the video holds on the
 //        finish line for the whole fireworks show (FINISH_HOLD_SEC, about 11 s more). --tour-sec, --from-sec and --to-sec
 //        record a window of the tour at its own pace; times past the tour's end are the hold (--to-sec 281.5 on a 270 s tour).
-//        plan and distance modes: [--from 0] [--to 42.195] pick the km range.
-//        [--target 3:27:30] [--terrain 0|1] [--crf 18] [--gl default|swiftshader|metal|gl]
+//        plan and distance modes: [--from 0] [--to <course length>] pick the km range.
+//        [--race full|half (default full)] [--target 3:27:30] [--terrain 0|1] [--crf 18] [--gl default|swiftshader|metal|gl]
 //        [--url http://host/sim/index.html] [--ffmpeg /path/to/ffmpeg]
 //
 // Needs Google Chrome (CHROME env var overrides the path) and ffmpeg (FFMPEG env var or --ffmpeg overrides the path).
@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 import { launchBrowser, Page } from './lib/cdp.mjs';
 import { createArgs } from './lib/args.mjs';
+import { RACE_PARAM, DEFAULT_RACE, RACES } from '../src/race.js';
 import { chipSecAtKm, kmAtTime } from '../sim/core/playback.js';
 import { RECORD_MODES, evenSize, frameCount, frameKms, kmPerVideoSec, tourFrameTimes } from '../sim/core/record-plan.js';
 import { FINISH_HOLD_SEC } from '../sim/core/fireworks.js';
@@ -36,7 +37,8 @@ const opts = {
   width: evenSize(args.number('width', 1280)),
   height: evenSize(args.number('height', 720)),
   from: args.number('from', 0),
-  to: args.number('to', 42.195),
+  to: args.number('to', null), // null: the length of the race, which the page reports
+  race: args.get('race', DEFAULT_RACE),
   out: path.resolve(ROOT, args.get('out', 'out/taipei-marathon-flythrough.mp4')),
   mode: args.get('mode', 'tour'),
   tourSec: args.number('tour-sec', 0),
@@ -97,6 +99,7 @@ const fmtDuration = (sec) => {
 };
 
 async function main() {
+  if (!Object.hasOwn(RACES, opts.race)) throw new Error(`--race must be one of ${Object.keys(RACES).join(', ')}`);
   if (!RECORD_MODES.includes(opts.mode)) throw new Error(`--mode must be one of ${RECORD_MODES.join(', ')}`);
   // Tour mode: the page builds a tour of tourSec seconds; the video shows the window [fromSec, toSec] of it.
   // The default window is the whole tour and the hold on the finish (the fireworks), which follows the tour's end.
@@ -109,7 +112,7 @@ async function main() {
 
   const local = opts.url ? null : await startServer({ port: 0 });
   const base = opts.url || `${local.url}sim/index.html`;
-  const query = new URLSearchParams({ record: '1', view: opts.view, terrain: opts.terrain });
+  const query = new URLSearchParams({ record: '1', view: opts.view, terrain: opts.terrain, [RACE_PARAM]: opts.race });
   if (opts.mode === 'tour') query.set('tourSec', String(tourSec));
   if (opts.target) query.set('target', opts.target);
   const pageUrl = `${base}${base.includes('?') ? '&' : '?'}${query}`;
@@ -134,14 +137,15 @@ async function main() {
     } else {
       // The page owns the plan (target time, stored inputs), so take its profile instead of rebuilding the plan here.
       const planLike = { profile: await page.eval('window.sim.profile()') };
+      const toKm = opts.to ?? (await page.eval('window.sim.info().then((i) => i.totalKm)'));
       const kms = frameKms({
-        frames, fromKm: opts.from, toKm: opts.to, mode: opts.mode,
+        frames, fromKm: opts.from, toKm, mode: opts.mode,
         chipSecAtKm: (km) => chipSecAtKm(planLike, km),
         kmAtTime: (sec) => kmAtTime(planLike, sec),
       });
       frameCall = (i) => `window.sim.seek(${kms[i]}, { kmPerSec: ${kmPerVideoSec(kms, i, opts.fps)}, animTime: ${i / opts.fps} })`;
       kmOf = (i) => kms[i];
-      describe = `km ${opts.from} to ${opts.to}, mode ${opts.mode}, chip time ${fmtDuration(chipSecAtKm(planLike, opts.to) - chipSecAtKm(planLike, opts.from))}`;
+      describe = `km ${opts.from} to ${toKm}, mode ${opts.mode}, chip time ${fmtDuration(chipSecAtKm(planLike, toKm) - chipSecAtKm(planLike, opts.from))}`;
     }
     console.log(`recording ${frames} frames (${(frames / opts.fps).toFixed(1)} s at ${opts.fps} fps, ${opts.width}x${opts.height}), ${describe} -> ${opts.out}`);
 

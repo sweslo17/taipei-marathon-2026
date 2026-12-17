@@ -1261,5 +1261,11 @@
       "years": "2020",
       "confidence": "中"
     }
-  ]
+  ],
+  "keySectionId": "viaduct",
+  "band": {
+    "marks": [{ "km": 20.4, "tag": "環東起" }, { "km": 26.5, "tag": "環東終" }],
+    "shade": { "fromKm": 20.4, "toKm": 26.5, "label": "環東" },
+    "minimalKms": [10, 21.0975, 30, 40, 42.195]
+  }
 }

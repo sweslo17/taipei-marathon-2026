@@ -362,23 +362,13 @@
     },
     {
       "fromKm": 19.69,
-      "toKm": 19.95,
-      "road": "南京東路匝道（下橋）",
-      "headingDeg": 265,
-      "gradePct": 0,
-      "notes": "下匝道，接南京東路五段。20 km 水站在南京東路",
-      "flags": [
-        "turn"
-      ]
-    },
-    {
-      "fromKm": 19.95,
       "toKm": 21.0975,
-      "road": "南京東路五段到四段",
+      "road": "南京東路匝道、南京東路五段到四段",
       "headingDeg": 270,
       "gradePct": 0,
-      "notes": "最後直線約 1.15 km。全馬跑者在另一側車道",
+      "notes": "下南京東路匝道，接南京東路五段。最後直線約 1.4 km。20 km 水站在南京東路五段。全馬跑者在另一側車道",
       "flags": [
+        "turn",
         "fullMarathon"
       ]
     }
@@ -691,5 +681,29 @@
       "years": "2025",
       "confidence": "低"
     }
-  ]
+  ],
+  "keySectionId": "finish",
+  "band": {
+    "marks": [
+      {
+        "km": 18.81,
+        "tag": "上橋"
+      },
+      {
+        "km": 19.69,
+        "tag": "下橋"
+      }
+    ],
+    "shade": {
+      "fromKm": 18.81,
+      "toKm": 19.69,
+      "label": "麥帥一橋"
+    },
+    "minimalKms": [
+      5,
+      10,
+      15,
+      21.0975
+    ]
+  }
 }

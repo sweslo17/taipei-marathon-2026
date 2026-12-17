@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPack, packAt, densityAt, interp, hasPacers, WINDOW, MAX_LATERAL_M, rng, pacerGroup } from '../sim/core/pack.js';
 
+const TOTAL = 42.195;
 const pack = createPack(2026);
-const at = (km, targetSec = 12450) => packAt({ km, pack, targetSec });
+const at = (km, targetSec = 12450) => packAt({ km, pack, totalKm: TOTAL, targetSec });
 const count = (list, pool) => list.filter((r) => r.pool === pool).length;
 
 test('the pack is a pure function of km: same km, same runners', () => {
@@ -81,7 +82,7 @@ test('the pace group appears only when the target is within 3 minutes of 3:30:00
 });
 
 test('the pace group runs a few metres ahead of the viewer, with a tight group behind it', () => {
-  const group = pacerGroup(10);
+  const group = pacerGroup(10, TOTAL);
   const pacers = group.filter((g) => g.pool === 'pacer');
   assert.equal(pacers.length, 2);
   for (const p of pacers) {

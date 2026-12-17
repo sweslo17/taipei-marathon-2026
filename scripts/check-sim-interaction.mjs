@@ -490,6 +490,33 @@ try {
   await shot(page, 'finish-record.png');
   await page.close();
 
+  // ---------------- the half marathon: race switch, links, and a finish without a stadium ----------------
+  page = await open({ query: '&race=half' });
+  const halfSite = await page.eval(`(() => ({
+    title: document.title,
+    scrub: document.querySelector('[data-ctl="scrub-km"]')?.textContent ?? '',
+    opts: [...document.querySelectorAll('#hud .race-opt')].map((e) => ({ race: e.dataset.race, current: e.getAttribute('aria-current'), tag: e.tagName, href: e.getAttribute('href') })),
+    target: document.querySelector('#hud .hud-target')?.getAttribute('href'),
+  }))()`);
+  check('half: the title and the scrubber name the half marathon', /半馬/.test(halfSite.title) && /21\.0975/.test(halfSite.scrub), `${halfSite.title} | ${halfSite.scrub}`);
+  check('half: the race switch marks the half, links to the full marathon, and the target link keeps the race', halfSite.opts.length === 2 && halfSite.opts.find((o) => o.race === 'half')?.current === 'true' && halfSite.opts.find((o) => o.race === 'full')?.href === 'index.html?race=full' && /\?race=half#inputs$/.test(halfSite.target ?? ''), JSON.stringify(halfSite.opts));
+  await page.eval('window.sim.seek(21.0975, { animTime: 0.35 })');
+  await settle(page, 600);
+  const halfFin = await state(page);
+  const halfBanner = await page.eval(`document.querySelector('[data-hud="finish"]').textContent.replace(/\\s+/g, ' ').trim()`);
+  check('half: at the line the show starts and the banner has the half marathon times', halfFin.finishT !== null && halfFin.sparks > 0 && halfBanner.includes('1:40:00') && halfBanner.includes('1:43:00'), `${halfBanner}, ${halfFin.sparks} particles`);
+  await page.eval('window.sim.seek(20.95, { animTime: 0.35 })');
+  const halfTeaser = await state(page);
+  check('half: the small bursts start 195 m before the line, not at km 42', halfTeaser.finishT === null && halfTeaser.sparks > 0, `${halfTeaser.sparks} particles at km 20.95`);
+  await page.eval('window.sim.seek(12, { animTime: 0.35 })');
+  check('half: far from the line the sky is empty', (await state(page)).sparks === 0);
+  errsCheck(page, 'the half marathon page');
+  await page.close();
+  page = await open({ query: '&race=half', size: [390, 844] });
+  const phoneOpts = await page.eval(`(async () => { document.querySelector('[data-ctl="more"]').click(); await new Promise((r) => setTimeout(r, 300)); return [...document.querySelectorAll('[data-ctl="sheet"] .race-opt')].map((e) => e.getBoundingClientRect().height); })()`);
+  check('half: on a phone the race switch is in the sheet and each option is at least 44 px high', phoneOpts.length === 2 && phoneOpts.every((h) => h >= 44), phoneOpts.join(', '));
+  await page.close();
+
   // ---------------- record mode ignores the offset ----------------
   page = await open({ query: '&record=1' });
   await wheel(page, -500);

@@ -26,6 +26,9 @@ export const POI_WEIGHTS = {
 /** Small models (a house, a medical table) earn a shorter stop than a big landmark: the tour has to finish in time. */
 const MODEL_STOP_SCALE = { medical_post: 0.2, villa_white: 0.4, villa_tudor: 0.4, red_house: 0.45, gate_xiaonan: 0.5 };
 
+/** A climb named like this is a viaduct ramp (the full course); any other is a bridge. */
+const RAMP_NAME = /匝道|環東/;
+
 const poi = (kind, km, label, scale = 1) => ({ kind, km, label, weight: POI_WEIGHTS[kind].w * scale, sigmaKm: POI_WEIGHTS[kind].sigmaKm });
 
 /**
@@ -57,7 +60,7 @@ export function buildPois({ course, points = [], gelKms = [], landmarks = [], ch
   }
   for (const g of course.grades) {
     const mid = (g.fromKm + g.toKm) / 2;
-    if (g.gradePct >= 2) out.push(poi(g.fromKm > 20 ? 'ramp' : 'bridge', mid, g.name));
+    if (g.gradePct >= 2) out.push(poi(RAMP_NAME.test(g.name) ? 'ramp' : 'bridge', mid, g.name));
     else if (g.gradePct <= -2) out.push(poi('descent', mid, g.name));
   }
   for (const km of checkpointsKm) out.push(poi('checkpoint', km, `${km} 公里檢查點`));

@@ -28,7 +28,8 @@ test('free list: every bad input has an error text in Chinese that names the val
   assert.match(err('5km'), /「5km」不是數字/);
   assert.match(err('0'), /「0」要大於 0/);
   assert.match(err('0.0001'), /要大於 0/, 'rounds to 0');
-  assert.match(err('42.196'), /「42.196」超過全程 42.195 公里/);
+  assert.match(err('42.3'), /「42.3」超過全程 42.195 公里/);
+  assert.deepEqual(parseKmList('21.1', 21.0975).kms, [21.0975], 'up to 50 m past the finish means the finish');
   assert.match(err('100'), /超過全程/);
   const many = Array.from({ length: MAX_LIST_ITEMS + 1 }, (_, i) => (i + 1) / 2).join(',');
   assert.match(err(many), /最多 44 個/);

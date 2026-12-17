@@ -1,8 +1,17 @@
 // Block h: weather. Race-window hourly table, forecast time, temperature effect, rain gear.
 import { esc, num, signedPct, delta, badge, list, isNum, DASH } from '../format.js';
+import { weatherWindowOf } from '../../domain/weather-effect.js';
 
-const FROM = '05:00';
-const TO = '10:00';
+// The hourly table starts one hour before the race window (the time to get to the start) and ends with the window.
+const LEAD_HOURS = 1;
+
+const hourBefore = (clock, hours) => `${String(Math.max(0, Number(clock.slice(0, 2)) - hours)).padStart(2, '0')}${clock.slice(2)}`;
+
+/** [from, to] clock texts of the hourly table of a course. */
+function tableHours(course) {
+  const [from, to] = weatherWindowOf(course);
+  return [hourBefore(from, LEAD_HOURS), to];
+}
 
 const cell = (v, d = 0) => (isNum(v) ? esc(num(v, d)) : DASH);
 
@@ -40,7 +49,7 @@ function windNote(plan, params) {
   const thr = params.wind.thresholdMs.value;
   if (!isNum(windMs)) return `<p class="muted">風：<b>無資料</b>。</p>`;
   const used = windMs >= thr && isNum(windFromDeg);
-  return `<p class="muted">計畫使用的風：<span class="num">${esc(num(windMs, 1))} m/s</span>${isNum(windFromDeg) ? `，從 <span class="num">${esc(num(windFromDeg, 0))}°</span> 吹來` : ''}。${used ? '已加入環東與河濱的配速。' : `低於 ${esc(String(thr))} m/s，風沒有計入配速。`} ${badge(params.wind.dragShare.confidence)}</p>`;
+  return `<p class="muted">計畫使用的風：<span class="num">${esc(num(windMs, 1))} m/s</span>${isNum(windFromDeg) ? `，從 <span class="num">${esc(num(windFromDeg, 0))}°</span> 吹來` : ''}。${used ? '已依各路段的行進方向加入配速。' : `低於 ${esc(String(thr))} m/s，風沒有計入配速。`} ${badge(params.wind.dragShare.confidence)}</p>`;
 }
 
 function cwaLine(w) {
@@ -53,11 +62,12 @@ function cwaLine(w) {
 
 export function render(plan, fuel, data) {
   const w = data.weather;
-  const rows = (w?.hourly ?? []).filter((h) => h.time >= FROM && h.time <= TO);
+  const [from, to] = tableHours(data.course);
+  const rows = (w?.hourly ?? []).filter((h) => h.time >= from && h.time <= to);
   const table = rows.length
     ? `<div class="table-wrap" tabindex="0" role="region" aria-label="比賽時段逐時預報">
 <table class="tbl weather">
-  <caption>比賽時段逐時預報（${esc(w.race_date ?? '')}，起跑 ${esc(w.race_start_local ?? '')}）。雨量是前一小時的量。</caption>
+  <caption>比賽時段逐時預報（${esc(w.race_date ?? '')}，起跑 ${esc(data.course?.startClock ?? w.race_start_local ?? '')}）。雨量是前一小時的量。</caption>
   <thead><tr><th scope="col">時間</th><th scope="col">氣溫<span class="th-sub">°C</span></th><th scope="col">濕度<span class="th-sub">%</span></th><th scope="col">風速<span class="th-sub">km/h</span></th><th scope="col">風向<span class="th-sub">吹來</span></th><th scope="col">降雨<span class="th-sub">% / mm</span></th></tr></thead>
   <tbody>${rows.map(hourRow).join('')}</tbody>
 </table>

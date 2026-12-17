@@ -3,8 +3,8 @@
 //
 // URL parameters: target=h:mm:ss  view=chase|overview|low  km=<start km>  speed=<1|10|30|60|120>
 //                 mode=tour (variable speed tour; tourSec=<video seconds>)
+//                 race=half (the half marathon; default: the last race chosen, else the full marathon)
 //                 fade=0 (no distance fade: for comparing)  play=1 (start playing)  record=1 (no controls, for frame capture)  terrain=1 (hills and sky horizon from Mapterhorn; off by default, the coarse DEM steps the bridge decks)
-import { data } from '../src/data.js';
 import { createRoute } from './core/route-model.js';
 import { buildHeadingTable } from './core/heading.js';
 import { cameraFor, VIEWS, nextView, runnerScreenFraction } from './core/camera-rig.js';
@@ -12,7 +12,7 @@ import { offsetView, DEFAULT_OFFSET, isDefault } from './core/view-offset.js';
 import { lensShiftPadding } from './core/layout-math.js';
 import { buildEvents, activeEvents } from './core/events.js';
 import { buildHud, distanceText, finishSummary } from './core/hud-model.js';
-import { placeLandmarks, labelSet } from './core/landmarks.js';
+import { placeLandmarks, withFinishArch, labelSet } from './core/landmarks.js';
 import { cheerAt } from './core/crowd.js';
 import { buildCues, captionAt, FINISH_CAPTION } from './core/cues.js';
 import { buildPois, createTour, createTourPlayer, swingAt } from './core/tour.js';
@@ -26,11 +26,12 @@ import { buildMinimap } from './core/minimap.js';
 import { SECTION_COLORS, FALLBACK_SECTION_COLOR } from './core/palette.js';
 import { stepReveal, FADE_END } from './core/fade.js';
 import { MeshBuilder } from './core/mesh.js';
-import { createPack } from './core/pack.js';
+import { createPack, PACK_TABLES } from './core/pack.js';
 import { buildRunnerMesh } from './core/runner-scene.js';
 import { createCrowd, buildCrowdMesh } from './core/crowd-scene.js';
 import { fireworksAt, duskAt, hasEnded, FINISH_HOLD_SEC } from './core/fireworks.js';
-import { reachedFinish, finaleState, finaleCamera } from './core/finale.js';
+import { reachedFinish, finaleState, finaleCamera, showCentre } from './core/finale.js';
+import { pageTitle, faviconHref } from './core/page-text.js';
 import { createModelsLayer } from './models-layer.js';
 import { sectionAt } from '../src/domain/course.js';
 import { loadPlan } from './inputs.js';
@@ -46,7 +47,7 @@ import { captionDock, isCompact, minimapBox as minimapBoxFor, runnerInBand as ru
 import { createControls } from './controls.js';
 import { createCameraControl } from './camera-control.js';
 import { createMinimap } from './minimap.js';
-import { ROUTE_URL, LANDMARKS_URL, CHEER_URL, TOUR_DURATION_SEC, ROUTE_SMOOTH_M, BUILDING_CORRIDOR, TERRAIN_TILEJSON, TERRAIN_MAXZOOM, DEFAULT_SPEED, MAPLIBRE_VERSION } from './config.js';
+import { filesFor, TOUR_DURATION_SEC, ROUTE_SMOOTH_M, BUILDING_CORRIDOR, TERRAIN_TILEJSON, TERRAIN_MAXZOOM, DEFAULT_SPEED, MAPLIBRE_VERSION } from './config.js';
 
 const PHONE_CROWD_BUDGET = { full: 50, lite: 80, micro: 170 }; // people drawn per frame on a phone (a small screen shows less, and the upload is cheaper)
 const CALLOUT_MIN_WINDOW_KM = 0.3;
@@ -86,23 +87,29 @@ function corridorLine(route, nth) {
 }
 
 async function boot() {
-  const { course, strategy } = data;
   setStatus('載入路線與配速計畫…');
-  const { plan, fuel, notice, query } = loadPlan();
+  const { race, data, plan, fuel, notice, query } = loadPlan();
+  const { course, strategy } = data;
+  const files = filesFor(race);
+  document.title = pageTitle(race);
+  document.querySelector('link[rel="icon"]')?.setAttribute('href', faviconHref(course.distanceKm));
+  // The half marathon has no organizer gel station: drop that legend item.
+  const gelLegend = document.querySelector('[data-mm="gel-legend"]');
+  if (gelLegend) gelLegend.hidden = !course.aidStations.some((a) => a.gel);
   const [routeJson, landmarkList, cheerData] = await Promise.all([
-    fetchJson(ROUTE_URL, '路線'),
-    fetchJson(LANDMARKS_URL, '地標'),
-    fetchJson(CHEER_URL, '加油區'),
+    fetchJson(files.route, '路線'),
+    fetchJson(files.landmarks, '地標'),
+    fetchJson(files.cheer, '加油區'),
   ]);
   const route = createRoute(routeJson, { smoothM: ROUTE_SMOOTH_M });
   const headings = buildHeadingTable(route);
   const stationSpecs = buildStationSpecs(fuel.stations);
   const events = buildEvents(course, route, stationSpecs);
   const gelKms = new Set(fuel.stations.filter((s) => s.gel).map((s) => s.km));
-  const placed = placeLandmarks(landmarkList, route);
+  const placed = placeLandmarks(withFinishArch(landmarkList, route), route);
   const cheerSpots = cheerData.spots;
   const cues = buildCues({
-    strategy, course, fuel, plan, landmarks: placed, cheerSpots,
+    race, strategy, course, fuel, plan, landmarks: placed, cheerSpots,
     turnarounds: route.points.filter((p) => p.kind === 'turnaround' || p.kind === 'floodgate'),
   });
   const tour = createTour(
@@ -173,11 +180,13 @@ async function boot() {
   const statics = buildStatics({ route, placed, stations: fuel.stations });
   const crowd = createCrowd(route, cheerSpots);
   models.setStatics(statics);
-  // The finish: fireworks over the stadium. finishT = seconds since the runner reached the finish line (null before).
+  // The finish: fireworks over the stadium (full marathon) or over the road past the line (half marathon).
+  // finishT = seconds since the runner reached the finish line (null before).
   const totalKm = course.distanceKm;
-  const stadium = placed.find((l) => l.id === 'stadium');
   const finishLine = route.pointAt(totalKm);
-  const showOrigin = { lon: (stadium ?? finishLine).lon, lat: (stadium ?? finishLine).lat, alt: 0 };
+  const centre = showCentre(route, placed.find((l) => l.id === 'stadium'));
+  const showOrigin = { lon: centre.lon, lat: centre.lat, alt: 0 };
+  const packTables = PACK_TABLES[race];
   const finishInfo = finishSummary({ plan, course });
   let finishT = null;
   const RUN_STOP_SEC = 1.2; // the runners slow to a stop in this time after the line
@@ -189,7 +198,7 @@ async function boot() {
   let animTime = 0; // seconds of running animation: advances only while the viewer moves
 
   const hud = createHud(document.getElementById('hud'));
-  if (!record) mountSiteUi(document.getElementById('hud'), { targetSec: plan.targetSec, query }, document.querySelector('[data-ctl="sheet"]')); // the site bar: not in a recording
+  if (!record) mountSiteUi(document.getElementById('hud'), { targetSec: plan.targetSec, query, race }, document.querySelector('[data-ctl="sheet"]')); // the site bar: not in a recording
   hud.setNotice(notice);
   hud.onReplay(() => window.sim.replayShow());
   const captionsEl = document.getElementById('captions');
@@ -372,26 +381,26 @@ async function boot() {
     const eff = activeView();
     updatePadding(eff); // before the camera: the look-at point is placed inside the padded area
     const follow = cameraFor({ route, headings, km, view: eff, swingDeg: swingDeg + eff.yawDeg });
-    // Near the finish the camera tilts up, and after the line it swings around to look at the sky over the stadium
+    // Near the finish the camera tilts up, and after the line it swings around to look at the sky over the show
     // (unless the viewer steers or looks from above).
-    const finale = stadium && isDefault(offset) && eff.id !== 'overview' ? finaleState({ km, totalKm, finishT: sinceFinish }) : { lead: 0, show: 0 };
-    const sky = finaleCamera(follow, eff, finale, { finish: finishLine, stadium });
+    const finale = isDefault(offset) && eff.id !== 'overview' ? finaleState({ km, totalKm, finishT: sinceFinish }) : { lead: 0, show: 0 };
+    const sky = finaleCamera(follow, eff, finale, { finish: finishLine, centre });
     const rig = finale.lead > 0 || finale.show > 0 ? { ...follow, camera: sky.camera, target: sky.target } : follow;
     stage.setCamera(rig, { ...eff, fovDeg: sky.fovDeg });
     stage.setRunner(rig.runner, { beaconM: eff.beaconM, bodyless: true, hidden: !eff.beaconM });
     const origin = { lon: rig.runner.lon, lat: rig.runner.lat, alt: 0 };
     models.setFocus(origin.lon, origin.lat);
     runnerStats = buildRunnerMesh(runnerMesh, {
-      route, km, origin, camera: rig.camera, pack, targetSec: plan.targetSec, animTime, aidKms,
+      route, km, origin, camera: rig.camera, pack, tables: packTables, targetSec: plan.targetSec, animTime, aidKms,
       selfScale: eff.selfScale ?? 1, packScale: eff.packScale ?? 1, markerHeightM: eff.markerM ?? 0, halo: eff.halo !== false,
       motion: sinceFinish === null ? 1 : Math.max(0, 1 - sinceFinish / RUN_STOP_SEC),
     });
     // The cheering crowds go into the same mesh: as big as the runners, and no farther away than the map shows.
     crowdStats = buildCrowdMesh(runnerMesh, { crowd, origin, camera: rig.camera, km, scale: eff.packScale ?? 1, animTime, maxDistM: visibleM, budget: compactNow() ? PHONE_CROWD_BUDGET : undefined });
     models.setDynamic(origin, runnerMesh.toFloat32Array());
-    const sparks = fireworksAt({ km, finishT: sinceFinish });
+    const sparks = fireworksAt({ km, finishT: sinceFinish, totalKm });
     models.setSparks(showOrigin, sparks.data, sparks.count);
-    models.setDusk(duskAt({ km, finishT: sinceFinish }));
+    models.setDusk(duskAt({ km, finishT: sinceFinish, totalKm }));
     sparkCount = sparks.count;
     const hudModel = buildHud({ km, plan, fuel, course, strategy, deckM: rig.runner.deckM });
     hud.render(hudModel, activeEvents(events, km, { windowKm: calloutWindowKm(km) }));
@@ -552,6 +561,7 @@ async function boot() {
   }
 
   return {
+    race,
     seek,
     seekTour,
     tourSec: tour.durationSec,
@@ -601,7 +611,7 @@ window.sim = {
   profile: async () => (await readyApp).profile(),
   info: async () => {
     const a = await readyApp;
-    return { totalKm: a.totalKm, targetSec: a.targetSec, tourSec: a.tourSec, finishHoldSec: a.finishHoldSec, versions: a.versions, stage: a.stage.stats(), models: a.models.stats(), runners: a.runnerStats(), crowd: a.crowdStats(), visibleM: a.visibleM() };
+    return { race: a.race, totalKm: a.totalKm, targetSec: a.targetSec, tourSec: a.tourSec, finishHoldSec: a.finishHoldSec, versions: a.versions, stage: a.stage.stats(), models: a.models.stats(), runners: a.runnerStats(), crowd: a.crowdStats(), visibleM: a.visibleM() };
   },
   setView: async (id) => (await readyApp).setView(id),
   replayShow: async () => (await readyApp).replay(),

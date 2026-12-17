@@ -9,6 +9,7 @@ body.view-band .band-view { display: block; width: 100%; max-width: 980px; margi
 /* ---------- Screen-only toolbar ---------- */
 .band-toolbar { margin-bottom: 10px; }
 .band-toolbar h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
+.band-race { display: inline-block; margin-left: 10px; padding: 1px 12px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.8125rem; font-weight: 700; vertical-align: middle; }
 .band-toolbar p { margin: 0 0 0.6em; }
 .band-wrist { max-width: 16rem; margin: 10px 0; }
 .band-actions { display: flex; gap: 10px; margin-top: 10px; }

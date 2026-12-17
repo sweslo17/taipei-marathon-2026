@@ -18,10 +18,16 @@ const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : nu
  * windFromDeg is a vector mean (meteorological: direction the wind comes FROM).
  * Null fields are skipped. Returns nulls when nothing is usable.
  */
-/** raceWindow over the hours of one race (course.weatherWindow, ["06:00", "10:00"] when missing). */
-export const courseWindow = (weather, course) => raceWindow(weather, ...(course?.weatherWindow ?? []));
+/** The hours of the race window when a course gives none (the full marathon: 06:00 to 10:00). */
+export const DEFAULT_WEATHER_WINDOW = ['06:00', '10:00'];
 
-export function raceWindow(weather, fromTime = '06:00', toTime = '10:00') {
+/** The race-window hours of a course: course.weatherWindow, or DEFAULT_WEATHER_WINDOW. */
+export const weatherWindowOf = (course) => (course?.weatherWindow?.length === 2 ? course.weatherWindow : DEFAULT_WEATHER_WINDOW);
+
+/** raceWindow over the hours of one race. */
+export const courseWindow = (weather, course) => raceWindow(weather, ...weatherWindowOf(course));
+
+export function raceWindow(weather, fromTime = DEFAULT_WEATHER_WINDOW[0], toTime = DEFAULT_WEATHER_WINDOW[1]) {
   const rows = (weather?.hourly ?? []).filter((h) => h.time >= fromTime && h.time <= toTime);
   const tempC = mean(rows.map((h) => h.temp_c).filter(isNum));
   const windRows = rows.filter((h) => isNum(h.wind_kmh));

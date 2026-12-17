@@ -45,6 +45,15 @@ export function km(n) {
   return String(Number(n.toFixed(3)));
 }
 
+// The half marathon distance. A halfway point at this distance is called 半馬, any other halfway point 半程.
+const HALF_MARATHON_KM = 21.0975;
+
+/** The name of the halfway point of a race of totalKm: "半馬 21.1 km" in the full marathon, "半程 10.5 km" in the half. */
+export function halfwayLabel(totalKm) {
+  const mid = totalKm / 2;
+  return `${Math.abs(mid - HALF_MARATHON_KM) < 0.01 ? '半馬' : '半程'} ${num(mid, 1)} km`;
+}
+
 /** "a~b" range text from a two-number array, or a dash. */
 export const range = (r, digits = 0) =>
   Array.isArray(r) && r.length === 2 && r.every(isNum) ? `${num(r[0], digits)}~${num(r[1], digits)}` : DASH;

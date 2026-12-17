@@ -27,6 +27,9 @@ test('race: the URL wins, then the saved race, then the full marathon', () => {
   assert.equal(pickRace({ search: '?race=full', storedRace: 'half' }), 'full');
   assert.equal(pickRace({ search: '', storedRace: 'half' }), 'half');
   assert.equal(pickRace({ search: '?race=ultra', storedRace: 'nope' }), 'full');
+  // A shared full link (inputs, no race) opens the full marathon, also after the runner last chose the half.
+  assert.equal(pickRace({ search: '?t=3%3A00%3A00', storedRace: 'half' }), 'full');
+  assert.equal(pickRace({ search: '?race=ultra&t=1', storedRace: 'half' }), 'full');
   assert.equal(raceInQuery('t=3:30:00'), null);
 });
 

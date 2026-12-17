@@ -36,7 +36,7 @@ function buildSvg(L, plan, fuel, course) {
   course.sections.forEach((s, i) => {
     const x0 = x(s.fromKm);
     const x1 = x(s.toKm);
-    push(`<rect class="sec sec-${i % 2 ? 'odd' : 'even'}${s.id === 'viaduct' ? ' sec-key' : ''}" x="${x0}" y="${shadeTop}" width="${f1(x1 - x0)}" height="${shadeBot - shadeTop}"/>`);
+    push(`<rect class="sec sec-${i % 2 ? 'odd' : 'even'}${s.id === course.keySectionId ? ' sec-key' : ''}" x="${x0}" y="${shadeTop}" width="${f1(x1 - x0)}" height="${shadeBot - shadeTop}"/>`);
     const label = L.names && s.name.length * L.fs <= x1 - x0 - 6 ? `${i + 1} ${s.name}` : String(i + 1);
     push(`<text class="sec-label" x="${f1((x0 + x1) / 2)}" y="${secTop + L.secH - 6}" text-anchor="middle">${esc(label)}</text>`);
   });

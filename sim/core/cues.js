@@ -93,8 +93,9 @@ const sideText = (lm) => (lm.distM > 300 ? `${lm.side === 'left' ? '左' : '右'
  * @param {Array} [p.landmarks] placed landmarks; only those with a model become cues
  * @param {Array} [p.cheerSpots]
  * @param {Array} [p.turnarounds] route points of kind turnaround or floodgate ({ km, kind, name })
+ * @param {string} [p.race] 'full' (default) or 'half': picks the curated short wording of the prose notes (cue-short.js)
  */
-export function buildCues({ strategy, course, fuel, plan, landmarks = [], cheerSpots = [], turnarounds = [] }) {
+export function buildCues({ strategy, course, fuel, plan, landmarks = [], cheerSpots = [], turnarounds = [], race }) {
   const cues = strategyCues(strategy, course);
   const strategyAt = (km, tol) => cues.some((c) => c.kind === 'strategy' && Math.abs(c.km - km) <= tol);
 
@@ -131,7 +132,7 @@ export function buildCues({ strategy, course, fuel, plan, landmarks = [], cheerS
   }
   for (const s of cheerSpots) cues.push(cue('cheer', s.fromKm, Math.min(s.toKm, s.fromKm + 0.8), `加油區：${s.name}`, { cheerId: s.id }));
 
-  for (const c of cues) Object.assign(c, phoneForm(c)); // short, brief, tone, icon: the phone caption band reads these
+  for (const c of cues) Object.assign(c, phoneForm(c, race)); // short, brief, tone, icon: the phone caption band reads these
   return cues.sort((a, b) => a.km - b.km || a.priority - b.priority);
 }
 

@@ -19,9 +19,16 @@ export function raceInQuery(search = '') {
   return isRace(id) ? id : null;
 }
 
-/** The race to show: the URL first, then the last race the runner chose, then the full marathon. */
+/**
+ * The race to show: the race the URL names, then the last race the runner chose, then the full marathon.
+ * A URL with parameters but no race is a full marathon link (full links leave the race out, and every link from
+ * before the half marathon has no race). So it opens the full marathon, also for a runner who last chose the half.
+ */
 export function pickRace({ search = '', storedRace = null } = {}) {
-  return raceInQuery(search) ?? (isRace(storedRace) ? storedRace : DEFAULT_RACE);
+  const named = raceInQuery(search);
+  if (named) return named;
+  if (new URLSearchParams(String(search).replace(/^\?/, '')).size > 0) return DEFAULT_RACE;
+  return isRace(storedRace) ? storedRace : DEFAULT_RACE;
 }
 
 /** A query with the race in it. The full marathon is the default, so it is left out: old links stay as they were. */

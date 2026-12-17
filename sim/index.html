@@ -70,7 +70,7 @@
     <span class="mm-caret" aria-hidden="true"></span>
   </button>
   <canvas class="mm-canvas" data-mm="canvas" role="img" aria-label="全程路線，北方在上。點一下路線跳到那一公里"></canvas>
-  <p class="mm-legend" data-mm="legend"><i class="mm-dot"></i>水站<i class="mm-dot gel"></i>補給膠站<span class="mm-hint">點路線跳過去</span></p>
+  <p class="mm-legend" data-mm="legend"><i class="mm-dot"></i>水站<span data-mm="gel-legend"><i class="mm-dot gel"></i>補給膠站</span><span class="mm-hint">點路線跳過去</span></p>
 </aside>
 
 <div id="labels" class="labels" aria-hidden="true"></div>
@@ -105,7 +105,7 @@
   <div class="sheet" data-ctl="sheet">
   <div class="row row-scrub">
     <input type="range" data-ctl="scrub" aria-label="路線位置（公里）">
-    <span class="scrub-km" data-ctl="scrub-km">0.0 / 42.195 公里</span>
+    <span class="scrub-km" data-ctl="scrub-km">0.0 公里</span>
     <button type="button" class="reset-view" data-ctl="reset-view" title="回到預設視角（在地圖上連按兩下也可以）。滾輪縮放，拖曳旋轉" disabled>重設視角</button>
   </div>
   <div class="row row-jumps" data-ctl="jumps" role="group" aria-label="跳到路段"></div>

@@ -1,12 +1,16 @@
 // Colours used by the 3D scene and the HUD legend. Plain data.
 
-/** Ribbon colour by section id (course.json sections). */
+/**
+ * Ribbon colour by section id (the sections of data/course.json and data/half/course.json). A section id that both races
+ * use (city, north, finish) has the same colour in both. dazhi is the half marathon's own section.
+ */
 export const SECTION_COLORS = {
   city: '#2563eb',
   north: '#15a34a',
   viaduct: '#ea580c',
   river: '#7c3aed',
   finish: '#db2777',
+  dazhi: '#0891b2',
 };
 
 export const FALLBACK_SECTION_COLOR = '#2563eb';

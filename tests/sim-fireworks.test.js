@@ -1,19 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  fireworksAt, hasEnded, teaserAge, sparkAt, duskAt, DUSK_MAX, PARTICLE_FLOATS, MAX_PARTICLES, SHOW_SHELLS, SHOW_END_SEC, FINISH_HOLD_SEC, TEASER, TEASER_SHELLS,
+  fireworksAt, hasEnded, teaserAge, teaserFromKm, sparkAt, duskAt, DUSK_MAX, PARTICLE_FLOATS, MAX_PARTICLES, SHOW_SHELLS, SHOW_END_SEC, FINISH_HOLD_SEC, TEASER, TEASER_SHELLS,
 } from '../sim/core/fireworks.js';
 
 const TOTAL = 42.195;
 const snap = (p) => Array.from(p.data);
-const sky = (finishT, km = TOTAL) => fireworksAt({ km, finishT });
+const sky = (finishT, km = TOTAL) => fireworksAt({ km, finishT, totalKm: TOTAL });
 
 test('before the teaser there is nothing in the sky', () => {
   for (const km of [0, 10, 41.9, 41.999]) assert.equal(sky(null, km).count, 0, `km ${km}`);
 });
 
 test('the teaser: a few small bursts while the runner enters the stadium, and only as far as the line', () => {
-  assert.ok(TEASER.fromKm === 42.0 && TEASER.toKm === TOTAL);
+  assert.ok(TEASER.leadKm === 0.195 && teaserFromKm(TOTAL) === 42.0, 'the full marathon teaser is as it was: from km 42.0 to the line');
   assert.ok(TEASER_SHELLS.length >= 3 && TEASER_SHELLS.length <= 6);
   const counts = [42.0, 42.05, 42.1, 42.15, 42.19].map((km) => sky(null, km).count);
   assert.ok(counts.some((c) => c > 0), `some teaser: ${counts}`);
@@ -25,7 +25,7 @@ test('the teaser: a few small bursts while the runner enters the stadium, and on
 
 test('the teaser follows the km, not a clock: the same km gives the same sky', () => {
   assert.deepEqual(snap(sky(null, 42.12)), snap(sky(null, 42.12)));
-  assert.ok(teaserAge(42.1, 0.38) > teaserAge(42.05, 0.38));
+  assert.ok(teaserAge(42.1, 0.38, null, TOTAL) > teaserAge(42.05, 0.38, null, TOTAL));
 });
 
 test('the show is long enough and lasts about eight to ten seconds of bursts, then it ends', () => {
@@ -112,13 +112,13 @@ test('the show can be played again: the same clock from zero gives the same firs
 });
 
 test('the scene darkens for the show, lightly before the line and fully during it, and it is daylight again at the end', () => {
-  assert.equal(duskAt({ km: 30, finishT: null }), 0);
-  assert.equal(duskAt({ km: 41.99, finishT: null }), 0);
-  const before = duskAt({ km: TOTAL, finishT: null });
+  assert.equal(duskAt({ km: 30, finishT: null, totalKm: TOTAL }), 0);
+  assert.equal(duskAt({ km: 41.99, finishT: null, totalKm: TOTAL }), 0);
+  const before = duskAt({ km: TOTAL, finishT: null, totalKm: TOTAL });
   assert.ok(before > 0.1 && before < DUSK_MAX, `at the line ${before}`);
-  assert.ok(Math.abs(duskAt({ km: TOTAL, finishT: 0 }) - before) < 1e-9, 'no jump at the line');
-  assert.ok(Math.abs(duskAt({ km: TOTAL, finishT: 4 }) - DUSK_MAX) < 1e-9, 'full dusk in the middle of the show');
-  assert.ok(duskAt({ km: TOTAL, finishT: FINISH_HOLD_SEC }) < 0.05, 'the video ends in daylight');
-  assert.equal(duskAt({ km: TOTAL, finishT: SHOW_END_SEC + 2 }), 0);
-  for (let t = 0; t < 1.4; t += 0.1) assert.ok(duskAt({ km: TOTAL, finishT: t + 0.1 }) >= duskAt({ km: TOTAL, finishT: t }) - 1e-12, 'it deepens without a step');
+  assert.ok(Math.abs(duskAt({ km: TOTAL, finishT: 0, totalKm: TOTAL }) - before) < 1e-9, 'no jump at the line');
+  assert.ok(Math.abs(duskAt({ km: TOTAL, finishT: 4, totalKm: TOTAL }) - DUSK_MAX) < 1e-9, 'full dusk in the middle of the show');
+  assert.ok(duskAt({ km: TOTAL, finishT: FINISH_HOLD_SEC, totalKm: TOTAL }) < 0.05, 'the video ends in daylight');
+  assert.equal(duskAt({ km: TOTAL, finishT: SHOW_END_SEC + 2, totalKm: TOTAL }), 0);
+  for (let t = 0; t < 1.4; t += 0.1) assert.ok(duskAt({ km: TOTAL, finishT: t + 0.1, totalKm: TOTAL }) >= duskAt({ km: TOTAL, finishT: t, totalKm: TOTAL }) - 1e-12, 'it deepens without a step');
 });

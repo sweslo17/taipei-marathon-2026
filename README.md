@@ -1,6 +1,6 @@
 # 2026 臺北馬拉松：配速與策略、3D 試跑
 
-跑者自製的賽前工具，給 2026-12-20 的臺北馬拉松全馬。輸入目標完賽時間，得到逐公里配速、分段策略、補給時程和可列印的配速手環。再用同一份計畫在 3D 地圖上跑一遍全程。
+跑者自製的賽前工具，給 2026-12-20 的臺北馬拉松全馬和半馬。輸入目標完賽時間，得到逐公里配速、分段策略、補給時程和可列印的配速手環。再用同一份計畫在 3D 地圖上跑一遍全程。兩個頁面上方都有「全馬｜半馬」切換鈕。
 
 **線上版本：<https://sweslo17.github.io/taipei-marathon-2026/>**
 
@@ -8,14 +8,15 @@
 
 ## 內容
 
-網站有兩個頁面，共用同一份輸入。
+網站有兩個頁面，共用同一份輸入。每個頁面都可以切換全馬和半馬。
 
 | 頁面 | 網址 | 內容 |
 |---|---|---|
 | 配速與策略 | `index.html` | 輸入、摘要、逐公里配速、五個路段的策略、補給、意外狀況、天氣、賽前時程、資料來源，以及配速手環（三種現成版型加自訂，可列印） |
 | 3D 試跑 | `sim/index.html` | 沿著賽道在 3D 地圖上跑一遍：路況提醒、水站、加油區、小地圖，可從任一公里開始 |
 
-- 輸入存在瀏覽器（localStorage 鍵 `taipei-marathon-2026:inputs:v1`）和網址上，兩個頁面讀同一份。換頁時網址會帶著目前的輸入，所以瀏覽器擋掉儲存時也一樣。
+- 組別由網址參數 `race=half` 決定。沒有參數時用瀏覽器記住的上一個組別（`taipei-marathon-2026:race:v1`），再沒有就是全馬。全馬不寫進網址。
+- 輸入存在瀏覽器和網址上，兩個頁面讀同一份。每個組別各自保存：全馬 `taipei-marathon-2026:inputs:v1`，半馬 `taipei-marathon-2026:inputs:half:v1`。換頁時網址會帶著目前的輸入，所以瀏覽器擋掉儲存時也一樣。
 - 3D 頁面接受 `?km=20.4`（起點公里）、`?view=chase|overview|low`（視角）、`?target=3:27:30`、`?speed=`、`?mode=tour`、`?play=1`。
 - 手環列印：在「配速與策略」頁按「列印手環」。
 - 手環的版型和自訂設定也存在網址上：`style`、`style2`（`key-points`、`every-km`、`minimal`、`custom`）、`wrist`（手腕圍 mm），以及自訂版的 `rows`（`km`、`5k`、`key`、`gel`、`list`）、`list`（公里清單，用 `_` 隔開）、`cols`（欄位字母 `k`、`a`、`b`、`p`、`g`、`n`）、`bw`（`28` 或 `40` mm）。不認得的值會改用預設值。
@@ -43,7 +44,8 @@ dist/
   sim/index.html      3D 頁面
   sim/sim.js          3D 頁面的全部程式和資料（打包成一支）
   sim/sim.css
-  data/*.json         3D 頁面執行時讀取的路線、地標、加油區
+  data/*.json         3D 頁面執行時讀取的路線、地標、加油區（全馬）
+  data/half/*.json    同上（半馬）
   articles/0N.html    三篇文章的貼上頁面（貼到 Medium 用），和 articles/index.html
   articles/images/    文章用的 PNG 圖片（只有 PNG）
   404.html, .nojekyll
@@ -80,13 +82,14 @@ node scripts/check-sim-interaction.mjs                   # 3D 頁面的互動檢
 
 ```
 data/        賽道、補給站、參數（附來源與信心度）、策略文字、天氣、3D 用的路線
+data/half/   半馬的賽道、路線、策略、應變表，和與全馬不同的參數
 src/domain/  配速模型、補給模型、輸入規格（純函式，沒有 DOM）
 src/views/   頁面區塊和手環版型（只負責格式，不算配速）
 src/         組裝入口 main.js、網站地圖 site.js、儲存 persist.js
 sim/         3D 頁面。sim/core 是純函式，其餘是瀏覽器程式
 scripts/     建置、伺服器、錄影、路線產生
 tests/       node --test
-research/    研究筆記（配速科學、賽道、跑者賽記、天氣、補給、手環）
+research/    研究筆記（配速科學、賽道、跑者賽記、天氣、補給、手環、半馬）
 articles/    系列文章原稿
 docs/        計畫與設計文件
 ```

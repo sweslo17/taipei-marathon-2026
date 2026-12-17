@@ -1,6 +1,6 @@
 // One labelled text input with unit, help and an inline error slot. Shared by the page form
 // and the wristband toolbar (which repeats the wrist field). Formatting only.
-import { esc } from './format.js';
+import { esc, km } from './format.js';
 import { formatTime } from '../domain/time.js';
 
 // Labels, units and help for each schema field key.
@@ -21,15 +21,28 @@ export const FIELD_LABELS = {
 };
 
 /**
+ * Help text that depends on the race, built from params.json. A field without such help gives ''.
+ * carbPerHour: what an empty field means (the fuel model's own rule, with the gel rhythm and window of the race).
+ */
+export function fieldHelp(f, params) {
+  const F = params?.fueling;
+  if (f.key !== 'carbPerHour' || !F) return '';
+  const [lo, hi] = F.carbPerHour.range;
+  const [from, to] = F.gelWindowKm.value;
+  return `留空時照研究建議（${lo}~${hi} g/h）：能量膠每 ${F.gelEveryKm.value} km 一包，在 ${km(from)}~${km(to)} km 之間，碳水低於 ${lo} g/h 才多加。`;
+}
+
+/**
  * Field HTML. `prefix` keeps element ids unique when a field appears twice (form: "f", toolbar: "band").
  * Both copies use the same name, so one change handler serves both.
+ * help: a help text that replaces the fixed one (see fieldHelp). fallbackHelp: used when there is no other help.
  */
-export function renderField(f, value, { prefix = 'f', fallbackHelp = '' } = {}) {
+export function renderField(f, value, { prefix = 'f', fallbackHelp = '', help = '' } = {}) {
   const L = FIELD_LABELS[f.key];
   const label = f.label ?? L.label;
   const placeholder = f.forecast && f.default === '' ? '無預報，可手動輸入' : f.kind === 'time' ? 'h:mm:ss' : '';
   const range = f.key === 'targetTime' ? `範圍 ${formatTime(f.min)}~${formatTime(f.max)}` : '';
-  const helpText = L.help || range || fallbackHelp;
+  const helpText = help || L.help || range || fallbackHelp;
   return `<div class="field" data-field="${esc(f.key)}">
   <label for="${prefix}-${esc(f.key)}">${esc(label)}</label>
   <div class="control">

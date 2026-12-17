@@ -3,6 +3,7 @@
 import { SPEEDS, nextSpeed } from './core/playback.js';
 import { VIEWS } from './core/camera-rig.js';
 import { SECTION_COLORS, FALLBACK_SECTION_COLOR } from './core/palette.js';
+import { scrubText } from './core/hud-model.js';
 
 const RUN_KEYS = new Set(['ArrowUp', ' ', 'Spacebar']);
 const isTyping = (t) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.type !== 'range');
@@ -31,6 +32,7 @@ export function createControls(root, { sections, totalKm, on }) {
   scrub.min = '0';
   scrub.max = String(totalKm);
   scrub.step = '0.005';
+  q('[data-ctl="scrub-km"]').textContent = scrubText(0, totalKm); // the length of the course is the race's, not the page's
 
   const button = (text, attrs = {}) => {
     const b = document.createElement('button');
@@ -117,7 +119,7 @@ export function createControls(root, { sections, totalKm, on }) {
       viewLabel.textContent = VIEWS[s.view]?.label ?? '';
       resetBtn.disabled = !s.offsetActive;
       scrub.value = String(s.km);
-      q('[data-ctl="scrub-km"]').textContent = `${s.km.toFixed(1)} / ${totalKm} 公里`;
+      q('[data-ctl="scrub-km"]').textContent = scrubText(s.km, totalKm);
     },
   };
 }
