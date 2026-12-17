@@ -49,7 +49,6 @@ function resolveInputs(inputs, params, weather) {
     windMs: pick('windMs'),
     windFromDeg: pick('windFromDeg'),
     baselineTempC: inputs.baselineTempC ?? params.temperature.baselineTempC.value,
-    carbPerHour: inputs.carbPerHour ?? params.fueling.carbPerHour.value,
     gelCarbG: inputs.gelCarbG ?? params.fueling.gelCarbG.value,
   };
 }

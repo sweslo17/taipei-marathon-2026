@@ -142,12 +142,14 @@ test('key-points: 12 rows at the key marks, times from the plan, each gel km sho
   }
 });
 
-test('key-points: the gel rows of 3:27:30 carry the planned gel km (5, 10, 12.5, 17.5, 22.5, 25, 30, 32.5, 37.5)', () => {
+test('key-points: the gel rows of 3:27:30 carry the planned gel km (5, 10, 15, 20, 25, 30, 35)', () => {
   const ctx = makeCtx(12450);
   const layout = getStyle('key-points').layout(ctx);
   const gelKm = rowsOfPreset('key-points', ctx).flatMap((r) => r.gelKm);
-  assert.deepEqual(gelKm, [5, 10, 12.5, 17.5, 22.5, 25, 30, 32.5, 37.5]);
-  assert.ok(stringsOf(layout, 'label').includes('10·12.5'), 'two gels on one row are listed together');
+  assert.deepEqual(gelKm, [5, 10, 15, 20, 25, 30, 35]);
+  assert.ok(!stringsOf(layout, 'label').some((t) => t.includes('·')), 'the 5 km rhythm puts one gel on each row');
+  const slow = getStyle('key-points').layout(makeCtx(16200));
+  assert.ok(stringsOf(slow, 'label').includes('5·7.5'), 'two gels on one row (4:30 fill gel) are listed together');
 });
 
 test('key-points: the time stays 17-18 pt from a 150 mm wrist up', () => {

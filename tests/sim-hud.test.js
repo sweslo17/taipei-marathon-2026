@@ -64,13 +64,15 @@ test('HUD on the viaduct: section, road, slower pace, gradient, deck height and 
 
 test('HUD gel flag follows the fuel plan, not the official gel stations', () => {
   assert.equal(hud(19.2).nextAid.km, 20);
-  assert.equal(hud(19.2).nextAid.gel, false, 'official gel at 20 km, but the plan skips it');
-  assert.equal(hud(19.2).nextAid.text, '不吃膠，喝運動飲料');
+  assert.equal(hud(19.2).nextAid.gel, true, 'the plan gel at 20 km is also an official gel station');
+  assert.equal(hud(19.2).nextAid.text, '吃能量膠＋喝水');
   assert.equal(hud(19.2).nextAid.officialGel, true);
   assert.match(hud(19.2).nextAid.itemsText, /大會能量膠/);
   assert.equal(hud(24).nextAid.officialGel, false, 'no official gel at 25 km');
+  assert.equal(hud(24).nextAid.gel, true, 'the plan eats a gel at 25 km all the same');
   assert.equal(hud(21).nextAid.km, 22.5);
-  assert.equal(hud(21).nextAid.gel, true);
+  assert.equal(hud(21).nextAid.gel, false);
+  assert.equal(hud(21).nextAid.text, '不吃膠，喝運動飲料');
   for (const s of fuel.stations) assert.equal(hud(s.km - 0.5).nextAid.gel, s.gel, `station ${s.km}`);
 });
 

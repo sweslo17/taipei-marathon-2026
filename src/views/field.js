@@ -14,7 +14,7 @@ export const FIELD_LABELS = {
   weightKg: { label: '體重', unit: 'kg', help: '' },
   halfTime: { label: '半馬成績', unit: 'h:mm:ss', help: '' },
   weeklyKm: { label: '週跑量', unit: 'km', help: '' },
-  carbPerHour: { label: '碳水目標', unit: 'g/h', help: '研究建議 50~60' },
+  carbPerHour: { label: '碳水目標', unit: 'g/h', help: '能量膠加運動飲料。留空就每 5 km 一包膠，低於 50 g/h 才加膠。研究建議 50~60' },
   gelCarbG: { label: '每包能量膠碳水', unit: 'g', help: '' },
   wristMm: { label: '手腕圍', unit: 'mm', help: '用紙條繞手腕一圈量，戴手錶的另一隻手' },
 };

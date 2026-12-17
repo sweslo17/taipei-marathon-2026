@@ -90,11 +90,14 @@ for (const r of runs) {
 }
 
 // 5. Gels
-p('## 5. 能量膠（55 g/h，每包 22 g）');
+p('## 5. 能量膠（每 5 km 一包，每包 22 g，未吃膠的水站喝運動飲料，低於 50 g/h 才加膠）');
 p();
 table(
-  ['目標', '包數', '實際 g/h', '吃膠的水站（km）'],
-  runs.map((r) => [r.t.label, r.fuel.gelCount, r.fuel.carbPerHourActual.toFixed(1), r.fuel.gelKm.map(km).join('、')])
+  ['目標', '包數', '膠 g/h', '運動飲料 g/h（估計）', '合計 g/h', '吃膠的水站（km）', '加膠（km）'],
+  runs.map((r) => [
+    r.t.label, r.fuel.gelCount, r.fuel.carbFromGelsPerHour.toFixed(1), r.fuel.carbFromDrinkPerHour.toFixed(1),
+    r.fuel.carbPerHourActual.toFixed(1), r.fuel.gelKm.map(km).join('、'), r.fuel.fillKm.map(km).join('、') || '—',
+  ])
 );
 
 // 6. Key km for the main target
@@ -153,7 +156,12 @@ for (const r of runs) {
     watchPace: formatPace(r.plan.avgPaceSec / r.plan.watchFactor),
     sections: r.plan.sections.map((s) => ({ id: s.id, pace: formatPace(s.avgPaceSec), deltaSec: +s.deltaVsAvgSec.toFixed(1) })),
     halves: { first: formatTime(r.plan.halves.firstSec), second: formatTime(r.plan.halves.secondSec) },
-    gels: { count: r.fuel.gelCount, km: r.fuel.gelKm, gPerHour: +r.fuel.carbPerHourActual.toFixed(1) },
+    gels: {
+      count: r.fuel.gelCount, km: r.fuel.gelKm, fillKm: r.fuel.fillKm,
+      gPerHour: +r.fuel.carbPerHourActual.toFixed(1),
+      gelGPerHour: +r.fuel.carbFromGelsPerHour.toFixed(1),
+      drinkGPerHour: +r.fuel.carbFromDrinkPerHour.toFixed(1),
+    },
   };
 }
 writeOut(path.join(TOOLS_DIR, 'plan-numbers.json'), `${JSON.stringify(json, null, 2)}\n`);

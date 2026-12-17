@@ -123,13 +123,23 @@ test('fueling: station rows, gel marks and totals follow the fuel plan', () => {
   for (const s of fuel.stations) assert.ok(html.includes(s.clockTime) && html.includes(esc(s.place)), String(s.km));
   assert.ok(html.includes('204'), 'caffeine total for 68 kg');
   assert.doesNotMatch(html, /請輸入體重/);
+  const split = `膠 ${Math.round(fuel.carbFromGelsPerHour)} g＋運動飲料約 ${Math.round(fuel.carbFromDrinkPerHour)} g（飲料是估計值）。目標 50～60 g/h`;
+  assert.ok(html.includes(split), 'the carb total shows gels and sports drink apart');
+});
+
+test('fueling: an own carb target and its fill gels are named', () => {
+  const { plan, fuel, data } = make({ carbPerHour: 60 });
+  const html = renderFueling(plan, fuel, data);
+  assert.ok(fuel.fillKm.length > 0);
+  assert.ok(html.includes('目標 60 g/h'));
+  assert.ok(html.includes(`另在 ${fuel.fillKm.map(String).join('、')} km 加膠`));
 });
 
 test('fueling: missing weight shows 請輸入體重 for exactly the three weight-based totals', () => {
   const { plan, fuel, data } = make();
   const html = renderFueling(plan, fuel, data);
   assert.equal(count(html, /class="need">請輸入體重/g), 3);
-  assert.equal(count(html, /class="gel-yes"/g), 9);
+  assert.equal(count(html, /class="gel-yes"/g), 7);
   assert.ok(html.includes('400~600') && html.includes('300~600'));
   assert.doesNotMatch(html, BAD);
 });

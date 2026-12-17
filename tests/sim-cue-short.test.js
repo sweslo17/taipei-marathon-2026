@@ -87,7 +87,7 @@ test('the urgent cues are the gel, the climbs, the sharp turns and the decision 
   assert.deepEqual([at(26.8).tone, at(26.8).icon], ['urgent', 'turn']);
   assert.deepEqual([at(30, 'strategy').tone, at(30, 'strategy').icon], ['urgent', 'decision']);
   assert.deepEqual([at(37.3, 'strategy').tone, at(37.3, 'strategy').icon], ['urgent', 'turn']);
-  assert.deepEqual([at(37.5, 'strategy').tone, at(37.5, 'strategy').icon], ['urgent', 'gel']);
+  assert.deepEqual([at(35, 'strategy').tone, at(35, 'strategy').icon], ['urgent', 'gel']);
   assert.deepEqual([at(41.2, 'final').tone, at(41.2, 'final').icon], ['urgent', 'flag']);
   assert.equal(at(26.0, 'strategy').tone, 'info', 'a descent is not urgent');
   assert.equal(at(26.0, 'strategy').icon, 'down');

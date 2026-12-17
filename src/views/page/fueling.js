@@ -40,14 +40,21 @@ function total(label, value, conf, sub = '') {
   return `<div class="total"><span class="stat-label">${esc(label)}</span><span class="stat-value num">${value}</span>${sub ? `<span class="stat-sub">${sub}</span>` : ''}${badge(conf)}</div>`;
 }
 
+/** "膠 44 g＋運動飲料約 14 g（飲料是估計值）。目標 50～60 g/h". */
+export function carbSplit(fuel, F) {
+  const g = (x) => (isNum(x) ? String(Math.round(x)) : '—');
+  const target = fuel.carbTargetIsDefault ? `${F.carbPerHour.range[0]}～${F.carbPerHour.range[1]}` : String(fuel.carbTargetPerHour);
+  const fill = fuel.fillKm?.length ? `。碳水不夠，另在 ${fuel.fillKm.map(km).join('、')} km 加膠` : '';
+  return `膠 ${g(fuel.carbFromGelsPerHour)} g＋運動飲料約 ${g(fuel.carbFromDrinkPerHour)} g（飲料是估計值）。目標 ${target} g/h${fill}`;
+}
+
 export function render(plan, fuel, data) {
   const F = data.params.fueling;
-  const target = plan.inputs.carbPerHour;
   const gels = fuel.gelKm.map(km).join('、');
   const caf = fuel.caffeineMg;
   const totals = [
-    total('能量膠', `${esc(String(fuel.gelCount))}<small> 包</small>`, F.gelCarbG.confidence, `在 ${esc(gels || '—')} km`),
-    total('實際碳水', `${esc(isNum(fuel.carbPerHourActual) ? String(Math.round(fuel.carbPerHourActual)) : '—')}<small> g/h</small>`, F.carbPerHour.confidence, `目標 ${esc(String(target))} g/h`),
+    total('能量膠', `${esc(String(fuel.gelCount))}<small> 包</small>`, F.gelCarbG.confidence, `每 ${esc(String(F.gelEveryKm.value))} km 一包，在 ${esc(gels || '—')} km`),
+    total('碳水', `${esc(isNum(fuel.carbPerHourActual) ? String(Math.round(fuel.carbPerHourActual)) : '—')}<small> g/h</small>`, F.carbPerHour.confidence, esc(carbSplit(fuel, F))),
     total('水分', `${esc(range(fuel.fluidMlPerHour))}<small> ml/h</small>`, F.fluidMlPerHour.confidence),
     total('鈉', `${esc(range(fuel.sodiumMgPerHour))}<small> mg/h</small>`, F.sodiumMgPerHour.confidence),
     total('咖啡因', caf ? `${esc(String(caf.total))}<small> mg</small>` : NEED_WEIGHT, F.caffeineMgPerKg.confidence, caf ? `${esc(String(F.caffeineMgPerKg.value))} mg/kg，其中賽前 ${esc(String(caf.preRace))} mg` : `${esc(String(F.caffeineMgPerKg.value))} mg/kg。${NEED_WEIGHT_HINT}`),
@@ -59,7 +66,7 @@ export function render(plan, fuel, data) {
 ${warns}
 <div class="table-wrap" tabindex="0" role="region" aria-label="補給逐站表">
 <table class="tbl stations">
-  <caption>逐站補給。時間是預計經過時間（大會時鐘，起跑 ${esc(data.course.startClock)}），能量膠全部自己帶，大會能量膠只當備用。</caption>
+  <caption>逐站補給。時間是預計經過時間（大會時鐘，起跑 ${esc(data.course.startClock)}），能量膠自己帶。20、30 km 有大會能量膠，吃過同款的話可以拿來替代自己的膠。</caption>
   <thead><tr><th scope="col">公里</th><th scope="col">預計時間</th><th scope="col">喝</th><th scope="col">膠</th></tr></thead>
   ${stationRows(fuel)}
 </table>

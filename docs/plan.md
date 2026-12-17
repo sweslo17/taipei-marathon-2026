@@ -57,7 +57,7 @@ formatPace(295.1) -> "4:55"              // 秒/km
 // pace-model.js
 buildPlan(inputs, course, params, weather) -> plan
 // inputs: { targetSec, startDelaySec=60, secondHalfSlowPct=1, tempC?, windMs?, windFromDeg?,
-//           baselineTempC=15, weightKg?, halfSec?, weeklyKm?, carbPerHour=55, gelCarbG=22 }
+//           baselineTempC=15, weightKg?, halfSec?, weeklyKm?, carbPerHour?, gelCarbG=22 }
 // plan: {
 //   inputs, targetSec, avgPaceSec, watchFactor: 1.008,
 //   km: [{ km, distKm, paceSec, watchPaceSec, splitSec, cumChipSec, cumGunSec,
@@ -73,7 +73,9 @@ buildPlan(inputs, course, params, weather) -> plan
 
 // fuel-model.js
 buildFuelPlan(plan, course, params) -> fuel
-// fuel: { gelCount, carbPerHourActual, gelKm: [number],
+// fuel: { gelCount, gelKm: [number], rhythmKm: [number], fillKm: [number],
+//         carbPerHourActual (膠＋運動飲料), carbFromGelsPerHour, carbFromDrinkPerHour, drinkCarbPerStationG,
+//         carbTargetPerHour, carbTargetIsDefault,
 //         stations: [{ km, place, etaChipSec, clockTime, drink: "water"|"sports", gel: boolean, official: {...} }],
 //         caffeineMg: {total, preRace} | null, fluidMlPerHour: [400, 600], sodiumMgPerHour: [300, 600],
 //         carbLoadGPerDay: [min, max] | null, breakfastCarbG: [min, max] | null }
@@ -89,7 +91,7 @@ buildFuelPlan(plan, course, params) -> fuel
    - 疲勞：線性，讓後半比前半慢 `secondHalfSlowPct`%。
 3. 小段時間 = 基準配速 × 成本 × 長度。用二分法解基準配速，讓總和等於 `targetSec`。
 4. 速度上限：每公里配速不低於 `avgPaceSec × 0.98`。超出時固定該公里，重新解其他公里，重複到收斂。
-5. 能量膠：包數 = `ceil(carbPerHour × targetSec/3600 ÷ gelCarbG)`。平均分配到 5~37.5 km 的水站。有能量膠的站 `drink` 是 `"water"`。
+5. 能量膠：固定在 5、10、15…35 km 各一包（`gelEveryKm`）。碳水 = 膠 × `gelCarbG` ＋ 沒吃膠的水站 × `sportsDrinkCarbPerStationG`。低於 `carbPerHour`（留空時用範圍下限 50 g/h）才在其他 5~37.5 km 水站加膠。有能量膠的站 `drink` 是 `"water"`。
 
 - [ ] **步驟 1：** 寫 `data/course.json`、`params.json`、`contingency.json`。
 - [ ] **步驟 2：** 寫失敗的測試。必須包含這些斷言：

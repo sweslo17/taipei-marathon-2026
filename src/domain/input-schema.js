@@ -53,7 +53,8 @@ export function createInputSchema(params, weather, { bandStyles = [] } = {}) {
     { key: 'weightKg', param: 'kg', group: 'runner', kind: 'number', target: 'weightKg', min: 30, max: 150, default: '' },
     { key: 'halfTime', param: 'half', group: 'runner', kind: 'time', target: 'halfSec', min: 3600, max: 12600, default: '' },
     { key: 'weeklyKm', param: 'wk', group: 'runner', kind: 'number', target: 'weeklyKm', min: 5, max: 250, default: '' },
-    { key: 'carbPerHour', param: 'carb', group: 'fuel', kind: 'number', target: 'carbPerHour', required: true, min: 10, max: 120, default: String(F.carbPerHour.value) },
+    // Blank by default: the fuel model then adds gels only below the lower end of the research range.
+    { key: 'carbPerHour', param: 'carb', group: 'fuel', kind: 'number', target: 'carbPerHour', min: 10, max: 120, default: '' },
     { key: 'gelCarbG', param: 'gel', group: 'fuel', kind: 'number', target: 'gelCarbG', required: true, min: 5, max: 80, default: String(F.gelCarbG.value) },
     { key: 'wristMm', param: 'wrist', group: 'band', kind: 'number', target: 'wristMm', scope: 'view', required: true, integer: true, min: WRIST_MIN_MM, max: WRIST_MAX_MM, default: String(DEFAULT_WRIST_MM) },
     ...(bandStyles.length

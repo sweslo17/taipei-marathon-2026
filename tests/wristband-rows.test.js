@@ -27,14 +27,14 @@ test('rows: key points are the 12 rows of the key-points band', () => {
   assert.deepEqual(kmsOf(cfg({ rows: 'key' })), [5, 10, 15, 20, 20.4, 21.0975, 25, 26.5, 30, 35, 40, 42.195]);
 });
 
-test('rows: only gel aid stations follows the planned gel km of the fuel plan (3:27:30: 5, 10, 12.5, 17.5, 22.5, 25, 30, 32.5, 37.5)', () => {
+test('rows: only gel aid stations follows the planned gel km of the fuel plan (3:27:30: 5, 10, 15, 20, 25, 30, 35)', () => {
   const ctx = makeCtx(12450);
-  assert.deepEqual(kmsOf(cfg({ rows: 'gel' }), ctx), [5, 10, 12.5, 17.5, 22.5, 25, 30, 32.5, 37.5]);
+  assert.deepEqual(kmsOf(cfg({ rows: 'gel' }), ctx), [5, 10, 15, 20, 25, 30, 35]);
   for (const targetSec of TARGETS) {
     const c = makeCtx(targetSec);
     assert.deepEqual(kmsOf(cfg({ rows: 'gel' }), c), [...c.fuel.gelKm].sort((a, b) => a - b), `target ${targetSec}`);
   }
-  assert.deepEqual(rowsOf(cfg({ rows: 'gel' }), makeCtx(12450)).map((r) => r.gelKm), [[5], [10], [12.5], [17.5], [22.5], [25], [30], [32.5], [37.5]]);
+  assert.deepEqual(rowsOf(cfg({ rows: 'gel' }), makeCtx(12450)).map((r) => r.gelKm), [[5], [10], [15], [20], [25], [30], [35]]);
 });
 
 test('rows: a free list is sorted and has no repeats; a km next to the half marathon or the finish snaps to it', () => {

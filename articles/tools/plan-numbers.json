@@ -38,19 +38,20 @@
         "second": "1:37:59"
       },
       "gels": {
-        "count": 9,
+        "count": 7,
         "km": [
           5,
           10,
-          12.5,
-          17.5,
-          22.5,
+          15,
+          20,
           25,
           30,
-          32.5,
-          37.5
+          35
         ],
-        "gPerHour": 60.9
+        "fillKm": [],
+        "gPerHour": 62.2,
+        "gelGPerHour": 47.4,
+        "drinkGPerHour": 14.8
       }
     },
     "3:30": {
@@ -88,19 +89,20 @@
         "second": "1:45:31"
       },
       "gels": {
-        "count": 9,
+        "count": 7,
         "km": [
           5,
           10,
-          12.5,
-          17.5,
-          22.5,
+          15,
+          20,
           25,
           30,
-          32.5,
-          37.5
+          35
         ],
-        "gPerHour": 56.6
+        "fillKm": [],
+        "gPerHour": 57.7,
+        "gelGPerHour": 44,
+        "drinkGPerHour": 13.7
       }
     },
     "3:45": {
@@ -138,20 +140,20 @@
         "second": "1:53:04"
       },
       "gels": {
-        "count": 10,
+        "count": 7,
         "km": [
           5,
-          7.5,
-          12.5,
+          10,
           15,
           20,
-          22.5,
-          27.5,
+          25,
           30,
-          35,
-          37.5
+          35
         ],
-        "gPerHour": 58.7
+        "fillKm": [],
+        "gPerHour": 53.9,
+        "gelGPerHour": 41.1,
+        "drinkGPerHour": 12.8
       }
     },
     "4:00": {
@@ -189,20 +191,20 @@
         "second": "2:00:36"
       },
       "gels": {
-        "count": 10,
+        "count": 7,
         "km": [
           5,
-          7.5,
-          12.5,
+          10,
           15,
           20,
-          22.5,
-          27.5,
+          25,
           30,
-          35,
-          37.5
+          35
         ],
-        "gPerHour": 55
+        "fillKm": [],
+        "gPerHour": 50.5,
+        "gelGPerHour": 38.5,
+        "drinkGPerHour": 12
       }
     }
   }

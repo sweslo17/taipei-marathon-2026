@@ -15,7 +15,7 @@ test('defaults parse to the documented default plan inputs', () => {
   assert.equal(inputs.startDelaySec, 60);
   assert.equal(inputs.secondHalfSlowPct, 1);
   assert.equal(inputs.baselineTempC, 15);
-  assert.equal(inputs.carbPerHour, 55);
+  assert.ok(!('carbPerHour' in inputs), 'blank carb target: the fuel model uses its default rule');
   assert.equal(inputs.gelCarbG, 22);
   // Untouched forecast fields are left out so buildPlan uses the full-precision forecast.
   assert.ok(!('tempC' in inputs) && !('windMs' in inputs) && !('windFromDeg' in inputs));
@@ -71,7 +71,7 @@ test('range edges 3:00:00 and 4:30:00 are accepted and build a plan', () => {
 });
 
 test('number fields reject text and out-of-range values', () => {
-  const cases = { startDelaySec: ['x', '-1', '1801'], secondHalfSlowPct: ['4', '-0.5', 'abc'], windMs: ['30', '-2'], windFromDeg: ['361'], weightKg: ['10', 'abc'], carbPerHour: ['', '0', '500'], gelCarbG: ['', 'x'], halfTime: ['abc', '0:30:00'], weeklyKm: ['1000'] };
+  const cases = { startDelaySec: ['x', '-1', '1801'], secondHalfSlowPct: ['4', '-0.5', 'abc'], windMs: ['30', '-2'], windFromDeg: ['361'], weightKg: ['10', 'abc'], carbPerHour: ['0', '500', 'x'], gelCarbG: ['', 'x'], halfTime: ['abc', '0:30:00'], weeklyKm: ['1000'] };
   for (const [key, list] of Object.entries(cases)) {
     for (const bad of list) {
       const { inputs, errors } = schema.parse(raw({ [key]: bad }));
@@ -91,6 +91,10 @@ test('overrides, optional values and blank forecast fields', () => {
   assert.equal(inputs.halfSec, 6000);
   assert.equal(inputs.weeklyKm, 55);
   assert.equal(inputs.startDelaySec, 600);
+  const carb = schema.parse(raw({ carbPerHour: '60' }));
+  assert.equal(carb.inputs.carbPerHour, 60);
+  assert.equal(schema.toQuery(raw({ carbPerHour: '60' })), 'carb=60');
+  assert.deepEqual(schema.fromQuery('?carb=60'), { carbPerHour: '60' });
   const blank = schema.parse(raw({ tempC: '', windMs: '' }));
   assert.deepEqual(blank.errors, {});
   assert.ok(!('tempC' in blank.inputs));

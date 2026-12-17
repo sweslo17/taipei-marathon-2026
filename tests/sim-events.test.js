@@ -42,7 +42,7 @@ test('an aid station earns a callout with its plan and its contents when the spe
   assert.equal(buildEvents(course, route).some((e) => e.kind === 'aid'), false, 'optional');
   const at20 = aid.find((e) => e.km === 20);
   assert.equal(at20.title, '20 公里水站');
-  assert.match(at20.text, /喝運動飲料/);
+  assert.match(at20.text, /喝水/, 'the plan gel at 20 km goes with water');
   assert.match(at20.text, /食物（香蕉/);
   assert.match(at20.text, /大會能量膠/);
   assert.ok(activeEvents(withAid, 20.05, { windowKm: 0.3 }).some((e) => e.kind === 'aid'), 'it shows just after the runner passes');

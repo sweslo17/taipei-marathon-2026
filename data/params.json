@@ -201,7 +201,7 @@
       ],
       "source": "research/05-fueling-contingency.md 可參數化的補給規則 1：試過能量膠的跑者 50~60 g/h（Jeukendrup 2014）；docs/design.md 第 7 節使用者決定",
       "confidence": "高",
-      "note": "使用者訓練時約 38 g/h。腸胃不適時退回訓練時的吃法"
+      "note": "目標算的是能量膠加運動飲料的碳水。輸入欄留空時，低於範圍下限 50 g/h 才加膠。有填自己的數值，就用那個值。使用者訓練時約 38 g/h。腸胃不適時退回訓練時的吃法"
     },
     "gelCarbG": {
       "value": 22,
@@ -216,7 +216,22 @@
       ],
       "source": "docs/design.md 第 7 節：5 km 起每 2.5 km 一站，最後一包不晚於 37.5 km",
       "confidence": "中",
-      "note": "包數只算能量膠，沒有扣掉運動飲料的碳水"
+      "note": "固定節奏從第一個值開始。只有碳水不夠時才在其他水站加膠，加膠最晚到 37.5 km"
+    },
+    "gelEveryKm": {
+      "value": 5,
+      "source": "research/05-fueling-contingency.md 3:30 跑者的實際排程：5、10、15…35 km 各 1 包",
+      "confidence": "中"
+    },
+    "sportsDrinkCarbPerStationG": {
+      "value": 6,
+      "range": [
+        5,
+        9
+      ],
+      "source": "research/05-fueling-contingency.md 運動飲料怎麼算：等滲運動飲料 5～7 g/100 ml，紙杯實際喝到約 80～150 ml",
+      "confidence": "低",
+      "note": "沒吃膠的水站喝運動飲料。紙杯的實際入口量是估計值"
     },
     "fluidMlPerHour": {
       "value": [
