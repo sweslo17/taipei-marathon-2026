@@ -106,8 +106,8 @@ test('targetSec outside 3:00-4:30 or not a number throws RangeError', () => {
   assert.throws(() => plan({ targetSec: 12450, startDelaySec: -1 }), RangeError);
 });
 
-test('prediction: Vickers slower than Riegel when halfSec and weeklyKm are given', () => {
-  const p = plan({ targetSec: 12450, halfSec: 5700, weeklyKm: 60 });
+test('prediction: Vickers slower than Riegel when refSec and weeklyKm are given', () => {
+  const p = plan({ targetSec: 12450, refSec: 5700, weeklyKm: 60 });
   assert.ok(p.prediction.vickersSec > p.prediction.riegelSec);
   assert.equal(plan({ targetSec: 12450 }).prediction, null);
 });

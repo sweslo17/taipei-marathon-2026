@@ -1,14 +1,12 @@
 // User-input boundary: raw form strings -> buildPlan inputs, with Chinese error messages.
 // Pure functions; no DOM. Raw values are always strings so a half-typed value can be kept and shown.
 import { parseTime, formatTime } from './time.js';
-import { raceWindow } from './weather-effect.js';
+import { courseWindow } from './weather-effect.js';
 import {
   ROW_MODES, DEFAULT_ROWS, WIDTHS, DEFAULT_WIDTH, DEFAULT_COLUMNS_CODE,
-  parseColumns, columnsCode, parseKmList, encodeKmList, decodeKmList, normalizeCustomRaw, usesCustom,
+  parseColumns, columnsCode, parseKmList, encodeKmList, decodeKmList, normalizeCustomRaw, usesCustom, MARATHON_KM,
 } from './band-config.js';
 
-export const DEFAULT_TARGET_SEC = 12450; // 3:27:30, docs/design.md section 6
-export const DEFAULT_START_DELAY_SEC = 60;
 // Wristband input: a view setting, never passed to buildPlan.
 export const DEFAULT_WRIST_MM = 170;
 export const WRIST_MIN_MM = 140;
@@ -29,6 +27,8 @@ const show = (x, d) => (typeof x === 'number' && Number.isFinite(x) ? String(rou
  *  - when(raw): the field is only checked and only written to a query while this is true
  *  - forecast: true when the default comes from the forecast; a blank or unchanged value is then
  *    left out of the inputs, so buildPlan uses the full-precision forecast.
+ * options.course: the course of the race. It gives the weather hours (weatherWindow) and the largest km of a band list.
+ *  The default target time and start delay come from params.pacing, the reference race from params.prediction.reference.
  * options.bandStyles: ids of the wristband styles. Without them the style fields and the custom band fields are left out.
  *  The first id is the default style. The second style is optional: blank means "the same style twice".
  *  The custom band fields (rows, list, cols, bw) are view settings too. Their rules live in band-config.js.
@@ -36,23 +36,27 @@ const show = (x, d) => (typeof x === 'number' && Number.isFinite(x) ? String(rou
  * Reading a query (fromQuery, also the saved state) never raises an error: a value that is not valid, such as the
  * id of a style that no longer exists, is replaced by the default. parse (live form values) reports errors.
  */
-export function createInputSchema(params, weather, { bandStyles = [] } = {}) {
-  const win = raceWindow(weather);
+export function createInputSchema(params, weather, { bandStyles = [], course = null } = {}) {
+  const win = courseWindow(weather, course);
+  const maxKm = course?.distanceKm ?? MARATHON_KM;
+  const ref = params.prediction.reference.value;
   const [minT, maxT] = params.pacing.targetRangeSec.value;
   const [minS, maxS] = params.pacing.secondHalfSlowPct.range;
   const F = params.fueling;
 
   const fields = [
-    { key: 'targetTime', param: 't', group: 'goal', kind: 'time', target: 'targetSec', required: true, min: minT, max: maxT, default: formatTime(DEFAULT_TARGET_SEC) },
-    { key: 'startDelaySec', param: 'delay', group: 'goal', kind: 'number', target: 'startDelaySec', required: true, min: 0, max: 1800, default: String(DEFAULT_START_DELAY_SEC) },
+    { key: 'targetTime', param: 't', group: 'goal', kind: 'time', target: 'targetSec', required: true, min: minT, max: maxT, default: formatTime(params.pacing.defaultTargetSec.value) },
+    { key: 'startDelaySec', param: 'delay', group: 'goal', kind: 'number', target: 'startDelaySec', required: true, min: 0, max: 1800, default: String(params.pacing.defaultStartDelaySec.value) },
     { key: 'secondHalfSlowPct', param: 'slow', group: 'goal', kind: 'number', target: 'secondHalfSlowPct', required: true, min: minS, max: maxS, default: String(params.pacing.secondHalfSlowPct.value) },
     { key: 'baselineTempC', param: 'base', group: 'weather', kind: 'number', target: 'baselineTempC', required: true, min: -10, max: 40, default: String(params.temperature.baselineTempC.value) },
     { key: 'tempC', param: 'temp', group: 'weather', kind: 'number', target: 'tempC', forecast: true, min: -10, max: 45, default: show(win.tempC, 1) },
     { key: 'windMs', param: 'wind', group: 'weather', kind: 'number', target: 'windMs', forecast: true, min: 0, max: 25, default: show(win.windMs, 1) },
     { key: 'windFromDeg', param: 'dir', group: 'weather', kind: 'number', target: 'windFromDeg', forecast: true, min: 0, max: 360, default: show(win.windFromDeg, 0) },
     { key: 'weightKg', param: 'kg', group: 'runner', kind: 'number', target: 'weightKg', min: 30, max: 150, default: '' },
-    { key: 'halfTime', param: 'half', group: 'runner', kind: 'time', target: 'halfSec', min: 3600, max: 12600, default: '' },
-    { key: 'weeklyKm', param: 'wk', group: 'runner', kind: 'number', target: 'weeklyKm', min: 5, max: 250, default: '' },
+    // The reference race for the goal check: a half marathon for the full, a 10 km for the half. label names it.
+    { key: 'refTime', param: ref.param, group: 'runner', kind: 'time', target: 'refSec', min: ref.minSec, max: ref.maxSec, default: '', label: ref.label },
+    // Weekly km only feeds the Vickers model (full marathon).
+    ...(ref.vickers ? [{ key: 'weeklyKm', param: 'wk', group: 'runner', kind: 'number', target: 'weeklyKm', min: 5, max: 250, default: '' }] : []),
     // Blank by default: the fuel model then adds gels only below the lower end of the research range.
     { key: 'carbPerHour', param: 'carb', group: 'fuel', kind: 'number', target: 'carbPerHour', min: 10, max: 120, default: '' },
     { key: 'gelCarbG', param: 'gel', group: 'fuel', kind: 'number', target: 'gelCarbG', required: true, min: 5, max: 80, default: String(F.gelCarbG.value) },
@@ -81,7 +85,7 @@ export function createInputSchema(params, weather, { bandStyles = [] } = {}) {
       return r.error ? r : { value: r.columns };
     }
     if (f.kind === 'kmlist') {
-      const r = parseKmList(text);
+      const r = parseKmList(text, maxKm);
       return r.error ? r : { value: r.kms };
     }
     if (f.kind === 'time') {
@@ -131,7 +135,7 @@ export function createInputSchema(params, weather, { bandStyles = [] } = {}) {
       const r = parseColumns(text);
       return r.columns ? columnsCode(r.columns) : null;
     }
-    const r = parseKmList(text);
+    const r = parseKmList(text, maxKm);
     return r.kms ? encodeKmList(r.kms) : null;
   }
 
@@ -151,7 +155,7 @@ export function createInputSchema(params, weather, { bandStyles = [] } = {}) {
   function sanitize(f, text) {
     if (f.kind === 'choice') return f.choices.includes(text.trim()) ? text.trim() : f.default;
     if (f.kind === 'flags') return canonical(f, text) ?? f.default;
-    if (f.kind === 'kmlist') return decodeKmList(text);
+    if (f.kind === 'kmlist') return decodeKmList(text, maxKm);
     return text;
   }
 
@@ -162,10 +166,10 @@ export function createInputSchema(params, weather, { bandStyles = [] } = {}) {
     for (const f of fields) if (q.has(f.param)) raw[f.key] = sanitize(f, q.get(f.param));
     if (!fields.some((f) => f.group === 'band-custom')) return raw;
     // Fields that depend on each other (rows 'list' needs a list) are settled together, for the keys the query named.
-    const settled = normalizeCustomRaw({ ...defaults(), ...raw });
+    const settled = normalizeCustomRaw({ ...defaults(), ...raw }, maxKm);
     for (const key of Object.keys(raw)) if (key in settled) raw[key] = settled[key];
     return raw;
   }
 
-  return { fields, defaults, parse, toQuery, fromQuery };
+  return { fields, defaults, parse, toQuery, fromQuery, maxKm };
 }

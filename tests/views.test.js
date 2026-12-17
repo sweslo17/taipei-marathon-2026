@@ -33,7 +33,7 @@ const count = (html, re) => (html.match(re) ?? []).length;
 
 test('every block renders for 3:10, 3:27:30 and 3:45 with no NaN, undefined or null text', () => {
   for (const targetSec of [11400, 12450, 13500]) {
-    for (const extra of [{}, { weightKg: 68, halfSec: 5700, weeklyKm: 55 }, { windMs: 8, windFromDeg: 45 }, { startDelaySec: 0 }, { startDelaySec: 600 }]) {
+    for (const extra of [{}, { weightKg: 68, refSec: 5700, weeklyKm: 55 }, { windMs: 8, windFromDeg: 45 }, { startDelaySec: 0 }, { startDelaySec: 600 }]) {
       const { plan, fuel, data } = make({ targetSec, ...extra });
       for (const b of blocks) {
         const html = b.module.render(plan, fuel, data);
@@ -192,7 +192,7 @@ test('weather: a missing weather file does not break the block', () => {
 test('inputs feedback lists plan warnings and the Vickers check only when present', () => {
   const none = make();
   assert.doesNotMatch(renderInputs(none.plan, none.fuel, none.data), /Vickers 預測全馬/);
-  const withPred = make({ targetSec: 11400, halfSec: 5700, weeklyKm: 55 });
+  const withPred = make({ targetSec: 11400, refSec: 5700, weeklyKm: 55 });
   const html = renderInputs(withPred.plan, withPred.fuel, withPred.data);
   assert.ok(withPred.plan.prediction);
   assert.match(html, /Vickers 預測全馬約/);

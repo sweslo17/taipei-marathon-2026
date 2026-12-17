@@ -1,0 +1,695 @@
+{
+  "name": "2026 臺北馬拉松 半程馬拉松",
+  "raceDate": "2026-12-20",
+  "startClock": "07:00",
+  "weatherWindow": [
+    "07:00",
+    "09:00"
+  ],
+  "distanceKm": 21.0975,
+  "source": "2026 秩序冊（第 13、17、29、38 頁）與 2026 簡章的半馬路線文字。research/08-half-marathon.md。與全馬同路的路段，坡度、方位和路況取自全馬資料（data/course.json）。半馬才有的路段（杭州南路折返、中山南路、堤頂大道南段、麥帥一橋）由 OpenStreetMap 量測。公里數誤差約 ±0.1 km，終點前誤差約 ±0.3 km",
+  "headingConvention": "行進方向的羅盤方位角，0 = 北，90 = 東",
+  "flagLabels": {
+    "crowded": "擁擠",
+    "turn": "轉彎",
+    "sharpTurn": "急彎",
+    "uturn": "折返",
+    "climb": "上坡",
+    "descent": "下坡",
+    "exposed": "無遮蔽",
+    "narrow": "路窄",
+    "gpsPoor": "GPS 可能不準",
+    "fullMarathon": "與全馬同路"
+  },
+  "gradesNote": "坡度只採用中山橋和麥帥一橋兩個主要的坡，其他路段視為 0%。麥帥一橋沒有官方標高資料，高度約 9 m 是估計值，信心度低",
+  "grades": [
+    {
+      "fromKm": 0,
+      "toKm": 10.65,
+      "gradePct": 0,
+      "riseM": 0,
+      "name": "平路"
+    },
+    {
+      "fromKm": 10.65,
+      "toKm": 11.04,
+      "gradePct": 2.5,
+      "riseM": 10,
+      "name": "中山橋上橋"
+    },
+    {
+      "fromKm": 11.04,
+      "toKm": 12.03,
+      "gradePct": -0.8,
+      "riseM": -8,
+      "name": "中山橋下橋到北安路"
+    },
+    {
+      "fromKm": 12.03,
+      "toKm": 18.81,
+      "gradePct": 0,
+      "riseM": 0,
+      "name": "平路"
+    },
+    {
+      "fromKm": 18.81,
+      "toKm": 19.11,
+      "gradePct": 3,
+      "riseM": 9,
+      "name": "麥帥一橋上橋（估計）"
+    },
+    {
+      "fromKm": 19.11,
+      "toKm": 19.39,
+      "gradePct": 0,
+      "riseM": 0,
+      "name": "麥帥一橋橋面"
+    },
+    {
+      "fromKm": 19.39,
+      "toKm": 19.69,
+      "gradePct": -3,
+      "riseM": -9,
+      "name": "麥帥一橋下橋（估計）"
+    },
+    {
+      "fromKm": 19.69,
+      "toKm": 21.0975,
+      "gradePct": 0,
+      "riseM": 0,
+      "name": "平路"
+    }
+  ],
+  "segments": [
+    {
+      "fromKm": 0,
+      "toKm": 1.37,
+      "road": "仁愛路四段",
+      "headingDeg": 272,
+      "gradePct": 0,
+      "notes": "起跑後直線。快車道加公車專用道，有貓眼石。半馬 19,000 人同一槍起跑，前 2 km 很擠",
+      "flags": [
+        "crowded",
+        "gpsPoor"
+      ]
+    },
+    {
+      "fromKm": 1.37,
+      "toKm": 1.45,
+      "road": "仁愛敦南圓環",
+      "headingDeg": 272,
+      "gradePct": 0,
+      "notes": "繞圓環，小 S 彎",
+      "flags": [
+        "turn",
+        "crowded"
+      ]
+    },
+    {
+      "fromKm": 1.45,
+      "toKm": 4.5,
+      "road": "仁愛路四段到一段",
+      "headingDeg": 272,
+      "gradePct": 0,
+      "notes": "林蔭大道，有樹蔭。2.5 km 穿過建國高架下方",
+      "flags": [
+        "crowded"
+      ]
+    },
+    {
+      "fromKm": 4.5,
+      "toKm": 4.56,
+      "road": "景福門圓環（中山南路，逆向）",
+      "headingDeg": 180,
+      "gradePct": 0,
+      "notes": "左轉。第 1 次經過景福門",
+      "flags": [
+        "turn"
+      ]
+    },
+    {
+      "fromKm": 4.56,
+      "toKm": 5.29,
+      "road": "信義路一段",
+      "headingDeg": 120,
+      "gradePct": 0,
+      "notes": "左轉進信義路。5 km 第 1 個水站，很擠",
+      "flags": [
+        "turn",
+        "crowded"
+      ]
+    },
+    {
+      "fromKm": 5.29,
+      "toKm": 5.81,
+      "road": "杭州南路（逆向，往南）",
+      "headingDeg": 209,
+      "gradePct": 0,
+      "notes": "右轉。過金華街口後 180 度折返",
+      "flags": [
+        "turn"
+      ]
+    },
+    {
+      "fromKm": 5.81,
+      "toKm": 5.97,
+      "road": "杭州南路（折返後往北）",
+      "headingDeg": 29,
+      "gradePct": 0,
+      "notes": "折返後往北，到愛國東路左轉",
+      "flags": [
+        "uturn",
+        "narrow"
+      ]
+    },
+    {
+      "fromKm": 5.97,
+      "toKm": 6.6,
+      "road": "愛國東路",
+      "headingDeg": 293,
+      "gradePct": 0,
+      "notes": "左轉。中正紀念堂南側",
+      "flags": [
+        "turn"
+      ]
+    },
+    {
+      "fromKm": 6.6,
+      "toKm": 7.1,
+      "road": "中山南路（往北）",
+      "headingDeg": 13,
+      "gradePct": 0,
+      "notes": "在南門右轉中山南路，經中正紀念堂西側到景福門。7.1 km 關門點",
+      "flags": [
+        "turn"
+      ]
+    },
+    {
+      "fromKm": 7.1,
+      "toKm": 7.86,
+      "road": "中山南路（景福門以北，逆向）",
+      "headingDeg": 16,
+      "gradePct": 0,
+      "notes": "景福門之後全馬跑者也在這條路上（全馬約 10 km）。7.5 km 水站",
+      "flags": [
+        "fullMarathon"
+      ]
+    },
+    {
+      "fromKm": 7.86,
+      "toKm": 8.64,
+      "road": "中山北路一段",
+      "headingDeg": 22,
+      "gradePct": 0,
+      "notes": "穿過市民大道高架下",
+      "flags": [
+        "fullMarathon"
+      ]
+    },
+    {
+      "fromKm": 8.64,
+      "toKm": 9.91,
+      "road": "中山北路二段",
+      "headingDeg": 358,
+      "gradePct": 0,
+      "notes": "楓香林蔭",
+      "flags": [
+        "fullMarathon"
+      ]
+    },
+    {
+      "fromKm": 9.91,
+      "toKm": 10.95,
+      "road": "中山北路三段",
+      "headingDeg": 10,
+      "gradePct": 0.71,
+      "notes": "10 km 水站。10.65 km 起開始上中山橋。橋前有醫護站",
+      "flags": [
+        "fullMarathon"
+      ]
+    },
+    {
+      "fromKm": 10.95,
+      "toKm": 11.15,
+      "road": "中山橋",
+      "headingDeg": 47,
+      "gradePct": 0.77,
+      "notes": "第一個坡，橋頂約 11.0 km。11.1 km 關門點。橋北端有多層高架，GPS 可能短暫失準",
+      "flags": [
+        "climb",
+        "fullMarathon",
+        "gpsPoor",
+        "crowded"
+      ]
+    },
+    {
+      "fromKm": 11.15,
+      "toKm": 11.5,
+      "road": "中山北路四段（機車專用道）",
+      "headingDeg": 32,
+      "gradePct": -0.8,
+      "notes": "下坡，右彎。半馬走機車專用道，全馬走快車道內側",
+      "flags": [
+        "descent",
+        "turn",
+        "narrow"
+      ]
+    },
+    {
+      "fromKm": 11.5,
+      "toKm": 12.72,
+      "road": "北安路（機慢車道）",
+      "headingDeg": 83,
+      "gradePct": -0.35,
+      "notes": "右轉，緩下後平。12.5 km 水站",
+      "flags": [
+        "descent",
+        "turn",
+        "crowded"
+      ]
+    },
+    {
+      "fromKm": 12.72,
+      "toKm": 13.87,
+      "road": "明水路（逆向）",
+      "headingDeg": 92,
+      "gradePct": 0,
+      "notes": "穿過大直橋下",
+      "flags": [
+        "fullMarathon"
+      ]
+    },
+    {
+      "fromKm": 13.87,
+      "toKm": 15.28,
+      "road": "樂群一路（逆向）",
+      "headingDeg": 94,
+      "gradePct": 0,
+      "notes": "15 km 水站。賽記說到這裡人潮才散開",
+      "flags": [
+        "fullMarathon"
+      ]
+    },
+    {
+      "fromKm": 15.28,
+      "toKm": 15.66,
+      "road": "樂群一路東段",
+      "headingDeg": 71,
+      "gradePct": 0,
+      "notes": "微左，接堤頂大道",
+      "flags": [
+        "fullMarathon"
+      ]
+    },
+    {
+      "fromKm": 15.66,
+      "toKm": 16.17,
+      "road": "堤頂大道二段",
+      "headingDeg": 129,
+      "gradePct": 0,
+      "notes": "大右彎，河堤內側道路",
+      "flags": [
+        "turn",
+        "fullMarathon"
+      ]
+    },
+    {
+      "fromKm": 16.17,
+      "toKm": 17.36,
+      "road": "堤頂大道一段",
+      "headingDeg": 179,
+      "gradePct": 0,
+      "notes": "穿過國道 1 號、民權大橋下。全馬在 17.36 km 上環東匝道，半馬直行",
+      "flags": [
+        "fullMarathon",
+        "exposed"
+      ]
+    },
+    {
+      "fromKm": 17.36,
+      "toKm": 18.6,
+      "road": "堤頂大道一段（南段）",
+      "headingDeg": 162,
+      "gradePct": 0,
+      "notes": "17.5 km 水站。17.9 km 關門點（麥帥二橋匝道旁）",
+      "flags": [
+        "exposed"
+      ]
+    },
+    {
+      "fromKm": 18.6,
+      "toKm": 18.81,
+      "road": "南京東路六段",
+      "headingDeg": 255,
+      "gradePct": 0,
+      "notes": "右轉南京東路六段，準備上麥帥一橋",
+      "flags": [
+        "turn"
+      ]
+    },
+    {
+      "fromKm": 18.81,
+      "toKm": 19.69,
+      "road": "麥帥一橋",
+      "headingDeg": 248,
+      "gradePct": 0,
+      "notes": "上橋約 300 m，過基隆河後下橋。賽記中最常被提到的難點。坡度是估計值",
+      "flags": [
+        "climb",
+        "descent",
+        "exposed"
+      ]
+    },
+    {
+      "fromKm": 19.69,
+      "toKm": 19.95,
+      "road": "南京東路匝道（下橋）",
+      "headingDeg": 265,
+      "gradePct": 0,
+      "notes": "下匝道，接南京東路五段。20 km 水站在南京東路",
+      "flags": [
+        "turn"
+      ]
+    },
+    {
+      "fromKm": 19.95,
+      "toKm": 21.0975,
+      "road": "南京東路五段到四段",
+      "headingDeg": 270,
+      "gradePct": 0,
+      "notes": "最後直線約 1.15 km。全馬跑者在另一側車道",
+      "flags": [
+        "fullMarathon"
+      ]
+    }
+  ],
+  "elevation": [
+    {
+      "km": 0,
+      "m": 36
+    },
+    {
+      "km": 1,
+      "m": 35
+    },
+    {
+      "km": 2,
+      "m": 35
+    },
+    {
+      "km": 3,
+      "m": 33
+    },
+    {
+      "km": 5,
+      "m": 34.5
+    },
+    {
+      "km": 6.6,
+      "m": 37
+    },
+    {
+      "km": 7.1,
+      "m": 38
+    },
+    {
+      "km": 8.97,
+      "m": 35
+    },
+    {
+      "km": 9.96,
+      "m": 36
+    },
+    {
+      "km": 10.95,
+      "m": 45.5
+    },
+    {
+      "km": 12.03,
+      "m": 39
+    },
+    {
+      "km": 13,
+      "m": 37.5
+    },
+    {
+      "km": 14.97,
+      "m": 40
+    },
+    {
+      "km": 16.96,
+      "m": 41.5
+    },
+    {
+      "km": 18.81,
+      "m": 41.5
+    },
+    {
+      "km": 19.11,
+      "m": 50.5
+    },
+    {
+      "km": 19.39,
+      "m": 50.5
+    },
+    {
+      "km": 19.69,
+      "m": 42
+    },
+    {
+      "km": 21.0975,
+      "m": 42
+    }
+  ],
+  "elevationNote": "全馬官方標高圖的讀值，換算到半馬公里。麥帥一橋的高度是估計值。只用相對值",
+  "aidStations": [
+    {
+      "km": 5,
+      "place": "中正紀念堂東北側（信義路一段附近）",
+      "water": true,
+      "sports": true,
+      "sponge": false,
+      "gel": false,
+      "salt": false,
+      "food": [],
+      "toilet": false,
+      "medical": false
+    },
+    {
+      "km": 7.5,
+      "place": "中山南路（景福門北側）",
+      "water": true,
+      "sports": true,
+      "sponge": true,
+      "gel": false,
+      "salt": false,
+      "food": [],
+      "toilet": null,
+      "medical": false
+    },
+    {
+      "km": 10,
+      "place": "中山北路三段",
+      "water": true,
+      "sports": true,
+      "sponge": true,
+      "gel": false,
+      "salt": false,
+      "food": [
+        "香蕉",
+        "小番茄",
+        "花生巧克力牛軋糖",
+        "蘇打餅",
+        "梅乾",
+        "仙楂餅",
+        "郭元益造型餅乾"
+      ],
+      "toilet": null,
+      "medical": false
+    },
+    {
+      "km": 12.5,
+      "place": "北安路（忠烈祠、大直橋附近）",
+      "water": true,
+      "sports": true,
+      "sponge": true,
+      "gel": false,
+      "salt": false,
+      "food": [],
+      "toilet": true,
+      "medical": false
+    },
+    {
+      "km": 15,
+      "place": "樂群一路（美麗華附近）",
+      "water": true,
+      "sports": true,
+      "sponge": false,
+      "gel": false,
+      "salt": false,
+      "food": [
+        "香蕉",
+        "小番茄",
+        "巧克力餅乾",
+        "捲心酥",
+        "花生巧克力牛軋糖",
+        "蘇打餅",
+        "煎餅",
+        "梅乾",
+        "仙楂餅"
+      ],
+      "toilet": true,
+      "medical": true
+    },
+    {
+      "km": 17.5,
+      "place": "堤頂大道一段",
+      "water": true,
+      "sports": true,
+      "sponge": true,
+      "gel": false,
+      "salt": false,
+      "food": [],
+      "toilet": true,
+      "medical": false
+    },
+    {
+      "km": 20,
+      "place": "南京東路五段",
+      "water": true,
+      "sports": true,
+      "sponge": false,
+      "gel": false,
+      "salt": false,
+      "food": [
+        "香蕉",
+        "小番茄",
+        "巧克力餅乾",
+        "捲心酥",
+        "蘇打餅",
+        "煎餅",
+        "梅乾",
+        "仙楂餅"
+      ],
+      "toilet": false,
+      "medical": false
+    }
+  ],
+  "aidStationsNote": "2026 官方「半程馬拉松食物飲水供應表」與半馬路線圖（2026 秩序冊第 13、17 頁）。由圖示判讀，信心：中高。半馬沒有大會能量膠，也沒有鹽。每站都有水和運動飲料。大會鼓勵跑者自備水杯。路線圖另外標出不在水站的醫護站：起點、景福門、中山橋前、15 km、南京東路六段（上麥帥一橋前）、終點。補給站位置以現場實際擺設為準",
+  "cutoffs": [
+    {
+      "no": 1,
+      "place": "中山南路（景福門圓環）",
+      "km": 7.1,
+      "clock": "08:15",
+      "fromGunSec": 4500
+    },
+    {
+      "no": 2,
+      "place": "中山北路-中山橋尾",
+      "km": 11.1,
+      "clock": "08:49",
+      "fromGunSec": 6540
+    },
+    {
+      "no": 3,
+      "place": "堤頂大道-麥帥二橋匝道",
+      "km": 17.9,
+      "clock": "09:47",
+      "fromGunSec": 10020
+    },
+    {
+      "no": 4,
+      "place": "南京東路四段（終點）",
+      "km": 21.0975,
+      "clock": "10:00",
+      "fromGunSec": 10800,
+      "note": "限時 3 小時，從鳴槍算起（2026 簡章）。秩序冊的關門表沒有列終點"
+    }
+  ],
+  "cutoffsNote": "2026 秩序冊第 38 頁。秩序冊的時間比簡章晚 15 分鐘，給被人潮卡住、比較晚出發的跑者。關門時間從 07:00 鳴槍算起",
+  "sections": [
+    {
+      "id": "city",
+      "name": "起跑與古城",
+      "fromKm": 0,
+      "toKm": 7.1
+    },
+    {
+      "id": "north",
+      "name": "中山北路與中山橋",
+      "fromKm": 7.1,
+      "toKm": 11.5
+    },
+    {
+      "id": "dazhi",
+      "name": "大直到堤頂大道",
+      "fromKm": 11.5,
+      "toKm": 18.6
+    },
+    {
+      "id": "finish",
+      "name": "麥帥一橋到終點",
+      "fromKm": 18.6,
+      "toKm": 21.0975
+    }
+  ],
+  "bottlenecks": [
+    {
+      "fromKm": 0,
+      "toKm": 2,
+      "issue": "半馬 19,000 人同一槍起跑。後段分區過起跑線要 7~15 分鐘。前 2 km 很擠，第 1 公里常慢 30 秒以上",
+      "years": "2023–2025",
+      "confidence": "高"
+    },
+    {
+      "fromKm": 5,
+      "toKm": 5,
+      "issue": "第一個水站很擠。拿後段的桌子",
+      "years": "2024、2025",
+      "confidence": "中"
+    },
+    {
+      "fromKm": 5.81,
+      "toKm": 5.81,
+      "issue": "杭州南路過金華街口後 180° 折返",
+      "years": "2025、2026",
+      "confidence": "高"
+    },
+    {
+      "fromKm": 7.1,
+      "toKm": 17.36,
+      "issue": "與全馬同路。比較慢的全馬跑者在你前面，超車時看清楚再換位置",
+      "years": "2022–2025",
+      "confidence": "中"
+    },
+    {
+      "fromKm": 10.65,
+      "toKm": 11.5,
+      "issue": "中山橋上人很多。橋尾之後半馬走機車專用道，路比較窄",
+      "years": "2024、2025",
+      "confidence": "中"
+    },
+    {
+      "fromKm": 11.5,
+      "toKm": 15.3,
+      "issue": "人潮到樂群一路才散開",
+      "years": "2024",
+      "confidence": "中"
+    },
+    {
+      "fromKm": 18.81,
+      "toKm": 19.69,
+      "issue": "麥帥一橋：最後 3 km 的上坡和下坡。賽記中最常被提到的難點",
+      "years": "2022–2025",
+      "confidence": "中"
+    },
+    {
+      "fromKm": 20.9,
+      "toKm": 21.0975,
+      "issue": "終點前很擠。過線後還要排隊領完賽禮，約 20 分鐘",
+      "years": "2025",
+      "confidence": "低"
+    }
+  ]
+}

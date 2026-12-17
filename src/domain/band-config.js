@@ -9,7 +9,7 @@
 //   notes    what the note column may say: 'all' (places, plan checkpoints, uphills) or 'place' (place names only)
 // The presets of the wristband view are fixed configurations of this same shape. The custom band always uses 'all'.
 
-/** The finish distance: the largest km a free list may hold. A test keeps it equal to the course. */
+/** The full-marathon finish: the default for the largest km a free list may hold. A test keeps it equal to the course. */
 export const MARATHON_KM = 42.195;
 // The most km values a free list may hold: one per km marker.
 export const MAX_LIST_ITEMS = 44;
@@ -62,10 +62,10 @@ const SEPARATORS = /[,，、;；\s]+/;
 const round3 = (x) => Number(x.toFixed(3));
 
 /**
- * Free list text -> km values, sorted and without repeats. Every value must be above 0 and at most 42.195.
+ * Free list text -> km values, sorted and without repeats. Every value must be above 0 and at most maxKm (the race distance).
  * @returns {{kms: number[]} | {error: string}} the error names the first bad value
  */
-export function parseKmList(text) {
+export function parseKmList(text, maxKm = MARATHON_KM) {
   const parts = String(text ?? '').split(SEPARATORS).filter(Boolean);
   if (parts.length === 0) return { error: ERR_LIST_BLANK };
   const kms = [];
@@ -73,7 +73,7 @@ export function parseKmList(text) {
     if (!NUMBER.test(part)) return { error: `「${part}」不是數字` };
     const km = round3(Number(part));
     if (km <= 0) return { error: `「${part}」要大於 0` };
-    if (km > MARATHON_KM) return { error: `「${part}」超過全程 ${MARATHON_KM} 公里` };
+    if (km > maxKm) return { error: `「${part}」超過全程 ${maxKm} 公里` };
     kms.push(km);
   }
   const sorted = [...new Set(kms)].sort((a, b) => a - b);
@@ -85,8 +85,8 @@ export function parseKmList(text) {
 export const encodeKmList = (kms) => kms.join('_');
 
 /** A URL list value -> list text for the input box, or '' when it is not a valid list. */
-export function decodeKmList(urlValue) {
-  const r = parseKmList(String(urlValue ?? '').replace(/_/g, ','));
+export function decodeKmList(urlValue, maxKm = MARATHON_KM) {
+  const r = parseKmList(String(urlValue ?? '').replace(/_/g, ','), maxKm);
   return r.kms ? r.kms.join(', ') : '';
 }
 
@@ -94,9 +94,9 @@ export function decodeKmList(urlValue) {
  * Raw custom values (strings, as read from the form or the URL) -> the same values with every bad one
  * replaced by its default. Used when a link or the saved state is read: a bad value never raises an error.
  */
-export function normalizeCustomRaw(raw = {}) {
+export function normalizeCustomRaw(raw = {}, maxKm = MARATHON_KM) {
   const rows = ROW_MODES.includes(raw.bandRows) ? raw.bandRows : DEFAULT_ROWS;
-  const listOk = parseKmList(raw.bandList).kms;
+  const listOk = parseKmList(raw.bandList, maxKm).kms;
   const cols = parseColumns(raw.bandCols).columns;
   return {
     bandRows: rows === 'list' && !listOk ? DEFAULT_ROWS : rows,

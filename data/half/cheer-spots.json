@@ -1,0 +1,43 @@
+{
+ "updated": "2026-12-15",
+ "note": "Spectator groups for the 3D course page. basis = the research line that supports the spot, or 推測 (a plausible default with no source). side: left / right as seen running forward, null = not known (drawn on both sides). Half course: the spots of data/cheer-spots.json on shared road, with half km (scripts/build-half-route.mjs).",
+ "spots": [
+  {
+   "id": "start-crowd",
+   "name": "起跑區",
+   "fromKm": 0,
+   "toKm": 0.6,
+   "side": null,
+   "size": 3,
+   "basis": "推測",
+   "note": "research/03-runner-reports.md:197 寫「前 600 公尺有人拿手機拍照錄影」，沒有說是觀眾還是跑者"
+  },
+  {
+   "id": "zhongshan-north",
+   "name": "中山北路",
+   "fromKm": 8.68,
+   "toKm": 10.26,
+   "side": null,
+   "size": 2,
+   "basis": "推測"
+  },
+  {
+   "id": "nanjing-east",
+   "name": "南京東路加油區",
+   "fromKm": 20.11,
+   "toKm": 21.1,
+   "side": null,
+   "size": 3,
+   "basis": "research/03-runner-reports.md:562 家人加油點：南京東路比看台看得清楚。；:377 約 9:48–9:50 通過南京東路 40.5K"
+  }
+ ],
+ "quiet": [
+  {
+   "id": "viaduct-quiet",
+   "name": "環東高架",
+   "fromKm": 20.4,
+   "toKm": 26.5,
+   "basis": "research/03-runner-reports.md:287 環東上幾乎沒有（加油團）"
+  }
+ ]
+}

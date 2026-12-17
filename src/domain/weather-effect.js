@@ -18,6 +18,9 @@ const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : nu
  * windFromDeg is a vector mean (meteorological: direction the wind comes FROM).
  * Null fields are skipped. Returns nulls when nothing is usable.
  */
+/** raceWindow over the hours of one race (course.weatherWindow, ["06:00", "10:00"] when missing). */
+export const courseWindow = (weather, course) => raceWindow(weather, ...(course?.weatherWindow ?? []));
+
 export function raceWindow(weather, fromTime = '06:00', toTime = '10:00') {
   const rows = (weather?.hourly ?? []).filter((h) => h.time >= fromTime && h.time <= toTime);
   const tempC = mean(rows.map((h) => h.temp_c).filter(isNum));

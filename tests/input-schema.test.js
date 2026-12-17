@@ -19,7 +19,7 @@ test('defaults parse to the documented default plan inputs', () => {
   assert.equal(inputs.gelCarbG, 22);
   // Untouched forecast fields are left out so buildPlan uses the full-precision forecast.
   assert.ok(!('tempC' in inputs) && !('windMs' in inputs) && !('windFromDeg' in inputs));
-  assert.ok(!('weightKg' in inputs) && !('halfSec' in inputs) && !('weeklyKm' in inputs));
+  assert.ok(!('weightKg' in inputs) && !('refSec' in inputs) && !('weeklyKm' in inputs));
 });
 
 test('wrist size: default 170 mm, a view setting that never reaches the plan inputs', () => {
@@ -71,7 +71,7 @@ test('range edges 3:00:00 and 4:30:00 are accepted and build a plan', () => {
 });
 
 test('number fields reject text and out-of-range values', () => {
-  const cases = { startDelaySec: ['x', '-1', '1801'], secondHalfSlowPct: ['4', '-0.5', 'abc'], windMs: ['30', '-2'], windFromDeg: ['361'], weightKg: ['10', 'abc'], carbPerHour: ['0', '500', 'x'], gelCarbG: ['', 'x'], halfTime: ['abc', '0:30:00'], weeklyKm: ['1000'] };
+  const cases = { startDelaySec: ['x', '-1', '1801'], secondHalfSlowPct: ['4', '-0.5', 'abc'], windMs: ['30', '-2'], windFromDeg: ['361'], weightKg: ['10', 'abc'], carbPerHour: ['0', '500', 'x'], gelCarbG: ['', 'x'], refTime: ['abc', '0:30:00'], weeklyKm: ['1000'] };
   for (const [key, list] of Object.entries(cases)) {
     for (const bad of list) {
       const { inputs, errors } = schema.parse(raw({ [key]: bad }));
@@ -82,13 +82,13 @@ test('number fields reject text and out-of-range values', () => {
 });
 
 test('overrides, optional values and blank forecast fields', () => {
-  const { inputs, errors } = schema.parse(raw({ tempC: '20', windMs: '8', windFromDeg: '45', weightKg: '68', halfTime: '1:40:00', weeklyKm: '55', startDelaySec: '600' }));
+  const { inputs, errors } = schema.parse(raw({ tempC: '20', windMs: '8', windFromDeg: '45', weightKg: '68', refTime: '1:40:00', weeklyKm: '55', startDelaySec: '600' }));
   assert.deepEqual(errors, {});
   assert.equal(inputs.tempC, 20);
   assert.equal(inputs.windMs, 8);
   assert.equal(inputs.windFromDeg, 45);
   assert.equal(inputs.weightKg, 68);
-  assert.equal(inputs.halfSec, 6000);
+  assert.equal(inputs.refSec, 6000);
   assert.equal(inputs.weeklyKm, 55);
   assert.equal(inputs.startDelaySec, 600);
   const carb = schema.parse(raw({ carbPerHour: '60' }));

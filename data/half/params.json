@@ -1,0 +1,21 @@
+{
+  "_note": "半馬的參數。只列和全馬不同的值，其他值用 data/params.json。每一個值整個取代全馬的同名參數（來源、信心度一起換）。研究：research/08-half-marathon.md。",
+  "pacing": {
+    "defaultTargetSec": { "value": 6000, "source": "輸入欄預設 1:40:00。常見的半馬目標，不是建議值", "confidence": "高", "note": "輸入欄的預設值" },
+    "defaultStartDelaySec": { "value": 180, "source": "research/08-half-marathon.md 第 2 節：半馬 19,000 人。B 區約 1~4 分鐘，C 區約 7~10 分鐘，D 區約 7~15 分鐘（2023~2025 賽記）", "confidence": "低", "note": "輸入欄的預設值。請依自己的分區修改" },
+    "targetRangeSec": { "value": [3600, 10800], "source": "模型的適用範圍 1:00~3:00。半馬 17.9 km 關門時間是鳴槍後 2 小時 47 分", "confidence": "高", "note": "模型的適用範圍，不是生理數據" },
+    "secondHalfSlowPct": { "value": 0.5, "range": [0, 3], "source": "research/01-pacing-science.md：均勻或微負分段最快。半馬最後 3 km 有麥帥一橋，坡度已經另外計算", "confidence": "中" },
+    "startFirstKmFactor": { "value": 1.05, "source": "research/08-half-marathon.md 第 2 節：半馬 19,000 人，賽記第 1 公里常慢 30 秒以上", "confidence": "低", "note": "第 1 公里的擁擠成本。經驗取值，比全馬的 1.03 大" },
+    "startFirst5kFactor": { "value": 1.015, "source": "research/08-half-marathon.md 第 2 節：擁擠到樂群一路才完全散開", "confidence": "低" },
+    "goalCheckpointsKm": { "value": [5, 10, 15], "source": "半馬的 A、B、C 核對點。15 km 之後只剩 6 km，換目標的意義不大", "confidence": "中" }
+  },
+  "fueling": {
+    "carbPerHour": { "value": 30, "range": [30, 60], "source": "research/08-half-marathon.md 第 4 節：Jeukendrup 2014，1~2 小時的比賽每小時最多 30 g，2~3 小時最多 60 g", "confidence": "中", "note": "目標算的是能量膠加運動飲料的碳水。輸入欄留空時，低於每小時 30 g 才加膠" },
+    "gelWindowKm": { "value": [7.5, 17.5], "source": "research/08-half-marathon.md 第 4 節：第一包約在 40~50 分鐘，最後一包不晚於 17.5 km", "confidence": "中" },
+    "gelEveryKm": { "value": 7.5, "source": "7.5、15 km 各一包，都在水站", "confidence": "中" },
+    "carbLoadGPerKgPerDay": { "value": [7, 10], "source": "research/08-half-marathon.md 第 4 節：Thomas 2016（ACSM），90 分鐘以下的比賽不需要肝醣超補，賽前 24~36 小時每天每公斤 7~12 g", "confidence": "中" }
+  },
+  "prediction": {
+    "reference": { "value": { "distanceM": 10000, "param": "ten", "label": "10 公里成績", "minSec": 1500, "maxSec": 5400, "vickers": false }, "source": "Riegel 公式從 10 公里成績推算半馬（k = 1.06）。Vickers 模型只適用全馬", "confidence": "中", "note": "目標檢查用的參考成績" }
+  }
+}

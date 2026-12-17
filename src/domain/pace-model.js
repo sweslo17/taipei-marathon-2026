@@ -1,9 +1,8 @@
 // Target time -> per-km plan. The returned plan is the single source for every view and export.
 import { buildPieces, meanOver, sectionAt } from './course.js';
-import { raceWindow, windFactor, tempEffect } from './weather-effect.js';
+import { courseWindow, windFactor, tempEffect } from './weather-effect.js';
 import { predict } from './predictor.js';
 
-const HALF_KM = 21.0975;
 const EPS = 1e-9;
 const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
 
@@ -23,14 +22,14 @@ export function gradeFactor(gradePct, G) {
 /** Linear fatigue factor at fraction x of the course for slope a. */
 export const fatigueFactor = (x, a) => 1 + a * (x - 0.5);
 
-function resolveInputs(inputs, params, weather) {
+function resolveInputs(inputs, params, weather, course) {
   const P = params.pacing;
   const { targetSec } = inputs;
   const [minT, maxT] = P.targetRangeSec.value;
   if (!isNum(targetSec) || targetSec < minT || targetSec > maxT) {
     throw new RangeError(`targetSec must be ${minT}-${maxT}: ${targetSec}`);
   }
-  const startDelaySec = inputs.startDelaySec ?? 60;
+  const startDelaySec = inputs.startDelaySec ?? P.defaultStartDelaySec?.value ?? 60;
   if (!isNum(startDelaySec) || startDelaySec < 0) throw new RangeError(`Invalid startDelaySec: ${startDelaySec}`);
   const secondHalfSlowPct = inputs.secondHalfSlowPct ?? P.secondHalfSlowPct.value;
   const [minS, maxS] = P.secondHalfSlowPct.range;
@@ -38,7 +37,7 @@ function resolveInputs(inputs, params, weather) {
     throw new RangeError(`secondHalfSlowPct must be ${minS}-${maxS}: ${secondHalfSlowPct}`);
   }
   // undefined -> forecast; explicit null -> no data.
-  const win = raceWindow(weather);
+  const win = courseWindow(weather, course);
   const pick = (k) => (inputs[k] !== undefined ? inputs[k] : win[k]);
   return {
     ...inputs,
@@ -137,10 +136,11 @@ function solvePieces(pieces, base, a, totalKm, targetSec, capPace) {
  * (bisection; the ratio rises with the slope). Returns { pieceSec, slope, clamped }.
  */
 function calibrateFatigue(pieces, base, totalKm, targetSec, capPace, slowPct, bound) {
+  const halfKm = totalKm / 2;
   const want = 1 + slowPct / 100;
   const run = (a) => {
     const pieceSec = solvePieces(pieces, base, a, totalKm, targetSec, capPace);
-    const first = interp(buildProfile(pieces, pieceSec, false), HALF_KM);
+    const first = interp(buildProfile(pieces, pieceSec, false), halfKm);
     return { pieceSec, ratio: (targetSec - first) / first };
   };
   let lo = -bound;
@@ -207,16 +207,25 @@ function buildWarnings(inp, params, temp, prediction) {
   if (temp && temp.pct >= 1) {
     w.push(`比賽氣溫比基準氣溫高，估計慢約 ${temp.pct.toFixed(1)}%（信心度${temp.confidence}）。目標時間沒有自動調整。`);
   }
-  if (prediction && inp.targetSec < prediction.vickersSec) {
-    const min = Math.round((prediction.vickersSec - inp.targetSec) / 60);
-    w.push(`目標比 Vickers 預測快約 ${min} 分鐘。目標偏積極。`);
+  if (prediction && inp.targetSec < prediction.predictedSec) {
+    const min = Math.round((prediction.predictedSec - inp.targetSec) / 60);
+    const model = prediction.method === 'vickers' ? 'Vickers' : 'Riegel';
+    w.push(`目標比 ${model} 預測快約 ${min} 分鐘。目標偏積極。`);
   }
   return w;
 }
 
+/** The 5 km marks below the finish, the halfway point and the finish, in order: 5, 10, ..., 21.0975, ..., 40, 42.195. */
+export function checkMarks(totalKm) {
+  const marks = [];
+  for (let k = 5; k < totalKm - EPS; k += 5) marks.push(k);
+  marks.push(totalKm / 2, totalKm);
+  return [...new Set(marks)].sort((a, b) => a - b);
+}
+
 /** Build the race plan. Throws RangeError on invalid targetSec, startDelaySec or secondHalfSlowPct. */
 export function buildPlan(inputs, course, params, weather) {
-  const inp = resolveInputs(inputs ?? {}, params, weather);
+  const inp = resolveInputs(inputs ?? {}, params, weather, course);
   const P = params.pacing;
   const totalKm = course.distanceKm;
   const watchFactor = P.watchFactor.value;
@@ -235,7 +244,8 @@ export function buildPlan(inputs, course, params, weather) {
   plan.km = kmRows(course, profile, inp, watchFactor);
 
   const at = (km) => q(timeAtKm(plan, km));
-  const fiveKMarks = [5, 10, 15, 20, HALF_KM, 25, 30, 35, 40, totalKm];
+  const halfKm = totalKm / 2;
+  const fiveKMarks = checkMarks(totalKm);
   plan.fiveK = fiveKMarks.map((km) => {
     const prev = Math.floor((km - EPS) / 5) * 5;
     const cumChipSec = at(km);
@@ -248,7 +258,7 @@ export function buildPlan(inputs, course, params, weather) {
     return { id: s.id, name: s.name, fromKm: s.fromKm, toKm: s.toKm, avgPaceSec: pace, deltaVsAvgSec: pace - avgPaceSec };
   });
 
-  const firstSec = timeAtKm(plan, HALF_KM);
+  const firstSec = timeAtKm(plan, halfKm);
   plan.halves = { firstSec, secondSec: inp.targetSec - firstSec };
 
   const step = P.goalStepPct.value / 100;
@@ -267,7 +277,7 @@ export function buildPlan(inputs, course, params, weather) {
     { raceTempC: inp.tempC, baselineTempC: inp.baselineTempC, targetSec: inp.targetSec },
     params.temperature
   );
-  plan.prediction = predict({ halfSec: inp.halfSec, weeklyKm: inp.weeklyKm }, params.prediction);
+  plan.prediction = predict({ refSec: inp.refSec, weeklyKm: inp.weeklyKm }, params.prediction, totalKm * 1000);
   plan.warnings = buildWarnings(inp, params, plan.tempEffect, plan.prediction);
   if (fatigue.clamped) plan.warnings.push('坡度和風的影響太大，前後半差無法完全符合設定值。');
   return plan;

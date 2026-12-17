@@ -70,6 +70,18 @@
       "source": "docs/design.md 第 6 節：目標時間範圍 3:00~4:30",
       "confidence": "高",
       "note": "模型的適用範圍，不是生理數據"
+    },
+    "defaultTargetSec": {
+      "value": 12450,
+      "source": "docs/design.md 第 6 節：預設目標 3:27:30",
+      "confidence": "高",
+      "note": "輸入欄的預設值"
+    },
+    "defaultStartDelaySec": {
+      "value": 60,
+      "source": "docs/design.md 第 6 節：起跑延遲預設 60 秒",
+      "confidence": "中",
+      "note": "輸入欄的預設值。用來換算大會時間"
     }
   },
   "grade": {
@@ -190,6 +202,19 @@
       "value": 1.609344,
       "source": "定義值",
       "confidence": "高"
+    },
+    "reference": {
+      "value": {
+        "distanceM": 21097.5,
+        "param": "half",
+        "label": "半馬成績",
+        "minSec": 3600,
+        "maxSec": 12600,
+        "vickers": true
+      },
+      "source": "Vickers & Vertosick 2016 Model 1 用半馬成績和週跑量預測全馬",
+      "confidence": "高",
+      "note": "目標檢查用的參考成績"
     }
   },
   "fueling": {
