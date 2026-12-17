@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title>2026 臺北馬拉松 3D 賽道模擬</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a5d8f'/%3E%3Ctext x='16' y='22.5' font-family='sans-serif' font-size='16' font-weight='700' text-anchor='middle' fill='%23fff'%3E42%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./sim.css?v=3b254c7c">
+<link rel="stylesheet" href="./sim.css?v=91a8ae05">
 </head>
 <body>
 <div id="map" role="img" aria-label="2026 臺北馬拉松賽道 3D 地圖"></div>
@@ -67,7 +67,7 @@
     <span class="mm-caret" aria-hidden="true"></span>
   </button>
   <canvas class="mm-canvas" data-mm="canvas" role="img" aria-label="全程路線，北方在上。點一下路線跳到那一公里"></canvas>
-  <p class="mm-legend" data-mm="legend"><i class="mm-dot"></i>水站<i class="mm-dot gel"></i>補給膠站<span class="mm-hint">點路線跳過去</span></p>
+  <p class="mm-legend" data-mm="legend"><i class="mm-dot"></i>水站<span data-mm="gel-legend"><i class="mm-dot gel"></i>補給膠站</span><span class="mm-hint">點路線跳過去</span></p>
 </aside>
 
 <div id="labels" class="labels" aria-hidden="true"></div>
@@ -100,7 +100,7 @@
   <div class="sheet" data-ctl="sheet">
   <div class="row row-scrub">
     <input type="range" data-ctl="scrub" aria-label="路線位置（公里）">
-    <span class="scrub-km" data-ctl="scrub-km">0.0 / 42.195 公里</span>
+    <span class="scrub-km" data-ctl="scrub-km">0.0 公里</span>
     <button type="button" class="reset-view" data-ctl="reset-view" title="回到預設視角（在地圖上連按兩下也可以）。滾輪縮放，拖曳旋轉" disabled>重設視角</button>
   </div>
   <div class="row row-jumps" data-ctl="jumps" role="group" aria-label="跳到路段"></div>
@@ -109,6 +109,6 @@
 
 <div id="status" class="status" role="status">載入中…</div>
 <noscript><p class="status">這個頁面需要啟用 JavaScript。</p></noscript>
-<script src="./sim.js?v=ea0912a0"></script>
+<script src="./sim.js?v=87d968be"></script>
 </body>
 </html>

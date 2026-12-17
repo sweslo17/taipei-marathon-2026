@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>2026 臺北馬拉松配速策略</title>
-<meta name="claude:search" content="全程馬拉松的配速策略計算頁。輸入目標完賽時間後，頁面算出逐公里配速、分段策略、水站補給時程、意外狀況處理、天氣和賽前時程，並提供可列印的配速手環。也稱為 marathon pace calculator、pace band、配速表。">
+<meta name="claude:search" content="2026 臺北馬拉松全程與半程馬拉松的配速策略計算頁，用網址的 race=half 切換半馬。輸入目標完賽時間後，頁面算出逐公里配速、分段策略、水站補給時程、意外狀況處理、天氣和賽前時程，並提供可列印的配速手環。也稱為 marathon pace calculator、pace band、配速表。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a5d8f'/%3E%3Ctext x='16' y='22.5' font-family='sans-serif' font-size='16' font-weight='700' text-anchor='middle' fill='%23fff'%3E42%3C/text%3E%3C/svg%3E">
 <style>
 /* Taipei Marathon 2026 pace tool. Mobile first (390 px), also good on desktop.
@@ -83,6 +83,39 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .eyebrow { margin: 0 0 4px; color: var(--ink-3); font-size: 0.875rem; font-weight: 600; letter-spacing: 0.02em; }
 h1 { font-size: 1.5rem; font-weight: 800; }
 .h1-sub { display: block; color: var(--accent); font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+.eyebrow-race { color: var(--accent); font-weight: 800; }
+
+/* ---------- Race switch: 全馬 / 半馬 as a segmented control. The race on the page is filled. ---------- */
+
+.race-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  max-width: 420px;
+  margin-top: 12px;
+  padding: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.race-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 4px 10px;
+  border-radius: 11px;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.race-opt small { color: inherit; font-size: 0.75rem; font-weight: 600; opacity: 0.8; }
+a.race-opt:hover { background: var(--surface); color: var(--ink); }
+.race-opt[aria-current] { background: var(--accent); color: var(--accent-ink); font-weight: 800; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+@media print { .race-switch { display: none; } }
 
 /* ---------- Site bar: the title and the two page tabs (shared with the 3D page) ---------- */
 
@@ -453,6 +486,7 @@ body.view-band .band-view { display: block; width: 100%; max-width: 980px; margi
 /* ---------- Screen-only toolbar ---------- */
 .band-toolbar { margin-bottom: 10px; }
 .band-toolbar h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
+.band-race { display: inline-block; margin-left: 10px; padding: 1px 12px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.8125rem; font-weight: 700; vertical-align: middle; }
 .band-toolbar p { margin: 0 0 0.6em; }
 .band-wrist { max-width: 16rem; margin: 10px 0; }
 .band-actions { display: flex; gap: 10px; margin-top: 10px; }
@@ -582,10 +616,10 @@ body.view-band .band-view { display: block; width: 100%; max-width: 980px; margi
 "use strict";
 var __defs = {
 "data/course.json": function (exports, __require) {
-exports.default = {"name":"2026 臺北馬拉松 全程馬拉松","raceDate":"2026-12-20","startClock":"06:30","distanceKm":42.195,"source":"research/02-course.md 第 2.2、3.2、3.3、4.3、5.2、6 節。0~38.6 km 由 2021 跑者軌跡推算（誤差約 ±0.1 km），38.6 km 後用幾何計算。補給站是 2026 官方供應表和路線圖（使用者在 2026-12-15 提供）","headingConvention":"行進方向的羅盤方位角，0 = 北，90 = 東","flagLabels":{"crowded":"擁擠","turn":"轉彎","sharpTurn":"急彎","uturn":"折返","climb":"上坡","descent":"下坡","exposed":"無遮蔽","narrow":"路窄","gpsPoor":"GPS 可能不準","halfMarathon":"與半馬同路"},"gradesNote":"坡度只採用第 3.2 節列出的主要上下坡，其他路段視為 0%。官方標高圖的小起伏（例如 10 km 的小凸起、28.1 km 水門短下坡）沒有放進模型","grades":[{"fromKm":0,"toKm":13.6,"gradePct":0,"riseM":0,"name":"平路"},{"fromKm":13.6,"toKm":14,"gradePct":2.5,"riseM":10,"name":"中山橋上橋"},{"fromKm":14,"toKm":15,"gradePct":-0.8,"riseM":-8,"name":"中山橋下橋到北安路"},{"fromKm":15,"toKm":20.4,"gradePct":0,"riseM":0,"name":"平路"},{"fromKm":20.4,"toKm":20.7,"gradePct":4,"riseM":12,"name":"環東匝道第一段"},{"fromKm":20.7,"toKm":21.4,"gradePct":0.571,"riseM":4,"name":"匝道後段"},{"fromKm":21.4,"toKm":22.6,"gradePct":-0.25,"riseM":-3,"name":"環東第一平台"},{"fromKm":22.6,"toKm":23.1,"gradePct":3,"riseM":15,"name":"環東第二段上坡（升到最高層）"},{"fromKm":23.1,"toKm":26,"gradePct":-0.19,"riseM":-5.5,"name":"環東高架平台"},{"fromKm":26,"toKm":26.5,"gradePct":-3.6,"riseM":-18,"name":"經貿一路匝道下坡"},{"fromKm":26.5,"toKm":42.195,"gradePct":0,"riseM":0,"name":"平路"}],"segments":[{"fromKm":0,"toKm":1.37,"road":"仁愛路四段","headingDeg":272,"gradePct":0,"notes":"起跑後直線。快車道加公車專用道，有貓眼石。人多，不要推擠","flags":["crowded","gpsPoor"]},{"fromKm":1.37,"toKm":1.45,"road":"仁愛敦南圓環","headingDeg":272,"gradePct":0,"notes":"繞圓環，小 S 彎","flags":["turn","crowded"]},{"fromKm":1.45,"toKm":4.5,"road":"仁愛路四段到一段","headingDeg":272,"gradePct":0,"notes":"林蔭大道，有樹蔭。2.5 km 穿過建國高架下方","flags":[]},{"fromKm":4.5,"toKm":4.56,"road":"景福門圓環（中山南路，逆向）","headingDeg":180,"gradePct":0,"notes":"左轉。第 1 次經過景福門","flags":["turn"]},{"fromKm":4.56,"toKm":5.29,"road":"信義路一段","headingDeg":120,"gradePct":0,"notes":"左轉進信義路。5 km 第 1 個水站，很擠","flags":["turn","crowded"]},{"fromKm":5.29,"toKm":5.63,"road":"杭州南路（逆向）","headingDeg":209,"gradePct":0,"notes":"右轉。全馬右轉愛國東路，半馬直行","flags":["turn"]},{"fromKm":5.63,"toKm":6.28,"road":"愛國東路","headingDeg":293,"gradePct":0,"notes":"右轉。中正紀念堂南側","flags":["turn"]},{"fromKm":6.28,"toKm":7.27,"road":"愛國西路","headingDeg":286,"gradePct":0,"notes":"直行過南門","flags":[]},{"fromKm":7.27,"toKm":8.39,"road":"中華路一段","headingDeg":14,"gradePct":0,"notes":"右轉。7.5 km 海綿站加廁所","flags":["turn"]},{"fromKm":8.39,"toKm":8.78,"road":"忠孝西路一段","headingDeg":90,"gradePct":0,"notes":"北門前右轉。臺北車站前，高樓多，GPS 可能飄","flags":["turn","gpsPoor"]},{"fromKm":8.78,"toKm":9.58,"road":"重慶南路一段","headingDeg":180,"gradePct":0,"notes":"右轉，往總統府","flags":["turn","gpsPoor"]},{"fromKm":9.58,"toKm":10.02,"road":"凱達格蘭大道（逆向）","headingDeg":101,"gradePct":0,"notes":"總統府前左轉。10 km 水站、醫護、廁所","flags":["turn"]},{"fromKm":10.02,"toKm":10.77,"road":"中山南路（逆向）","headingDeg":16,"gradePct":0,"notes":"景福門左轉。半馬從這裡併入，快的半馬跑者會從後面超車","flags":["turn","halfMarathon"]},{"fromKm":10.77,"toKm":11.56,"road":"中山北路一段","headingDeg":22,"gradePct":0,"notes":"11.06 km 穿過市民大道高架下","flags":["halfMarathon"]},{"fromKm":11.56,"toKm":12.85,"road":"中山北路二段","headingDeg":358,"gradePct":0,"notes":"12.5 km 海綿站。楓香林蔭","flags":["halfMarathon"]},{"fromKm":12.85,"toKm":13.9,"road":"中山北路三段","headingDeg":10,"gradePct":0.71,"notes":"13.6 km 起開始上橋。橋前有醫護站加廁所","flags":["halfMarathon"]},{"fromKm":13.9,"toKm":14.11,"road":"中山橋","headingDeg":47,"gradePct":0.77,"notes":"第一個明顯坡，橋頂約 14.0 km。橋北端有多層高架，GPS 可能短暫失準","flags":["climb","halfMarathon","gpsPoor"]},{"fromKm":14.11,"toKm":14.46,"road":"中山北路四段（快車道內側兩線）","headingDeg":32,"gradePct":-0.8,"notes":"下坡，右彎。全馬走快車道內側兩線","flags":["descent","turn","halfMarathon"]},{"fromKm":14.46,"toKm":15.7,"road":"北安路","headingDeg":83,"gradePct":-0.35,"notes":"右轉，緩下後平。15 km 水站加廁所","flags":["descent","turn","halfMarathon"]},{"fromKm":15.7,"toKm":16.87,"road":"明水路（逆向）","headingDeg":92,"gradePct":0,"notes":"16.2 km 穿過大直橋下","flags":["halfMarathon"]},{"fromKm":16.87,"toKm":18.3,"road":"樂群一路（逆向）","headingDeg":94,"gradePct":0,"notes":"17.5 km 醫護、海綿、廁所","flags":["halfMarathon"]},{"fromKm":18.3,"toKm":18.68,"road":"樂群一路東段","headingDeg":71,"gradePct":0,"notes":"微左，接堤頂大道","flags":["halfMarathon"]},{"fromKm":18.68,"toKm":19.2,"road":"堤頂大道二段","headingDeg":129,"gradePct":0,"notes":"大右彎，河堤內側道路","flags":["turn","halfMarathon"]},{"fromKm":19.2,"toKm":20.4,"road":"堤頂大道一段","headingDeg":179,"gradePct":0,"notes":"20 km 水站加廁所。半馬往南上麥帥一橋，全馬上環東匝道","flags":["halfMarathon"]},{"fromKm":20.4,"toKm":21.2,"road":"環東匝道（逆向）","headingDeg":170,"gradePct":1.86,"notes":"上坡。20.4~20.7 km 爬升約 12 m，之後緩上到 21.4 km","flags":["climb","exposed"]},{"fromKm":21.2,"toKm":21.55,"road":"匝道彎段","headingDeg":127,"gradePct":0.22,"notes":"第 3 層高架，大左彎。路面可能橫向傾斜","flags":["turn","exposed","gpsPoor"]},{"fromKm":21.55,"toKm":21.84,"road":"匝道併入環東","headingDeg":66,"gradePct":-0.25,"notes":"左彎，近平，微下","flags":["turn","exposed","gpsPoor"]},{"fromKm":21.84,"toKm":23,"road":"環東大道（逆向）","headingDeg":59,"gradePct":0.87,"notes":"22.5 km 海綿站加廁所。22.6~23.1 km 第二段上坡。冬季東北季風時是正逆風，沒有遮蔽","flags":["climb","exposed"]},{"fromKm":23,"toKm":23.5,"road":"環東大道","headingDeg":113,"gradePct":0.45,"notes":"右彎。全程最高點約 23.1~23.5 km","flags":["turn","exposed"]},{"fromKm":23.5,"toKm":24.9,"road":"環東大道","headingDeg":92,"gradePct":-0.19,"notes":"高架平台，微下","flags":["exposed"]},{"fromKm":24.9,"toKm":25.7,"road":"環東大道","headingDeg":54,"gradePct":-0.19,"notes":"左彎，微下。25 km 醫護、水站、廁所","flags":["turn","exposed"]},{"fromKm":25.7,"toKm":25.98,"road":"環東大道","headingDeg":90,"gradePct":-0.19,"notes":"右彎，微下","flags":["turn","exposed"]},{"fromKm":25.98,"toKm":26.55,"road":"經貿一路匝道（逆向）","headingDeg":139,"gradePct":-3.16,"notes":"下坡。26.0~26.5 km 下降約 18 m","flags":["descent","turn"]},{"fromKm":26.55,"toKm":26.8,"road":"經貿一路（逆向）","headingDeg":151,"gradePct":0,"notes":"大樓間，風小。26.8 km 全馬折返點","flags":["uturn"]},{"fromKm":26.8,"toKm":27.61,"road":"經貿一路（順向）","headingDeg":329,"gradePct":0,"notes":"與下匝道的跑者對向。27.5 km 海綿站加廁所","flags":["uturn"]},{"fromKm":27.61,"toKm":27.75,"road":"港東街","headingDeg":111,"gradePct":0,"notes":"右轉，急彎，會減速","flags":["sharpTurn","gpsPoor"]},{"fromKm":27.75,"toKm":28.17,"road":"港東街","headingDeg":137,"gradePct":0,"notes":"在環東高架正下方","flags":["gpsPoor"]},{"fromKm":28.17,"toKm":29,"road":"南湖左岸河濱","headingDeg":308,"gradePct":0,"notes":"基1號水門短下坡加急彎窄口，進河濱。車道窄、彎多","flags":["sharpTurn","narrow","gpsPoor"]},{"fromKm":29,"toKm":29.6,"road":"南湖左岸河濱","headingDeg":236,"gradePct":0,"notes":"左彎。29.3 km 穿過南湖大橋下","flags":["turn","narrow","gpsPoor"]},{"fromKm":29.6,"toKm":31.2,"road":"南湖左岸河濱","headingDeg":263,"gradePct":0,"notes":"30 km 水站加廁所。在環東高架下方，GPS 可能飄，可擋雨","flags":["narrow","gpsPoor"]},{"fromKm":31.2,"toKm":32.2,"road":"成美左岸河濱","headingDeg":237,"gradePct":0,"notes":"左彎。31.5 km 穿過成功橋下","flags":["turn","narrow"]},{"fromKm":32.2,"toKm":33.5,"road":"成美左岸河濱","headingDeg":253,"gradePct":0,"notes":"32.5 km 海綿站加廁所。33.3 km 彩虹橋","flags":["narrow"]},{"fromKm":33.5,"toKm":33.9,"road":"河道大彎","headingDeg":315,"gradePct":0,"notes":"右彎約 90°，由往西轉往北","flags":["turn","narrow"]},{"fromKm":33.9,"toKm":35.3,"road":"觀山河濱","headingDeg":348,"gradePct":0,"notes":"35 km 水站加廁所。35.3 km 穿過民權大橋下","flags":["narrow"]},{"fromKm":35.3,"toKm":36,"road":"觀山河濱","headingDeg":21,"gradePct":0,"notes":"微右","flags":["narrow"]},{"fromKm":36,"toKm":36.5,"road":"觀山河濱","headingDeg":349,"gradePct":0,"notes":"36.15 km 穿過國道 1 號下","flags":["narrow"]},{"fromKm":36.5,"toKm":36.75,"road":"河道彎","headingDeg":279,"gradePct":0,"notes":"左彎約 90°，進迎風河濱公園","flags":["turn","narrow"]},{"fromKm":36.75,"toKm":37.3,"road":"迎風河濱公園","headingDeg":236,"gradePct":0,"notes":"約 37.3 km 迎風折返點，180° 掉頭","flags":["uturn","narrow"]},{"fromKm":37.3,"toKm":37.9,"road":"迎風河濱公園（回程）","headingDeg":95,"gradePct":0,"notes":"37.5 km 海綿站加廁所","flags":["uturn","narrow"]},{"fromKm":37.9,"toKm":38.61,"road":"觀山河濱（回程）","headingDeg":180,"gradePct":0,"notes":"右彎約 90°，再穿過國道 1 號下","flags":["turn","narrow"]},{"fromKm":38.61,"toKm":40.15,"road":"塔悠路","headingDeg":175,"gradePct":0,"notes":"出基6號水門，右轉再馬上左轉，短上坡。40 km 水站、醫護、廁所","flags":["sharpTurn"]},{"fromKm":40.15,"toKm":41.96,"road":"南京東路五段到四段（逆向）","headingDeg":270,"gradePct":0,"notes":"右轉。半馬人潮在此並行，以分隔島分開。最後直線約 1.8 km","flags":["turn","halfMarathon"]},{"fromKm":41.96,"toKm":42.195,"road":"臺北田徑場","headingDeg":180,"gradePct":0,"notes":"左轉進場，上跑道到終點","flags":["turn"]}],"elevation":[{"km":0,"m":36},{"km":1,"m":35},{"km":2,"m":35},{"km":3,"m":33},{"km":5,"m":34.5},{"km":6,"m":37},{"km":8,"m":34},{"km":10,"m":41},{"km":12,"m":35},{"km":13,"m":36},{"km":14,"m":45.5},{"km":15,"m":39},{"km":16,"m":37.5},{"km":18,"m":40},{"km":20,"m":41.5},{"km":21,"m":54},{"km":22,"m":54},{"km":23.5,"m":68},{"km":24,"m":65},{"km":25,"m":65},{"km":26,"m":61},{"km":26.5,"m":42},{"km":28,"m":44},{"km":30,"m":42.5},{"km":31,"m":44},{"km":33,"m":41},{"km":35,"m":41},{"km":37,"m":39},{"km":39,"m":42},{"km":40,"m":42},{"km":42.195,"m":42}],"elevationNote":"2025 官方標高圖讀值，誤差 ±1 m。絕對高度偏高，只用相對值","aidStations":[{"km":5,"place":"中正紀念堂東北側（信義路一段附近）","water":true,"sports":true,"sponge":false,"gel":false,"salt":false,"food":[],"toilet":false,"medical":false},{"km":7.5,"place":"中華路一段（西門附近）","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":true,"medical":false},{"km":10,"place":"凱達格蘭大道／景福門","water":true,"sports":true,"sponge":false,"gel":false,"salt":false,"food":["香蕉","小番茄","巧克力餅乾","捲心酥","花生巧克力牛軋糖","蘇打餅","梅乾","仙楂餅"],"toilet":true,"medical":true},{"km":12.5,"place":"中山北路二段","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":["香蕉","小番茄","花生巧克力牛軋糖","蘇打餅","梅乾","仙楂餅","郭元益造型餅乾"],"toilet":false,"medical":false},{"km":15,"place":"北安路（忠烈祠前）","water":true,"sports":true,"sponge":false,"gel":false,"salt":true,"food":["香蕉","小番茄","巧克力餅乾","方塊酥","花生巧克力牛軋糖","蘇打餅","梅乾","仙楂餅"],"toilet":true,"medical":false},{"km":17.5,"place":"樂群一路","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":true,"medical":true},{"km":20,"place":"堤頂大道一段","water":true,"sports":true,"sponge":false,"gel":true,"salt":true,"food":["香蕉","小番茄","巧克力餅乾","方塊酥","捲心酥","花生巧克力牛軋糖","蘇打餅","煎餅","梅乾","仙楂餅"],"toilet":true,"medical":false},{"km":22.5,"place":"環東大道（高架上）","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":true,"medical":false},{"km":25,"place":"環東大道（高架上）","water":true,"sports":true,"sponge":false,"gel":false,"salt":true,"food":["香蕉","小番茄","巧克力餅乾","方塊酥","捲心酥","花生巧克力牛軋糖","蘇打餅","煎餅","梅乾","仙楂餅"],"toilet":true,"medical":true},{"km":27.5,"place":"經貿一路回程／港東街","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":true,"medical":false},{"km":30,"place":"南湖左岸河濱","water":true,"sports":true,"sponge":false,"gel":true,"salt":true,"food":["香蕉","小番茄","巧克力餅乾","方塊酥","捲心酥","花生巧克力牛軋糖","蘇打餅","煎餅","梅乾","仙楂餅"],"toilet":true,"medical":false},{"km":32.5,"place":"成美左岸河濱（彩虹橋東側）","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":true,"medical":false},{"km":35,"place":"觀山河濱","water":true,"sports":true,"sponge":false,"gel":false,"salt":true,"food":["香蕉","小番茄","巧克力餅乾","方塊酥","捲心酥","花生巧克力牛軋糖","蘇打餅","煎餅","梅乾","仙楂餅"],"toilet":true,"medical":true},{"km":37.5,"place":"迎風狗運動公園（折返後）","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":true,"medical":false},{"km":40,"place":"塔悠路，南京東路口前","water":true,"sports":true,"sponge":false,"gel":false,"salt":true,"food":["香蕉","小番茄","巧克力餅乾","捲心酥","蘇打餅","煎餅","梅乾","仙楂餅"],"toilet":true,"medical":false}],"aidStationsNote":"2026 官方「全/半程馬拉松組食物飲水供應表」與 2026 官方路線圖（docs/official/）。由圖示判讀，信心：中高。大會能量膠（Betery 能量果膠）只在 20、30 km（2025 年是 20、25、30 km）。鹽糖品牌是淨極勁。大會鼓勵跑者自備水杯。路線圖另外標出不在水站的醫護站：起點、中山橋前、環東過基隆河處、終點。35 km 水站旁的醫護圖示算在 35 km 站。補給站位置以現場實際擺設為準。","cutoffs":[{"no":1,"place":"凱達格蘭大道-中山南路（景福門圓環）","km":10,"clock":"08:03","fromGunSec":5580},{"no":2,"place":"中山北路-中山橋尾","km":14.1,"clock":"08:34","fromGunSec":7440},{"no":3,"place":"堤頂大道-環東堤頂出口","km":20.4,"clock":"09:24","fromGunSec":10440},{"no":4,"place":"全馬折返點","km":26.8,"clock":"10:14","fromGunSec":13440},{"no":5,"place":"基6號塔悠疏散門","km":38.6,"clock":"11:46","fromGunSec":18960},{"no":6,"place":"塔悠路（南京東路五段路口）","km":40,"clock":"11:57","fromGunSec":19620},{"no":7,"place":"臺北田徑場（終點）","km":42.195,"clock":"12:15","fromGunSec":20700}],"sections":[{"id":"city","name":"起跑與古城","fromKm":0,"toKm":10},{"id":"north","name":"中山北路到堤頂大道","fromKm":10,"toKm":20.4},{"id":"viaduct","name":"環東","fromKm":20.4,"toKm":26.5},{"id":"river","name":"折返與河濱","fromKm":26.5,"toKm":38.6},{"id":"finish","name":"塔悠路到終點","fromKm":38.6,"toKm":42.195}],"bottlenecks":[{"fromKm":0,"toKm":2,"issue":"人多。不要推擠。仁愛路有貓眼石","years":"2020–2025","confidence":"高"},{"fromKm":5,"toKm":5,"issue":"第一個水站幾乎一定壅擠","years":"2024、2025","confidence":"中"},{"fromKm":10,"toKm":20.4,"issue":"全馬與半馬共用路線。快的半馬跑者會從後面超車","years":"2025","confidence":"高"},{"fromKm":14.1,"toKm":15.7,"issue":"中山橋尾到北安路分流：全馬走快車道內側兩線，半馬走機慢車道","years":"2025、2026","confidence":"高"},{"fromKm":20.4,"toKm":25.98,"issue":"環東部分路面橫向傾斜。內側較平，但有貓眼石","years":"2023","confidence":"低"},{"fromKm":27.6,"toKm":28.17,"issue":"港東街急轉、基1 水門入口。急彎加窄口","years":null,"confidence":"低"},{"fromKm":28.2,"toKm":38.6,"issue":"河濱自行車道彎多、路窄，小心推擠","years":"2020、2023","confidence":"中"},{"fromKm":37.3,"toKm":37.3,"issue":"迎風折返點，180° 掉頭","years":"2025","confidence":"中"},{"fromKm":38.61,"toKm":38.61,"issue":"基6 水門出口：右轉再左轉","years":null,"confidence":"低"},{"fromKm":40,"toKm":40.15,"issue":"全馬與半馬匯集。工作人員會分流，但要小心相撞","years":"2020","confidence":"中"}]};
+exports.default = {"name":"2026 臺北馬拉松 全程馬拉松","raceDate":"2026-12-20","startClock":"06:30","weatherWindow":["06:00","10:00"],"distanceKm":42.195,"source":"research/02-course.md 第 2.2、3.2、3.3、4.3、5.2、6 節。0~38.6 km 由 2021 跑者軌跡推算（誤差約 ±0.1 km），38.6 km 後用幾何計算。補給站是 2026 官方供應表和路線圖（使用者在 2026-12-15 提供）","headingConvention":"行進方向的羅盤方位角，0 = 北，90 = 東","flagLabels":{"crowded":"擁擠","turn":"轉彎","sharpTurn":"急彎","uturn":"折返","climb":"上坡","descent":"下坡","exposed":"無遮蔽","narrow":"路窄","gpsPoor":"GPS 可能不準","halfMarathon":"與半馬同路"},"gradesNote":"坡度只採用第 3.2 節列出的主要上下坡，其他路段視為 0%。官方標高圖的小起伏（例如 10 km 的小凸起、28.1 km 水門短下坡）沒有放進模型","grades":[{"fromKm":0,"toKm":13.6,"gradePct":0,"riseM":0,"name":"平路"},{"fromKm":13.6,"toKm":14,"gradePct":2.5,"riseM":10,"name":"中山橋上橋"},{"fromKm":14,"toKm":15,"gradePct":-0.8,"riseM":-8,"name":"中山橋下橋到北安路"},{"fromKm":15,"toKm":20.4,"gradePct":0,"riseM":0,"name":"平路"},{"fromKm":20.4,"toKm":20.7,"gradePct":4,"riseM":12,"name":"環東匝道第一段"},{"fromKm":20.7,"toKm":21.4,"gradePct":0.571,"riseM":4,"name":"匝道後段"},{"fromKm":21.4,"toKm":22.6,"gradePct":-0.25,"riseM":-3,"name":"環東第一平台"},{"fromKm":22.6,"toKm":23.1,"gradePct":3,"riseM":15,"name":"環東第二段上坡（升到最高層）"},{"fromKm":23.1,"toKm":26,"gradePct":-0.19,"riseM":-5.5,"name":"環東高架平台"},{"fromKm":26,"toKm":26.5,"gradePct":-3.6,"riseM":-18,"name":"經貿一路匝道下坡"},{"fromKm":26.5,"toKm":42.195,"gradePct":0,"riseM":0,"name":"平路"}],"segments":[{"fromKm":0,"toKm":1.37,"road":"仁愛路四段","headingDeg":272,"gradePct":0,"notes":"起跑後直線。快車道加公車專用道，有貓眼石。人多，不要推擠","flags":["crowded","gpsPoor"]},{"fromKm":1.37,"toKm":1.45,"road":"仁愛敦南圓環","headingDeg":272,"gradePct":0,"notes":"繞圓環，小 S 彎","flags":["turn","crowded"]},{"fromKm":1.45,"toKm":4.5,"road":"仁愛路四段到一段","headingDeg":272,"gradePct":0,"notes":"林蔭大道，有樹蔭。2.5 km 穿過建國高架下方","flags":[]},{"fromKm":4.5,"toKm":4.56,"road":"景福門圓環（中山南路，逆向）","headingDeg":180,"gradePct":0,"notes":"左轉。第 1 次經過景福門","flags":["turn"]},{"fromKm":4.56,"toKm":5.29,"road":"信義路一段","headingDeg":120,"gradePct":0,"notes":"左轉進信義路。5 km 第 1 個水站，很擠","flags":["turn","crowded"]},{"fromKm":5.29,"toKm":5.63,"road":"杭州南路（逆向）","headingDeg":209,"gradePct":0,"notes":"右轉。全馬右轉愛國東路，半馬直行","flags":["turn"]},{"fromKm":5.63,"toKm":6.28,"road":"愛國東路","headingDeg":293,"gradePct":0,"notes":"右轉。中正紀念堂南側","flags":["turn"]},{"fromKm":6.28,"toKm":7.27,"road":"愛國西路","headingDeg":286,"gradePct":0,"notes":"直行過南門","flags":[]},{"fromKm":7.27,"toKm":8.39,"road":"中華路一段","headingDeg":14,"gradePct":0,"notes":"右轉。7.5 km 海綿站加廁所","flags":["turn"]},{"fromKm":8.39,"toKm":8.78,"road":"忠孝西路一段","headingDeg":90,"gradePct":0,"notes":"北門前右轉。臺北車站前，高樓多，GPS 可能飄","flags":["turn","gpsPoor"]},{"fromKm":8.78,"toKm":9.58,"road":"重慶南路一段","headingDeg":180,"gradePct":0,"notes":"右轉，往總統府","flags":["turn","gpsPoor"]},{"fromKm":9.58,"toKm":10.02,"road":"凱達格蘭大道（逆向）","headingDeg":101,"gradePct":0,"notes":"總統府前左轉。10 km 水站、醫護、廁所","flags":["turn"]},{"fromKm":10.02,"toKm":10.77,"road":"中山南路（逆向）","headingDeg":16,"gradePct":0,"notes":"景福門左轉。半馬從這裡併入，快的半馬跑者會從後面超車","flags":["turn","halfMarathon"]},{"fromKm":10.77,"toKm":11.56,"road":"中山北路一段","headingDeg":22,"gradePct":0,"notes":"11.06 km 穿過市民大道高架下","flags":["halfMarathon"]},{"fromKm":11.56,"toKm":12.85,"road":"中山北路二段","headingDeg":358,"gradePct":0,"notes":"12.5 km 海綿站。楓香林蔭","flags":["halfMarathon"]},{"fromKm":12.85,"toKm":13.9,"road":"中山北路三段","headingDeg":10,"gradePct":0.71,"notes":"13.6 km 起開始上橋。橋前有醫護站加廁所","flags":["halfMarathon"]},{"fromKm":13.9,"toKm":14.11,"road":"中山橋","headingDeg":47,"gradePct":0.77,"notes":"第一個明顯坡，橋頂約 14.0 km。橋北端有多層高架，GPS 可能短暫失準","flags":["climb","halfMarathon","gpsPoor"]},{"fromKm":14.11,"toKm":14.46,"road":"中山北路四段（快車道內側兩線）","headingDeg":32,"gradePct":-0.8,"notes":"下坡，右彎。全馬走快車道內側兩線","flags":["descent","turn","halfMarathon"]},{"fromKm":14.46,"toKm":15.7,"road":"北安路","headingDeg":83,"gradePct":-0.35,"notes":"右轉，緩下後平。15 km 水站加廁所","flags":["descent","turn","halfMarathon"]},{"fromKm":15.7,"toKm":16.87,"road":"明水路（逆向）","headingDeg":92,"gradePct":0,"notes":"16.2 km 穿過大直橋下","flags":["halfMarathon"]},{"fromKm":16.87,"toKm":18.3,"road":"樂群一路（逆向）","headingDeg":94,"gradePct":0,"notes":"17.5 km 醫護、海綿、廁所","flags":["halfMarathon"]},{"fromKm":18.3,"toKm":18.68,"road":"樂群一路東段","headingDeg":71,"gradePct":0,"notes":"微左，接堤頂大道","flags":["halfMarathon"]},{"fromKm":18.68,"toKm":19.2,"road":"堤頂大道二段","headingDeg":129,"gradePct":0,"notes":"大右彎，河堤內側道路","flags":["turn","halfMarathon"]},{"fromKm":19.2,"toKm":20.4,"road":"堤頂大道一段","headingDeg":179,"gradePct":0,"notes":"20 km 水站加廁所。半馬往南上麥帥一橋，全馬上環東匝道","flags":["halfMarathon"]},{"fromKm":20.4,"toKm":21.2,"road":"環東匝道（逆向）","headingDeg":170,"gradePct":1.86,"notes":"上坡。20.4~20.7 km 爬升約 12 m，之後緩上到 21.4 km","flags":["climb","exposed"]},{"fromKm":21.2,"toKm":21.55,"road":"匝道彎段","headingDeg":127,"gradePct":0.22,"notes":"第 3 層高架，大左彎。路面可能橫向傾斜","flags":["turn","exposed","gpsPoor"]},{"fromKm":21.55,"toKm":21.84,"road":"匝道併入環東","headingDeg":66,"gradePct":-0.25,"notes":"左彎，近平，微下","flags":["turn","exposed","gpsPoor"]},{"fromKm":21.84,"toKm":23,"road":"環東大道（逆向）","headingDeg":59,"gradePct":0.87,"notes":"22.5 km 海綿站加廁所。22.6~23.1 km 第二段上坡。冬季東北季風時是正逆風，沒有遮蔽","flags":["climb","exposed"]},{"fromKm":23,"toKm":23.5,"road":"環東大道","headingDeg":113,"gradePct":0.45,"notes":"右彎。全程最高點約 23.1~23.5 km","flags":["turn","exposed"]},{"fromKm":23.5,"toKm":24.9,"road":"環東大道","headingDeg":92,"gradePct":-0.19,"notes":"高架平台，微下","flags":["exposed"]},{"fromKm":24.9,"toKm":25.7,"road":"環東大道","headingDeg":54,"gradePct":-0.19,"notes":"左彎，微下。25 km 醫護、水站、廁所","flags":["turn","exposed"]},{"fromKm":25.7,"toKm":25.98,"road":"環東大道","headingDeg":90,"gradePct":-0.19,"notes":"右彎，微下","flags":["turn","exposed"]},{"fromKm":25.98,"toKm":26.55,"road":"經貿一路匝道（逆向）","headingDeg":139,"gradePct":-3.16,"notes":"下坡。26.0~26.5 km 下降約 18 m","flags":["descent","turn"]},{"fromKm":26.55,"toKm":26.8,"road":"經貿一路（逆向）","headingDeg":151,"gradePct":0,"notes":"大樓間，風小。26.8 km 全馬折返點","flags":["uturn"]},{"fromKm":26.8,"toKm":27.61,"road":"經貿一路（順向）","headingDeg":329,"gradePct":0,"notes":"與下匝道的跑者對向。27.5 km 海綿站加廁所","flags":["uturn"]},{"fromKm":27.61,"toKm":27.75,"road":"港東街","headingDeg":111,"gradePct":0,"notes":"右轉，急彎，會減速","flags":["sharpTurn","gpsPoor"]},{"fromKm":27.75,"toKm":28.17,"road":"港東街","headingDeg":137,"gradePct":0,"notes":"在環東高架正下方","flags":["gpsPoor"]},{"fromKm":28.17,"toKm":29,"road":"南湖左岸河濱","headingDeg":308,"gradePct":0,"notes":"基1號水門短下坡加急彎窄口，進河濱。車道窄、彎多","flags":["sharpTurn","narrow","gpsPoor"]},{"fromKm":29,"toKm":29.6,"road":"南湖左岸河濱","headingDeg":236,"gradePct":0,"notes":"左彎。29.3 km 穿過南湖大橋下","flags":["turn","narrow","gpsPoor"]},{"fromKm":29.6,"toKm":31.2,"road":"南湖左岸河濱","headingDeg":263,"gradePct":0,"notes":"30 km 水站加廁所。在環東高架下方，GPS 可能飄，可擋雨","flags":["narrow","gpsPoor"]},{"fromKm":31.2,"toKm":32.2,"road":"成美左岸河濱","headingDeg":237,"gradePct":0,"notes":"左彎。31.5 km 穿過成功橋下","flags":["turn","narrow"]},{"fromKm":32.2,"toKm":33.5,"road":"成美左岸河濱","headingDeg":253,"gradePct":0,"notes":"32.5 km 海綿站加廁所。33.3 km 彩虹橋","flags":["narrow"]},{"fromKm":33.5,"toKm":33.9,"road":"河道大彎","headingDeg":315,"gradePct":0,"notes":"右彎約 90°，由往西轉往北","flags":["turn","narrow"]},{"fromKm":33.9,"toKm":35.3,"road":"觀山河濱","headingDeg":348,"gradePct":0,"notes":"35 km 水站加廁所。35.3 km 穿過民權大橋下","flags":["narrow"]},{"fromKm":35.3,"toKm":36,"road":"觀山河濱","headingDeg":21,"gradePct":0,"notes":"微右","flags":["narrow"]},{"fromKm":36,"toKm":36.5,"road":"觀山河濱","headingDeg":349,"gradePct":0,"notes":"36.15 km 穿過國道 1 號下","flags":["narrow"]},{"fromKm":36.5,"toKm":36.75,"road":"河道彎","headingDeg":279,"gradePct":0,"notes":"左彎約 90°，進迎風河濱公園","flags":["turn","narrow"]},{"fromKm":36.75,"toKm":37.3,"road":"迎風河濱公園","headingDeg":236,"gradePct":0,"notes":"約 37.3 km 迎風折返點，180° 掉頭","flags":["uturn","narrow"]},{"fromKm":37.3,"toKm":37.9,"road":"迎風河濱公園（回程）","headingDeg":95,"gradePct":0,"notes":"37.5 km 海綿站加廁所","flags":["uturn","narrow"]},{"fromKm":37.9,"toKm":38.61,"road":"觀山河濱（回程）","headingDeg":180,"gradePct":0,"notes":"右彎約 90°，再穿過國道 1 號下","flags":["turn","narrow"]},{"fromKm":38.61,"toKm":40.15,"road":"塔悠路","headingDeg":175,"gradePct":0,"notes":"出基6號水門，右轉再馬上左轉，短上坡。40 km 水站、醫護、廁所","flags":["sharpTurn"]},{"fromKm":40.15,"toKm":41.96,"road":"南京東路五段到四段（逆向）","headingDeg":270,"gradePct":0,"notes":"右轉。半馬人潮在此並行，以分隔島分開。最後直線約 1.8 km","flags":["turn","halfMarathon"]},{"fromKm":41.96,"toKm":42.195,"road":"臺北田徑場","headingDeg":180,"gradePct":0,"notes":"左轉進場，上跑道到終點","flags":["turn"]}],"elevation":[{"km":0,"m":36},{"km":1,"m":35},{"km":2,"m":35},{"km":3,"m":33},{"km":5,"m":34.5},{"km":6,"m":37},{"km":8,"m":34},{"km":10,"m":41},{"km":12,"m":35},{"km":13,"m":36},{"km":14,"m":45.5},{"km":15,"m":39},{"km":16,"m":37.5},{"km":18,"m":40},{"km":20,"m":41.5},{"km":21,"m":54},{"km":22,"m":54},{"km":23.5,"m":68},{"km":24,"m":65},{"km":25,"m":65},{"km":26,"m":61},{"km":26.5,"m":42},{"km":28,"m":44},{"km":30,"m":42.5},{"km":31,"m":44},{"km":33,"m":41},{"km":35,"m":41},{"km":37,"m":39},{"km":39,"m":42},{"km":40,"m":42},{"km":42.195,"m":42}],"elevationNote":"2025 官方標高圖讀值，誤差 ±1 m。絕對高度偏高，只用相對值","aidStations":[{"km":5,"place":"中正紀念堂東北側（信義路一段附近）","water":true,"sports":true,"sponge":false,"gel":false,"salt":false,"food":[],"toilet":false,"medical":false},{"km":7.5,"place":"中華路一段（西門附近）","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":true,"medical":false},{"km":10,"place":"凱達格蘭大道／景福門","water":true,"sports":true,"sponge":false,"gel":false,"salt":false,"food":["香蕉","小番茄","巧克力餅乾","捲心酥","花生巧克力牛軋糖","蘇打餅","梅乾","仙楂餅"],"toilet":true,"medical":true},{"km":12.5,"place":"中山北路二段","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":["香蕉","小番茄","花生巧克力牛軋糖","蘇打餅","梅乾","仙楂餅","郭元益造型餅乾"],"toilet":false,"medical":false},{"km":15,"place":"北安路（忠烈祠前）","water":true,"sports":true,"sponge":false,"gel":false,"salt":true,"food":["香蕉","小番茄","巧克力餅乾","方塊酥","花生巧克力牛軋糖","蘇打餅","梅乾","仙楂餅"],"toilet":true,"medical":false},{"km":17.5,"place":"樂群一路","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":true,"medical":true},{"km":20,"place":"堤頂大道一段","water":true,"sports":true,"sponge":false,"gel":true,"salt":true,"food":["香蕉","小番茄","巧克力餅乾","方塊酥","捲心酥","花生巧克力牛軋糖","蘇打餅","煎餅","梅乾","仙楂餅"],"toilet":true,"medical":false},{"km":22.5,"place":"環東大道（高架上）","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":true,"medical":false},{"km":25,"place":"環東大道（高架上）","water":true,"sports":true,"sponge":false,"gel":false,"salt":true,"food":["香蕉","小番茄","巧克力餅乾","方塊酥","捲心酥","花生巧克力牛軋糖","蘇打餅","煎餅","梅乾","仙楂餅"],"toilet":true,"medical":true},{"km":27.5,"place":"經貿一路回程／港東街","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":true,"medical":false},{"km":30,"place":"南湖左岸河濱","water":true,"sports":true,"sponge":false,"gel":true,"salt":true,"food":["香蕉","小番茄","巧克力餅乾","方塊酥","捲心酥","花生巧克力牛軋糖","蘇打餅","煎餅","梅乾","仙楂餅"],"toilet":true,"medical":false},{"km":32.5,"place":"成美左岸河濱（彩虹橋東側）","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":true,"medical":false},{"km":35,"place":"觀山河濱","water":true,"sports":true,"sponge":false,"gel":false,"salt":true,"food":["香蕉","小番茄","巧克力餅乾","方塊酥","捲心酥","花生巧克力牛軋糖","蘇打餅","煎餅","梅乾","仙楂餅"],"toilet":true,"medical":true},{"km":37.5,"place":"迎風狗運動公園（折返後）","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":true,"medical":false},{"km":40,"place":"塔悠路，南京東路口前","water":true,"sports":true,"sponge":false,"gel":false,"salt":true,"food":["香蕉","小番茄","巧克力餅乾","捲心酥","蘇打餅","煎餅","梅乾","仙楂餅"],"toilet":true,"medical":false}],"aidStationsNote":"2026 官方「全/半程馬拉松組食物飲水供應表」與 2026 官方路線圖（docs/official/）。由圖示判讀，信心：中高。大會能量膠（Betery 能量果膠）只在 20、30 km（2025 年是 20、25、30 km）。鹽糖品牌是淨極勁。大會鼓勵跑者自備水杯。路線圖另外標出不在水站的醫護站：起點、中山橋前、環東過基隆河處、終點。35 km 水站旁的醫護圖示算在 35 km 站。補給站位置以現場實際擺設為準。","cutoffs":[{"no":1,"place":"凱達格蘭大道-中山南路（景福門圓環）","km":10,"clock":"08:03","fromGunSec":5580},{"no":2,"place":"中山北路-中山橋尾","km":14.1,"clock":"08:34","fromGunSec":7440},{"no":3,"place":"堤頂大道-環東堤頂出口","km":20.4,"clock":"09:24","fromGunSec":10440},{"no":4,"place":"全馬折返點","km":26.8,"clock":"10:14","fromGunSec":13440},{"no":5,"place":"基6號塔悠疏散門","km":38.6,"clock":"11:46","fromGunSec":18960},{"no":6,"place":"塔悠路（南京東路五段路口）","km":40,"clock":"11:57","fromGunSec":19620},{"no":7,"place":"臺北田徑場（終點）","km":42.195,"clock":"12:15","fromGunSec":20700}],"sections":[{"id":"city","name":"起跑與古城","fromKm":0,"toKm":10},{"id":"north","name":"中山北路到堤頂大道","fromKm":10,"toKm":20.4},{"id":"viaduct","name":"環東","fromKm":20.4,"toKm":26.5},{"id":"river","name":"折返與河濱","fromKm":26.5,"toKm":38.6},{"id":"finish","name":"塔悠路到終點","fromKm":38.6,"toKm":42.195}],"bottlenecks":[{"fromKm":0,"toKm":2,"issue":"人多。不要推擠。仁愛路有貓眼石","years":"2020–2025","confidence":"高"},{"fromKm":5,"toKm":5,"issue":"第一個水站幾乎一定壅擠","years":"2024、2025","confidence":"中"},{"fromKm":10,"toKm":20.4,"issue":"全馬與半馬共用路線。快的半馬跑者會從後面超車","years":"2025","confidence":"高"},{"fromKm":14.1,"toKm":15.7,"issue":"中山橋尾到北安路分流：全馬走快車道內側兩線，半馬走機慢車道","years":"2025、2026","confidence":"高"},{"fromKm":20.4,"toKm":25.98,"issue":"環東部分路面橫向傾斜。內側較平，但有貓眼石","years":"2023","confidence":"低"},{"fromKm":27.6,"toKm":28.17,"issue":"港東街急轉、基1 水門入口。急彎加窄口","years":null,"confidence":"低"},{"fromKm":28.2,"toKm":38.6,"issue":"河濱自行車道彎多、路窄，小心推擠","years":"2020、2023","confidence":"中"},{"fromKm":37.3,"toKm":37.3,"issue":"迎風折返點，180° 掉頭","years":"2025","confidence":"中"},{"fromKm":38.61,"toKm":38.61,"issue":"基6 水門出口：右轉再左轉","years":null,"confidence":"低"},{"fromKm":40,"toKm":40.15,"issue":"全馬與半馬匯集。工作人員會分流，但要小心相撞","years":"2020","confidence":"中"}],"keySectionId":"viaduct","band":{"marks":[{"km":20.4,"tag":"環東起"},{"km":26.5,"tag":"環東終"}],"shade":{"fromKm":20.4,"toKm":26.5,"label":"環東"},"minimalKms":[10,21.0975,30,40,42.195]}};
 },
 "data/params.json": function (exports, __require) {
-exports.default = {"confidenceLevels":{"高":"多個大樣本或原始數據直接支持","中":"單一研究或需要換算","低":"推導、經驗取值或證據互相矛盾"},"pacing":{"watchFactor":{"value":1.008,"source":"docs/design.md 第 6 節；research/02-course.md 第 8.4 節（手錶通常顯示 42.5~42.6 km）","confidence":"中","note":"手錶配速 = 公里牌配速 ÷ 1.008"},"startFirstKmFactor":{"value":1.03,"source":"docs/plan.md 演算法第 2 點；research/02-course.md 第 4.3 節（0~2 km 人多）","confidence":"低","note":"第 1 公里的擁擠成本。經驗取值"},"startFirst5kFactor":{"value":1.01,"source":"research/01-pacing-science.md 表 B：0~5 km 目標配速 +0% 到 +2%（Smyth 2018、Dong 2026、Deaner 2019）","confidence":"中","note":"0~5 km 比均衡配速慢 1%。確切值是取值"},"speedCapPct":{"value":2,"source":"research/01-pacing-science.md 表 B：任一公里不快於目標配速 2%","confidence":"低","note":"我的取值"},"secondHalfSlowPct":{"value":1,"range":[0,3],"source":"research/01-pacing-science.md 表 B：計畫的前後半差 0%~3%（Deaner 2015 同組平均 7.6%）","confidence":"中","note":"預設後半慢 1%。模型調整線性疲勞的斜率，讓計畫的實際前後半差（含坡度、起跑和風）等於這個值"},"fatigueSlopeBound":{"value":0.1,"source":"實作取值","confidence":"低","note":"線性疲勞係數 1 + a ×（距離比例 − 0.5）的 |a| 上限。0.1 表示終點比起點慢最多約 10%。強風造成前後半差無法吻合時，用上限並顯示警告"},"goalStepPct":{"value":2,"source":"research/01-pacing-science.md 表 A：三檔目標間距 1.5%~2%","confidence":"低","note":"B 比 A 慢 2%，C 比 A 慢 4%"},"goalCheckpointsKm":{"value":[10,21.0975,25,30,35],"source":"docs/plan.md；research/01-pacing-science.md 表 C（25 km、30 km 檢查點，Smyth 2022、Billat 2020）","confidence":"中"},"targetRangeSec":{"value":[10800,16200],"source":"docs/design.md 第 6 節：目標時間範圍 3:00~4:30","confidence":"高","note":"模型的適用範圍，不是生理數據"}},"grade":{"minettiCoefficients":{"value":[155.4,-30.4,-43.3,46.3,19.5,3.6],"source":"research/01-pacing-science.md 表 D：Minetti 2002，Cr(i) = 155.4i⁵ − 30.4i⁴ − 43.3i³ + 46.3i² + 19.5i + 3.6（J/kg/m）","confidence":"中","note":"係數由 i⁵ 到常數項。公式經二手來源確認"},"downhillBenefitFactor":{"value":0.5,"source":"research/01-pacing-science.md 表 D：下坡效益取 Minetti 值的 0.5~0.6（Strava、Townshend 2010）","confidence":"低","note":"折扣是經驗取值"},"maxAbsGradePct":{"value":6,"source":"research/01-pacing-science.md 表 D：只用於 ±6% 以內的路跑坡度","confidence":"低"}},"wind":{"thresholdMs":{"value":4,"source":"research/01-pacing-science.md 表 F：風速低於 4 m/s 不調整（Yamashita 2024）","confidence":"中"},"dragShare":{"value":0.011,"source":"research/01-pacing-science.md 表 F：無風時空氣阻力占比約 0.9%（範圍 0.9%~3%，Davies 1980、da Silva 2022）；逆風成本 = 占比 ×（(v+w)² − v²）/ v²","confidence":"低","note":"調校值 1.1%，在研究範圍 0.9%~3% 的下緣。選法：取讓 3:10~3:40 的正逆風 5 m/s 都至少慢 5% 的最小值（3:10 慢 5.0%、3:27:30 慢 5.6%、3:40 慢 6.1%），符合表 F「慢約 5%」和設計文件「效果要保守」。驗收檢查（風 5 m/s、風向 45°，21~26 km 比平均慢 5~13 秒/km，來自約 80 篇賽記）的結果：3:10 慢 8.8 秒，3:40 慢 10.7 秒，在範圍中間。占比 0.9%~3% 時這個檢查都通過（8.4~12 秒），所以賽記不能再縮小範圍。坡度本身讓這 6 公里慢約 6 秒/km"},"tailwindBenefitFactor":{"value":0.5,"source":"research/01-pacing-science.md 表 F：順風效益取逆風成本的 0.5 倍以下","confidence":"低","note":"順風時用同一公式算出的節省量乘 0.5。風速超過跑速時相對風速以 0 計"},"draftingShare":{"value":[0.5,0.7],"source":"research/01-pacing-science.md 表 F：跟跑擋掉的阻力比例（Schickhofer 2021、da Silva 2022）","confidence":"中","note":"只供說明，模型沒有使用"}},"temperature":{"optimumC":{"value":6,"source":"research/01-pacing-science.md 表 E：3:30 級男性最佳氣溫（El Helou 2012 表 S3）","confidence":"中"},"lossCoefficient":{"value":0.035,"source":"research/01-pacing-science.md 表 E：速度損失 % ≈ 0.035 ×（T − 6）²，T 為 6~26°C（由 El Helou 2012 表 S3 擬合）","confidence":"中","note":"T 超出 6~26°C 時夾到範圍內"},"validRangeC":{"value":[6,26],"source":"research/01-pacing-science.md 表 E","confidence":"中"},"baselineTempC":{"value":15,"source":"docs/design.md 第 6 節與第 12 節：使用者建立能力時的比賽氣溫，臺北 12 月常見值","confidence":"低","note":"使用者可以修改"},"relativeAdjustment":{"value":"（1 − 損失(基準)）/（1 − 損失(比賽)）","source":"research/01-pacing-science.md 表 E","confidence":"低","note":"推導值。只提醒，不改目標時間"}},"prediction":{"riegelK":{"value":1.06,"source":"research/01-pacing-science.md 第 8 節：Riegel 40~70 歲休閒跑者 1.05~1.06，Runner's World 計算器用 1.06","confidence":"高","note":"預測全馬平均偏快約 10 分鐘（Vickers 2016）。只作對照"},"vickersRiegelK":{"value":1.07,"source":"research/01-pacing-science.md 第 8 節：Vickers 2016 Model 1 內的 Riegel 指數","confidence":"高"},"vickersIntercept":{"value":0.16018617,"source":"research/01-pacing-science.md 表 A：Vickers & Vertosick 2016 補充資料","confidence":"高"},"vickersRiegelCoef":{"value":0.83076202,"source":"research/01-pacing-science.md 表 A","confidence":"高"},"vickersMileageCoef":{"value":0.06423826,"source":"research/01-pacing-science.md 表 A：乘以（週跑量英里 / 10）","confidence":"高"},"kmPerMile":{"value":1.609344,"source":"定義值","confidence":"高"}},"fueling":{"carbPerHour":{"value":55,"range":[50,60],"source":"research/05-fueling-contingency.md 可參數化的補給規則 1：試過能量膠的跑者 50~60 g/h（Jeukendrup 2014）；docs/design.md 第 7 節使用者決定","confidence":"高","note":"目標算的是能量膠加運動飲料的碳水。輸入欄留空時，低於範圍下限 50 g/h 才加膠。有填自己的數值，就用那個值。使用者訓練時約 38 g/h。腸胃不適時退回訓練時的吃法"},"gelCarbG":{"value":22,"source":"research/05-fueling-contingency.md 可參數化的補給規則（gel_g 預設 22）","confidence":"中","note":"依實際產品修改"},"gelWindowKm":{"value":[5,37.5],"source":"docs/design.md 第 7 節：5 km 起每 2.5 km 一站，最後一包不晚於 37.5 km","confidence":"中","note":"固定節奏從第一個值開始。只有碳水不夠時才在其他水站加膠，加膠最晚到 37.5 km"},"gelEveryKm":{"value":5,"source":"research/05-fueling-contingency.md 3:30 跑者的實際排程：5、10、15…35 km 各 1 包","confidence":"中"},"sportsDrinkCarbPerStationG":{"value":6,"range":[5,9],"source":"research/05-fueling-contingency.md 運動飲料怎麼算：等滲運動飲料 5～7 g/100 ml，紙杯實際喝到約 80～150 ml","confidence":"低","note":"沒吃膠的水站喝運動飲料。紙杯的實際入口量是估計值"},"fluidMlPerHour":{"value":[400,600],"source":"research/05-fueling-contingency.md 可參數化的補給規則 4（體重 70 kg、出汗率 1.0 L/h 的例子）","confidence":"中","note":"硬規則：不可多於出汗量。賽後體重不可高於賽前"},"sodiumMgPerHour":{"value":[300,600],"source":"research/05-fueling-contingency.md 可參數化的補給規則 6","confidence":"中","note":"含膠與運動飲料。汗很鹹時用上限"},"caffeineMgPerKg":{"value":3,"range":[2,6],"source":"research/05-fueling-contingency.md 可參數化的補給規則 5","confidence":"高","note":"沒有試過就不要在比賽日使用"},"caffeineMaxMg":{"value":400,"source":"research/05-fueling-contingency.md 可參數化的補給規則 5","confidence":"高"},"caffeinePreRaceMgPerKg":{"value":2,"source":"research/05-fueling-contingency.md 可參數化的補給規則 5：賽前量上限 2 mg/kg，起跑前 45~60 分鐘","confidence":"中","note":"規則原文是取平常早上咖啡因量和 2 mg/kg 的較小值。沒有平常量的輸入，所以用上限"},"carbLoadGPerKgPerDay":{"value":[10,12],"source":"research/05-fueling-contingency.md 可參數化的補給規則 7：賽前 36~48 小時，可接受下限 8 g/kg","confidence":"高"},"breakfastGPerKg":{"value":[1.5,2.5],"source":"research/05-fueling-contingency.md 可參數化的補給規則 7：起跑前 3 小時吃 1.5~2.5 g/kg","confidence":"高"},"preRaceFluidMlPerKg":{"value":[5,10],"source":"research/05-fueling-contingency.md 可參數化的補給規則 7：起跑前 2~4 小時","confidence":"高"},"gelWithWater":{"value":true,"source":"research/05-fueling-contingency.md 第 1.6 節；docs/design.md 第 7 節","confidence":"中","note":"能量膠配水，不配運動飲料"}}};
+exports.default = {"confidenceLevels":{"高":"多個大樣本或原始數據直接支持","中":"單一研究或需要換算","低":"推導、經驗取值或證據互相矛盾"},"pacing":{"watchFactor":{"value":1.008,"source":"docs/design.md 第 6 節；research/02-course.md 第 8.4 節（手錶通常顯示 42.5~42.6 km）","confidence":"中","note":"手錶配速 = 公里牌配速 ÷ 1.008"},"startFirstKmFactor":{"value":1.03,"source":"docs/plan.md 演算法第 2 點；research/02-course.md 第 4.3 節（0~2 km 人多）","confidence":"低","note":"第 1 公里的擁擠成本。經驗取值"},"startFirst5kFactor":{"value":1.01,"source":"research/01-pacing-science.md 表 B：0~5 km 目標配速 +0% 到 +2%（Smyth 2018、Dong 2026、Deaner 2019）","confidence":"中","note":"0~5 km 比均衡配速慢 1%。確切值是取值"},"speedCapPct":{"value":2,"source":"research/01-pacing-science.md 表 B：任一公里不快於目標配速 2%","confidence":"低","note":"我的取值"},"secondHalfSlowPct":{"value":1,"range":[0,3],"source":"research/01-pacing-science.md 表 B：計畫的前後半差 0%~3%（Deaner 2015 同組平均 7.6%）","confidence":"中","note":"預設後半慢 1%。模型調整線性疲勞的斜率，讓計畫的實際前後半差（含坡度、起跑和風）等於這個值"},"fatigueSlopeBound":{"value":0.1,"source":"實作取值","confidence":"低","note":"線性疲勞係數 1 + a ×（距離比例 − 0.5）的 |a| 上限。0.1 表示終點比起點慢最多約 10%。強風造成前後半差無法吻合時，用上限並顯示警告"},"goalStepPct":{"value":2,"source":"research/01-pacing-science.md 表 A：三檔目標間距 1.5%~2%","confidence":"低","note":"B 比 A 慢 2%，C 比 A 慢 4%"},"goalCheckpointsKm":{"value":[10,21.0975,25,30,35],"source":"docs/plan.md；research/01-pacing-science.md 表 C（25 km、30 km 檢查點，Smyth 2022、Billat 2020）","confidence":"中"},"targetRangeSec":{"value":[10800,16200],"source":"docs/design.md 第 6 節：目標時間範圍 3:00~4:30","confidence":"高","note":"模型的適用範圍，不是生理數據"},"defaultTargetSec":{"value":12450,"source":"docs/design.md 第 6 節：預設目標 3:27:30","confidence":"高","note":"輸入欄的預設值"},"defaultStartDelaySec":{"value":60,"source":"docs/design.md 第 6 節：起跑延遲預設 60 秒","confidence":"中","note":"輸入欄的預設值。用來換算大會時間"}},"grade":{"minettiCoefficients":{"value":[155.4,-30.4,-43.3,46.3,19.5,3.6],"source":"research/01-pacing-science.md 表 D：Minetti 2002，Cr(i) = 155.4i⁵ − 30.4i⁴ − 43.3i³ + 46.3i² + 19.5i + 3.6（J/kg/m）","confidence":"中","note":"係數由 i⁵ 到常數項。公式經二手來源確認"},"downhillBenefitFactor":{"value":0.5,"source":"research/01-pacing-science.md 表 D：下坡效益取 Minetti 值的 0.5~0.6（Strava、Townshend 2010）","confidence":"低","note":"折扣是經驗取值"},"maxAbsGradePct":{"value":6,"source":"research/01-pacing-science.md 表 D：只用於 ±6% 以內的路跑坡度","confidence":"低"}},"wind":{"thresholdMs":{"value":4,"source":"research/01-pacing-science.md 表 F：風速低於 4 m/s 不調整（Yamashita 2024）","confidence":"中"},"dragShare":{"value":0.011,"source":"research/01-pacing-science.md 表 F：無風時空氣阻力占比約 0.9%（範圍 0.9%~3%，Davies 1980、da Silva 2022）；逆風成本 = 占比 ×（(v+w)² − v²）/ v²","confidence":"低","note":"調校值 1.1%，在研究範圍 0.9%~3% 的下緣。選法：取讓 3:10~3:40 的正逆風 5 m/s 都至少慢 5% 的最小值（3:10 慢 5.0%、3:27:30 慢 5.6%、3:40 慢 6.1%），符合表 F「慢約 5%」和設計文件「效果要保守」。驗收檢查（風 5 m/s、風向 45°，21~26 km 比平均慢 5~13 秒/km，來自約 80 篇賽記）的結果：3:10 慢 8.8 秒，3:40 慢 10.7 秒，在範圍中間。占比 0.9%~3% 時這個檢查都通過（8.4~12 秒），所以賽記不能再縮小範圍。坡度本身讓這 6 公里慢約 6 秒/km"},"tailwindBenefitFactor":{"value":0.5,"source":"research/01-pacing-science.md 表 F：順風效益取逆風成本的 0.5 倍以下","confidence":"低","note":"順風時用同一公式算出的節省量乘 0.5。風速超過跑速時相對風速以 0 計"},"draftingShare":{"value":[0.5,0.7],"source":"research/01-pacing-science.md 表 F：跟跑擋掉的阻力比例（Schickhofer 2021、da Silva 2022）","confidence":"中","note":"只供說明，模型沒有使用"}},"temperature":{"optimumC":{"value":6,"source":"research/01-pacing-science.md 表 E：3:30 級男性最佳氣溫（El Helou 2012 表 S3）","confidence":"中"},"lossCoefficient":{"value":0.035,"source":"research/01-pacing-science.md 表 E：速度損失 % ≈ 0.035 ×（T − 6）²，T 為 6~26°C（由 El Helou 2012 表 S3 擬合）","confidence":"中","note":"T 超出 6~26°C 時夾到範圍內"},"validRangeC":{"value":[6,26],"source":"research/01-pacing-science.md 表 E","confidence":"中"},"baselineTempC":{"value":15,"source":"docs/design.md 第 6 節與第 12 節：使用者建立能力時的比賽氣溫，臺北 12 月常見值","confidence":"低","note":"使用者可以修改"},"relativeAdjustment":{"value":"（1 − 損失(基準)）/（1 − 損失(比賽)）","source":"research/01-pacing-science.md 表 E","confidence":"低","note":"推導值。只提醒，不改目標時間"}},"prediction":{"riegelK":{"value":1.06,"source":"research/01-pacing-science.md 第 8 節：Riegel 40~70 歲休閒跑者 1.05~1.06，Runner's World 計算器用 1.06","confidence":"高","note":"預測全馬平均偏快約 10 分鐘（Vickers 2016）。只作對照"},"vickersRiegelK":{"value":1.07,"source":"research/01-pacing-science.md 第 8 節：Vickers 2016 Model 1 內的 Riegel 指數","confidence":"高"},"vickersIntercept":{"value":0.16018617,"source":"research/01-pacing-science.md 表 A：Vickers & Vertosick 2016 補充資料","confidence":"高"},"vickersRiegelCoef":{"value":0.83076202,"source":"research/01-pacing-science.md 表 A","confidence":"高"},"vickersMileageCoef":{"value":0.06423826,"source":"research/01-pacing-science.md 表 A：乘以（週跑量英里 / 10）","confidence":"高"},"kmPerMile":{"value":1.609344,"source":"定義值","confidence":"高"},"reference":{"value":{"distanceM":21097.5,"param":"half","label":"半馬成績","minSec":3600,"maxSec":12600,"vickers":true},"source":"Vickers & Vertosick 2016 Model 1 用半馬成績和週跑量預測全馬","confidence":"高","note":"目標檢查用的參考成績"}},"fueling":{"carbPerHour":{"value":55,"range":[50,60],"source":"research/05-fueling-contingency.md 可參數化的補給規則 1：試過能量膠的跑者 50~60 g/h（Jeukendrup 2014）；docs/design.md 第 7 節使用者決定","confidence":"高","note":"目標算的是能量膠加運動飲料的碳水。輸入欄留空時，低於範圍下限 50 g/h 才加膠。有填自己的數值，就用那個值。使用者訓練時約 38 g/h。腸胃不適時退回訓練時的吃法"},"gelCarbG":{"value":22,"source":"research/05-fueling-contingency.md 可參數化的補給規則（gel_g 預設 22）","confidence":"中","note":"依實際產品修改"},"gelWindowKm":{"value":[5,37.5],"source":"docs/design.md 第 7 節：5 km 起每 2.5 km 一站，最後一包不晚於 37.5 km","confidence":"中","note":"固定節奏從第一個值開始。只有碳水不夠時才在其他水站加膠，加膠最晚到 37.5 km"},"gelEveryKm":{"value":5,"source":"research/05-fueling-contingency.md 3:30 跑者的實際排程：5、10、15…35 km 各 1 包","confidence":"中"},"sportsDrinkCarbPerStationG":{"value":6,"range":[5,9],"source":"research/05-fueling-contingency.md 運動飲料怎麼算：等滲運動飲料 5～7 g/100 ml，紙杯實際喝到約 80～150 ml","confidence":"低","note":"沒吃膠的水站喝運動飲料。紙杯的實際入口量是估計值"},"fluidMlPerHour":{"value":[400,600],"source":"research/05-fueling-contingency.md 可參數化的補給規則 4（體重 70 kg、出汗率 1.0 L/h 的例子）","confidence":"中","note":"硬規則：不可多於出汗量。賽後體重不可高於賽前"},"sodiumMgPerHour":{"value":[300,600],"source":"research/05-fueling-contingency.md 可參數化的補給規則 6","confidence":"中","note":"含膠與運動飲料。汗很鹹時用上限"},"caffeineMgPerKg":{"value":3,"range":[2,6],"source":"research/05-fueling-contingency.md 可參數化的補給規則 5","confidence":"高","note":"沒有試過就不要在比賽日使用"},"caffeineMaxMg":{"value":400,"source":"research/05-fueling-contingency.md 可參數化的補給規則 5","confidence":"高"},"caffeinePreRaceMgPerKg":{"value":2,"source":"research/05-fueling-contingency.md 可參數化的補給規則 5：賽前量上限 2 mg/kg，起跑前 45~60 分鐘","confidence":"中","note":"規則原文是取平常早上咖啡因量和 2 mg/kg 的較小值。沒有平常量的輸入，所以用上限"},"carbLoadGPerKgPerDay":{"value":[10,12],"source":"research/05-fueling-contingency.md 可參數化的補給規則 7：賽前 36~48 小時，可接受下限 8 g/kg","confidence":"高"},"breakfastGPerKg":{"value":[1.5,2.5],"source":"research/05-fueling-contingency.md 可參數化的補給規則 7：起跑前 3 小時吃 1.5~2.5 g/kg","confidence":"高"},"preRaceFluidMlPerKg":{"value":[5,10],"source":"research/05-fueling-contingency.md 可參數化的補給規則 7：起跑前 2~4 小時","confidence":"高"},"gelWithWater":{"value":true,"source":"research/05-fueling-contingency.md 第 1.6 節；docs/design.md 第 7 節","confidence":"中","note":"能量膠配水，不配運動飲料"}}};
 },
 "data/weather.json": function (exports, __require) {
 exports.default = {"fetched_at":"2026-12-17T15:54:58+08:00","race_date":"2026-12-20","race_start_local":"06:30","timezone":"Asia/Taipei","source":"open-meteo forecast API (best_match), requested 25.04N 121.56E, grid 25.06N 121.52E elev 10 m; https://api.open-meteo.com/v1/forecast","units":{"temp_c":"degC","rh":"%","dew_point_c":"degC","wind_kmh":"km/h at 10 m","wind_dir_deg":"degrees, direction wind blows FROM","gust_kmh":"km/h","precip_prob":"%","precip_mm":"mm in preceding hour","cloud":"%"},"hourly":[{"time":"05:00","temp_c":15.3,"rh":98,"dew_point_c":15,"apparent_c":15.8,"wind_kmh":7.7,"wind_dir_deg":216,"wind_dir_compass":"SW","gust_kmh":17.6,"precip_prob":100,"precip_mm":0.4,"cloud":100},{"time":"06:00","temp_c":15.3,"rh":99,"dew_point_c":15.2,"apparent_c":16.1,"wind_kmh":6.1,"wind_dir_deg":220,"wind_dir_compass":"SW","gust_kmh":19.1,"precip_prob":100,"precip_mm":0.5,"cloud":100},{"time":"07:00","temp_c":15.2,"rh":94,"dew_point_c":14.3,"apparent_c":15.5,"wind_kmh":7.1,"wind_dir_deg":300,"wind_dir_compass":"WNW","gust_kmh":15.1,"precip_prob":100,"precip_mm":0.4,"cloud":100},{"time":"08:00","temp_c":14.9,"rh":90,"dew_point_c":13.3,"apparent_c":14.8,"wind_kmh":7.8,"wind_dir_deg":323,"wind_dir_compass":"NW","gust_kmh":16.6,"precip_prob":100,"precip_mm":0.3,"cloud":99},{"time":"09:00","temp_c":14.6,"rh":90,"dew_point_c":12.9,"apparent_c":14.5,"wind_kmh":6.8,"wind_dir_deg":302,"wind_dir_compass":"WNW","gust_kmh":16.9,"precip_prob":98,"precip_mm":0.3,"cloud":100},{"time":"10:00","temp_c":14.5,"rh":87,"dew_point_c":12.3,"apparent_c":13.8,"wind_kmh":9.3,"wind_dir_deg":333,"wind_dir_compass":"NNW","gust_kmh":22.7,"precip_prob":96,"precip_mm":0.3,"cloud":100},{"time":"11:00","temp_c":14.6,"rh":84,"dew_point_c":11.9,"apparent_c":13.9,"wind_kmh":8.3,"wind_dir_deg":333,"wind_dir_compass":"NNW","gust_kmh":22.7,"precip_prob":92,"precip_mm":0.2,"cloud":100}],"models":{"ecmwf_ifs025":[{"time":"05:00","temp_c":16.9,"rh":95,"dew_point_c":16.1,"wind_kmh":3.1,"wind_dir_deg":234,"gust_kmh":17.3,"precip_mm":0.33,"cloud":100},{"time":"06:00","temp_c":16.6,"rh":95,"dew_point_c":15.8,"wind_kmh":1.6,"wind_dir_deg":297,"gust_kmh":16.6,"precip_mm":1.4,"cloud":100},{"time":"07:00","temp_c":16.2,"rh":95,"dew_point_c":15.4,"wind_kmh":4.3,"wind_dir_deg":355,"gust_kmh":17.6,"precip_mm":1.4,"cloud":100},{"time":"08:00","temp_c":15.9,"rh":94,"dew_point_c":14.9,"wind_kmh":6.8,"wind_dir_deg":3,"gust_kmh":18.7,"precip_mm":1.4,"cloud":100},{"time":"09:00","temp_c":15.7,"rh":94,"dew_point_c":14.7,"wind_kmh":6.5,"wind_dir_deg":357,"gust_kmh":19.4,"precip_mm":3.73,"cloud":100},{"time":"10:00","temp_c":15.5,"rh":93,"dew_point_c":14.4,"wind_kmh":4.9,"wind_dir_deg":343,"gust_kmh":19.8,"precip_mm":3.73,"cloud":100},{"time":"11:00","temp_c":15.5,"rh":91,"dew_point_c":14,"wind_kmh":4,"wind_dir_deg":333,"gust_kmh":20.9,"precip_mm":3.73,"cloud":100}],"gfs_seamless":[{"time":"05:00","temp_c":16,"rh":87,"dew_point_c":13.8,"wind_kmh":5.9,"wind_dir_deg":14,"gust_kmh":16.2,"precip_mm":1,"cloud":100},{"time":"06:00","temp_c":15.8,"rh":87,"dew_point_c":13.6,"wind_kmh":6.5,"wind_dir_deg":19,"gust_kmh":15.8,"precip_mm":0.6,"cloud":100},{"time":"07:00","temp_c":15.8,"rh":88,"dew_point_c":13.8,"wind_kmh":7.1,"wind_dir_deg":24,"gust_kmh":15.5,"precip_mm":0.6,"cloud":100},{"time":"08:00","temp_c":15.7,"rh":89,"dew_point_c":13.9,"wind_kmh":7.4,"wind_dir_deg":29,"gust_kmh":15.1,"precip_mm":0.6,"cloud":100},{"time":"09:00","temp_c":15.6,"rh":89,"dew_point_c":13.8,"wind_kmh":7.5,"wind_dir_deg":35,"gust_kmh":14.8,"precip_mm":1.1,"cloud":100},{"time":"10:00","temp_c":15.5,"rh":89,"dew_point_c":13.7,"wind_kmh":7.4,"wind_dir_deg":39,"gust_kmh":14.8,"precip_mm":1.1,"cloud":100},{"time":"11:00","temp_c":15.4,"rh":89,"dew_point_c":13.6,"wind_kmh":6.6,"wind_dir_deg":41,"gust_kmh":13.7,"precip_mm":1.1,"cloud":100}],"icon_seamless":[{"time":"05:00","temp_c":17,"rh":91,"dew_point_c":15.5,"wind_kmh":2.1,"wind_dir_deg":239,"gust_kmh":5.4,"precip_mm":0.9,"cloud":98},{"time":"06:00","temp_c":16.7,"rh":90,"dew_point_c":15.1,"wind_kmh":2.3,"wind_dir_deg":309,"gust_kmh":18.7,"precip_mm":2.3,"cloud":99},{"time":"07:00","temp_c":16.4,"rh":87,"dew_point_c":14.2,"wind_kmh":5.2,"wind_dir_deg":344,"gust_kmh":18.7,"precip_mm":2.3,"cloud":99},{"time":"08:00","temp_c":16.2,"rh":85,"dew_point_c":13.7,"wind_kmh":7.6,"wind_dir_deg":352,"gust_kmh":18.7,"precip_mm":2.3,"cloud":100},{"time":"09:00","temp_c":16.3,"rh":84,"dew_point_c":13.5,"wind_kmh":7.2,"wind_dir_deg":354,"gust_kmh":11.9,"precip_mm":0.5,"cloud":100},{"time":"10:00","temp_c":16.4,"rh":84,"dew_point_c":13.6,"wind_kmh":5.8,"wind_dir_deg":360,"gust_kmh":11.9,"precip_mm":0.5,"cloud":100},{"time":"11:00","temp_c":16.5,"rh":83,"dew_point_c":13.6,"wind_kmh":4.7,"wind_dir_deg":9,"gust_kmh":11.9,"precip_mm":0.5,"cloud":100}],"jma_seamless":[{"time":"05:00","temp_c":18.4,"rh":95,"dew_point_c":17.6,"wind_kmh":8,"wind_dir_deg":5,"gust_kmh":null,"precip_mm":1.83,"cloud":100},{"time":"06:00","temp_c":18.1,"rh":94,"dew_point_c":17.1,"wind_kmh":6.7,"wind_dir_deg":16,"gust_kmh":null,"precip_mm":1.83,"cloud":100},{"time":"07:00","temp_c":17.9,"rh":93,"dew_point_c":16.8,"wind_kmh":6,"wind_dir_deg":25,"gust_kmh":null,"precip_mm":1.83,"cloud":99},{"time":"08:00","temp_c":17.8,"rh":93,"dew_point_c":16.6,"wind_kmh":5.7,"wind_dir_deg":35,"gust_kmh":null,"precip_mm":1.83,"cloud":98},{"time":"09:00","temp_c":17.7,"rh":93,"dew_point_c":16.6,"wind_kmh":5.4,"wind_dir_deg":37,"gust_kmh":null,"precip_mm":0.58,"cloud":98},{"time":"10:00","temp_c":17.7,"rh":93,"dew_point_c":16.5,"wind_kmh":5.4,"wind_dir_deg":37,"gust_kmh":null,"precip_mm":0.58,"cloud":98},{"time":"11:00","temp_c":17.7,"rh":93,"dew_point_c":16.6,"wind_kmh":5.7,"wind_dir_deg":35,"gust_kmh":null,"precip_mm":0.58,"cloud":98}],"ukmo_seamless":[{"time":"05:00","temp_c":17.9,"rh":91,"dew_point_c":16.4,"wind_kmh":6.8,"wind_dir_deg":27,"gust_kmh":21.2,"precip_mm":1,"cloud":100},{"time":"06:00","temp_c":17.7,"rh":91,"dew_point_c":16.2,"wind_kmh":7.2,"wind_dir_deg":27,"gust_kmh":21.6,"precip_mm":0.6,"cloud":99},{"time":"07:00","temp_c":17.5,"rh":91,"dew_point_c":16,"wind_kmh":7.2,"wind_dir_deg":26,"gust_kmh":21.2,"precip_mm":0.6,"cloud":98},{"time":"08:00","temp_c":17.4,"rh":91,"dew_point_c":15.9,"wind_kmh":7.6,"wind_dir_deg":26,"gust_kmh":22,"precip_mm":0.6,"cloud":97},{"time":"09:00","temp_c":17.6,"rh":90,"dew_point_c":15.9,"wind_kmh":9.4,"wind_dir_deg":25,"gust_kmh":25.9,"precip_mm":0.5,"cloud":95},{"time":"10:00","temp_c":17.9,"rh":88,"dew_point_c":15.9,"wind_kmh":11.9,"wind_dir_deg":25,"gust_kmh":31,"precip_mm":0.5,"cloud":92},{"time":"11:00","temp_c":18.1,"rh":87,"dew_point_c":15.9,"wind_kmh":13.7,"wind_dir_deg":24,"gust_kmh":34.2,"precip_mm":0.5,"cloud":91}],"gem_seamless":[{"time":"05:00","temp_c":15.1,"rh":98,"dew_point_c":14.8,"wind_kmh":13.3,"wind_dir_deg":4,"gust_kmh":34.6,"precip_mm":1.1,"cloud":92},{"time":"06:00","temp_c":15,"rh":98,"dew_point_c":14.7,"wind_kmh":13.7,"wind_dir_deg":6,"gust_kmh":36.4,"precip_mm":1.1,"cloud":92},{"time":"07:00","temp_c":14.8,"rh":97,"dew_point_c":14.3,"wind_kmh":14,"wind_dir_deg":7,"gust_kmh":37.8,"precip_mm":1.1,"cloud":92},{"time":"08:00","temp_c":14.7,"rh":97,"dew_point_c":14.2,"wind_kmh":14,"wind_dir_deg":9,"gust_kmh":38.5,"precip_mm":1.1,"cloud":92},{"time":"09:00","temp_c":14.6,"rh":97,"dew_point_c":14.1,"wind_kmh":14,"wind_dir_deg":12,"gust_kmh":38.2,"precip_mm":0.9,"cloud":92},{"time":"10:00","temp_c":14.7,"rh":96,"dew_point_c":14,"wind_kmh":14,"wind_dir_deg":16,"gust_kmh":37.1,"precip_mm":0.9,"cloud":92},{"time":"11:00","temp_c":14.7,"rh":96,"dew_point_c":14,"wind_kmh":14,"wind_dir_deg":19,"gust_kmh":35.6,"precip_mm":0.9,"cloud":92}]},"ensemble":{"source":"https://ensemble-api.open-meteo.com/v1/ensemble models=ecmwf_ifs025,gfs025","members_ecmwf":51,"members_gfs":31,"hourly":[{"time":"05:00","members":82,"temp_min":12.6,"temp_p10":14.5,"temp_median":16.15,"temp_p90":17.2,"temp_max":18.6,"wind_median_kmh":6.6,"wind_p90_kmh":20.1,"wind_max_kmh":24.9,"members_wet_ge_0p1mm":81,"members_wet_ge_1mm":23,"members_wind_from_NW_to_E":35},{"time":"06:00","members":82,"temp_min":12.2,"temp_p10":14,"temp_median":15.95,"temp_p90":17,"temp_max":18.4,"wind_median_kmh":6.65,"wind_p90_kmh":19.1,"wind_max_kmh":23.8,"members_wet_ge_0p1mm":78,"members_wet_ge_1mm":20,"members_wind_from_NW_to_E":40},{"time":"07:00","members":82,"temp_min":11.9,"temp_p10":14.2,"temp_median":15.9,"temp_p90":17,"temp_max":18.3,"wind_median_kmh":6.45,"wind_p90_kmh":18.6,"wind_max_kmh":21.3,"members_wet_ge_0p1mm":78,"members_wet_ge_1mm":20,"members_wind_from_NW_to_E":42},{"time":"08:00","members":82,"temp_min":11.7,"temp_p10":14.2,"temp_median":15.9,"temp_p90":17,"temp_max":18,"wind_median_kmh":7.05,"wind_p90_kmh":17.7,"wind_max_kmh":23.3,"members_wet_ge_0p1mm":78,"members_wet_ge_1mm":20,"members_wind_from_NW_to_E":53},{"time":"09:00","members":82,"temp_min":11.7,"temp_p10":14.1,"temp_median":15.9,"temp_p90":16.9,"temp_max":17.8,"wind_median_kmh":7.1,"wind_p90_kmh":17.4,"wind_max_kmh":23.5,"members_wet_ge_0p1mm":76,"members_wet_ge_1mm":17,"members_wind_from_NW_to_E":61},{"time":"10:00","members":82,"temp_min":11.9,"temp_p10":14,"temp_median":15.850000000000001,"temp_p90":17,"temp_max":18.1,"wind_median_kmh":8.05,"wind_p90_kmh":17.5,"wind_max_kmh":24.7,"members_wet_ge_0p1mm":76,"members_wet_ge_1mm":17,"members_wind_from_NW_to_E":71},{"time":"11:00","members":82,"temp_min":12.1,"temp_p10":14,"temp_median":15.75,"temp_p90":17.1,"temp_max":18.2,"wind_median_kmh":10.35,"wind_p90_kmh":17.8,"wind_max_kmh":25.3,"members_wet_ge_0p1mm":76,"members_wet_ge_1mm":17,"members_wind_from_NW_to_E":77}]},"cwa":{"issued":"2026-12-17","url":"https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6300200","date":"2026-12-20","xinyi":{"day":{"weather":"陰短暫陣雨","tmax":15,"tmin":14,"rh":84,"wind_ms":4,"wind_dir":"偏北風","precip_prob":null},"night":{"weather":"多雲短暫雨","tmax":14,"tmin":12,"rh":75,"wind_ms":4,"wind_dir":"東北風","precip_prob":null}},"songshan":{"day":{"weather":"陰短暫陣雨","tmax":15,"tmin":13,"rh":85,"wind_ms":4,"wind_dir":"偏北風","precip_prob":null},"night":{"weather":"多雲短暫雨","tmax":13,"tmin":12,"rh":79,"wind_ms":4,"wind_dir":"東北風","precip_prob":null}},"zhongshan":{"day":{"weather":"陰短暫陣雨","tmax":16,"tmin":14,"rh":82,"wind_ms":5,"wind_dir":"偏北風","precip_prob":null},"night":{"weather":"多雲短暫雨","tmax":14,"tmin":13,"rh":75,"wind_ms":5,"wind_dir":"東北風","precip_prob":null}},"xinyi_3hr":{"url":"https://www.cwa.gov.tw/V8/C/W/Town/MOD/3hr/6300200_3hr_PC.html","date":"2026-12-20","rows":[{"time":"06:00","temp_c":15,"apparent_c":15,"rh":90,"weather":"短暫陣雨","precip_prob":90,"wind_ms":2,"wind_dir":"西北風"},{"time":"09:00","temp_c":15,"apparent_c":15,"rh":88,"weather":"短暫雨","precip_prob":90,"wind_ms":3,"wind_dir":"西北風"},{"time":"12:00","temp_c":15,"apparent_c":14,"rh":84,"weather":"短暫雨","precip_prob":90,"wind_ms":3,"wind_dir":"偏北風"}]}},"climatology":{"source":"open-meteo archive API (ERA5 reanalysis), grid 25.06N 121.52E","period":"12/15-12/25, 2016-2025 (10 yr, 110 days)","window":"06:00-10:00 hourly values (n=550)","temp_c":{"mean":16.7,"min":7,"p10":12.9,"median":16.6,"p90":20.8,"max":25.8},"rh":{"mean":80.8,"min":47,"p10":64,"median":83,"p90":94,"max":100},"dew_point_c":{"mean":13.3,"min":0.5,"p10":7.7,"median":13.6,"p90":18,"max":22.1},"wind_kmh":{"mean":10.7,"min":0,"p10":2.9,"median":10.8,"p90":18.4,"max":25.1},"gust_kmh":{"mean":23.6,"min":3.2,"p10":9,"median":23.4,"p90":38.2,"max":55.1},"by_hour":{"06:00":{"temp_mean":15.4,"rh_mean":85,"wind_mean_kmh":8.5},"07:00":{"temp_mean":15.4,"rh_mean":85,"wind_mean_kmh":9},"08:00":{"temp_mean":16.6,"rh_mean":82,"wind_mean_kmh":10.1},"09:00":{"temp_mean":17.7,"rh_mean":77,"wind_mean_kmh":12.2},"10:00":{"temp_mean":18.5,"rh_mean":74,"wind_mean_kmh":13.7}},"wind_dir_freq_pct":{"ENE":34,"E":18,"NE":16,"NNE":6,"ESE":5,"W":3,"SE":2,"N":2,"WNW":2,"NNW":2,"WSW":2,"SSE":2,"SW":2,"SSW":1,"S":1,"NW":1},"rain_06_10":{"days":110,"days_ge_0p1mm":47,"days_ge_1mm":9,"days_ge_5mm":0,"max_mm":3.9},"temp_at_0600_distribution_days":{"lt_12":9,"12_to_15":36,"15_to_18":48,"ge_18":17}},"past_races":[{"date":"2019-12-15","date_confirmed_by_news":false,"temp_0600_c":17.8,"temp_0800_c":20.1,"temp_1000_c":22.6,"rh_0600":83,"rh_1000":68,"dew_point_0600_c":14.8,"wind_mean_kmh_06_10":17,"wind_dir_deg_06_10":103,"wind_dir_compass":"ESE","gust_max_kmh_06_10":40.3,"precip_mm_06_10":0,"cloud_mean_06_10":3},{"date":"2020-12-20","date_confirmed_by_news":true,"temp_0600_c":15.5,"temp_0800_c":16.1,"temp_1000_c":16.7,"rh_0600":86,"rh_1000":82,"dew_point_0600_c":13.1,"wind_mean_kmh_06_10":14.7,"wind_dir_deg_06_10":65,"wind_dir_compass":"ENE","gust_max_kmh_06_10":34.2,"precip_mm_06_10":0.4,"cloud_mean_06_10":100},{"date":"2021-12-19","date_confirmed_by_news":false,"temp_0600_c":14.3,"temp_0800_c":15.4,"temp_1000_c":18.1,"rh_0600":59,"rh_1000":47,"dew_point_0600_c":6.4,"wind_mean_kmh_06_10":13.9,"wind_dir_deg_06_10":80,"wind_dir_compass":"E","gust_max_kmh_06_10":42.1,"precip_mm_06_10":0,"cloud_mean_06_10":77},{"date":"2022-12-18","date_confirmed_by_news":false,"temp_0600_c":8.3,"temp_0800_c":8.4,"temp_1000_c":8.7,"rh_0600":58,"rh_1000":62,"dew_point_0600_c":0.5,"wind_mean_kmh_06_10":14,"wind_dir_deg_06_10":24,"wind_dir_compass":"NNE","gust_max_kmh_06_10":32.4,"precip_mm_06_10":0,"cloud_mean_06_10":99},{"date":"2023-12-17","date_confirmed_by_news":true,"temp_0600_c":11.7,"temp_0800_c":12.1,"temp_1000_c":13.7,"rh_0600":81,"rh_1000":74,"dew_point_0600_c":8.5,"wind_mean_kmh_06_10":15.9,"wind_dir_deg_06_10":65,"wind_dir_compass":"ENE","gust_max_kmh_06_10":40,"precip_mm_06_10":0.1,"cloud_mean_06_10":98},{"date":"2024-12-15","date_confirmed_by_news":true,"temp_0600_c":12.6,"temp_0800_c":13.3,"temp_1000_c":15.2,"rh_0600":91,"rh_1000":61,"dew_point_0600_c":11.2,"wind_mean_kmh_06_10":7.9,"wind_dir_deg_06_10":52,"wind_dir_compass":"NE","gust_max_kmh_06_10":30.2,"precip_mm_06_10":0,"cloud_mean_06_10":100},{"date":"2025-12-21","date_confirmed_by_news":true,"temp_0600_c":18.9,"temp_0800_c":19,"temp_1000_c":20.1,"rh_0600":89,"rh_1000":80,"dew_point_0600_c":17.1,"wind_mean_kmh_06_10":9.5,"wind_dir_deg_06_10":57,"wind_dir_compass":"ENE","gust_max_kmh_06_10":30.2,"precip_mm_06_10":1.1,"cloud_mean_06_10":98}],"other_sources":{"timeanddate":{"url":"https://www.timeanddate.com/weather/taiwan/taipei/hourly?hd=20261220","updated":"2026-12-15 03:42 Taipei","provider":"CustomWeather","hourly":[{"time":"05:00","temp_c":16,"rh":81,"wind_kmh":9,"precip_prob":31,"precip_mm":0.7},{"time":"06:00","temp_c":16,"rh":79,"wind_kmh":9,"precip_prob":31,"precip_mm":0.7},{"time":"07:00","temp_c":15,"rh":78,"wind_kmh":9,"precip_prob":32,"precip_mm":0.8},{"time":"08:00","temp_c":15,"rh":78,"wind_kmh":9,"precip_prob":32,"precip_mm":1},{"time":"09:00","temp_c":16,"rh":75,"wind_kmh":10,"precip_prob":32,"precip_mm":1.4},{"time":"10:00","temp_c":16,"rh":73,"wind_kmh":11,"precip_prob":36,"precip_mm":1.8},{"time":"11:00","temp_c":16,"rh":71,"wind_kmh":12,"precip_prob":36,"precip_mm":1.9}],"daily":{"high_c":17,"low_c":15,"text":"Heavy rain. Overcast.","precip_prob":76,"precip_mm":24.3,"wind_kmh":13}},"weather_com":null,"accuweather":null,"windy":null,"blocked_note":"weather.com returned HTTP 404/empty body, AccuWeather HTTP 403 Access Denied, Windy is JS-only; no numbers obtained"}};
@@ -596,17 +630,135 @@ exports.default = {"source":"research/05-fueling-contingency.md 意外狀況決�
 "data/strategy.json": function (exports, __require) {
 exports.default = {"updated":"2026-12-15","headline":"前 20 公里存體力，環東放掉幾秒，河濱守住，最後 3.6 公里才用力。","principles":[{"title":"用均勻的體感強度跑，不用均勻的配速","text":"上坡和逆風的路段，配速自然變慢。下坡和順風的路段拿回來。逐公里表已經把這些算進去。","evidence":"Minetti 2002 的坡度能量成本。約 80 篇賽記點名環東是難點。3:10~3:40 跑者的賽記顯示環東每公里慢 5~13 秒。","confidence":"中"},{"title":"前 10 公里不可以快","text":"前 10 公里比自己全程均速快 5% 以上的跑者，撞牆率是 26.6%。其他跑者是 1.5%。第 1 公里因為人多而慢是正常的，不要在第 2~5 公里追回來。","evidence":"波士頓馬拉松資料（2026 論文）。Deaner 2015。","confidence":"中"},{"title":"計畫後半比前半慢一點","text":"同成績的男性跑者後半平均慢 7.6%。計畫設定為慢 1%。這已經比多數人均勻。不要計畫大幅度的後半加速。","evidence":"Deaner 2015。","confidence":"中"},{"title":"以公里牌為準，不以手錶距離為準","text":"手錶在這個賽道通常顯示 42.5~42.6 公里。手錶的平均配速要比公里牌配速快約 2~3 秒，才會準時到終點。每 5 公里用手環核對累計時間。","evidence":"多篇賽記的手錶距離。","confidence":"中"},{"title":"逆風路段跟在集團後面","text":"跟在別人後面可以擋掉 50%~70% 的空氣阻力。上環東匝道之前先找好集團。獨自頂風的跑者在賽記裡都說後悔。","evidence":"Schickhofer 2021、da Silva 2022。賽記共識。","confidence":"中"},{"title":"碳水從 5 公里開始吃，吃到 37.5 公里","text":"撞牆平均在 29.5 公里開始。能量膠要在那之前就持續補進去。每包都配水，不配運動飲料。","evidence":"Jeukendrup 2014。Smyth 2021。","confidence":"高"}],"fuelCaution":"計畫的碳水量是研究的建議（每小時 50~60 克，能量膠加運動飲料）。膠的節奏和訓練時一樣是每 5 公里一包，但從 5 公里就開始吃，中間的水站再喝運動飲料。所以總量比訓練時多（訓練時約每小時 38 克：60 分鐘第一包，之後每 5 公里一包）。腸胃出現脹氣、噁心或想吐時，跳過下一包，退回訓練時的吃法。","sections":{"city":{"name":"市區繞圈","headline":"忍住。這一段的工作是不犯錯。","points":["第 1 公里人多，會慢 5~15 秒。接受它。不要在人群裡左右穿插，那會多跑距離也多花力氣。","仁愛路有貓眼石。下雨時標線和人孔蓋會滑。","0~5 公里沒有水站。第一個水站在 5 公里，一定很擠。拿水站後段的桌子。","4.5~10 公里有 7 個轉彎。走內側最短路線。","8.4~8.8 公里（忠孝西路、臺北車站前）高樓多，手錶的即時配速可能亂跳。看圈平均配速。","10 公里檢查：累計時間比計畫快超過 30 秒，就是太快。立刻回到計畫配速。"]},"north":{"name":"中山北路到堤頂大道","headline":"穩定巡航。把補給吃好。","points":["10 公里起半馬跑者併入。快的半馬跑者會從後面超車。不要跟他們的速度。","13.6~14.0 公里上中山橋，爬升約 10 公尺。這一公里慢 5~10 秒是計畫內的。過橋後的下坡自然放開，不要衝。","14.1 公里後全馬走快車道內側兩線。","14.5~18.7 公里往東，路平。這是全場最容易維持配速的路段。","17.5~20 公里開始找集團。目標是和你配速相同的 4~8 人。上匝道前要跟好。","20 公里水站是上環東前最後一個有食物的站。這裡一定要喝到水。"]},"viaduct":{"name":"環東高架","headline":"全場最難的一段。放掉幾秒，留住腿。","points":["20.4~20.7 公里上匝道，坡度約 4%。縮小步幅，維持呼吸強度，不看配速。","22.6~23.1 公里是第二段上坡，升到最高層。最高點在 23.1~23.5 公里。","東北風時這一段是逆風或側逆風，完全沒有遮蔽。躲在集團後面。輪到你在前面時不要加速。","逐公里表在這一段已經放慢。照表跑，不要想維持平均配速。在這裡硬撐的跑者，把 34~38 公里的掉速歸因於此。","路面有橫向傾斜。靠內側比較平，但是有貓眼石。","26.0~26.5 公里下匝道，下降約 18 公尺。放鬆讓重力帶，步頻加快，不要煞車也不要衝。下雨時小心滑。","25 公里檢查：心率比 5~10 公里時高很多（同配速高 10 下以上），就改用 B 目標。"]},"river":{"name":"南港折返到河濱","headline":"比賽從這裡開始。守住配速，一公里一公里跑。","points":["26.8 公里是 180 度折返。27.6 公里和 28.2 公里（進水門）是急彎加窄口。減速通過，下雨時特別小心。","28.2~31.3 公里在高架下方，手錶距離可能會飄（依賽道位置推測，賽記沒有提到）。這一段以公里牌和手環為準。","29~33.5 公里往西南西。東北風時是順風，這是拿回時間的路段。但是不要快於計畫 5 秒以上。","河濱自行車道窄，掉速的跑者會擋路。提早看路線，超車走外側。","30 公里檢查：這是決定點。落後 A 目標超過 90 秒，就正式改成 B 目標。還在計畫內而且感覺可以，維持，不要加速。","33.9~36.5 公里轉向北。東北風時是側逆風。這是第二個難點，許多跑者說它比環東更難。抽筋和撞牆最常發生在 32~38 公里。","腿出現抽筋前兆時，立刻放慢 10~20 秒，縮小步幅。不要等到完全抽筋。","約 37.3 公里是迎風折返點，180 度掉頭。折返之後往東再往南，東北風時變成順風。","35 公里吃最後一包能量膠。40 公里不吃膠，吸收來不及。"]},"finish":{"name":"塔悠路到田徑場","headline":"剩 3.6 公里。現在才可以用完。","points":["38.6 公里出基6 水門：右轉再左轉，有一個短上坡。","塔悠路往南，東北風時是順風。賽記裡有人說這裡曾經逆風，那是南風的年份。","40 公里有計時鐘（賽記提到）。可以用它核對大會時間。這時可以算出最後 2.2 公里需要的配速。","40.15 公里右轉進南京東路，直線約 1.8 公里，又寬又直。半馬人潮在分隔島另一側。","還有力氣，從 40 公里開始每公里加快 5~10 秒。沒有力氣，維持配速就好，不要走。","最後左轉進臺北田徑場，終點在場內。"]}},"pacers":{"text":"依賽記，配速員大多照大會時間配速，常比目標早 1~2 分鐘到終點。這不是官方資訊。3:30 氣球約在大會時間 3:29 完賽。你的晶片時間還要再扣掉起跑延遲。跟著 3:30 氣球，晶片時間大約是 3:27~3:28。","tips":["集團裡很擠，水站很亂。跑在集團前方 10~20 公尺，可以先拿到水。","配速員的速度每年不同。有的年份前段偏快。每 5 公里用自己的手環核對，不要完全交給氣球。","2026 秩序冊只提到破三配速列車。其他時間的列車沒有公布。"],"confidence":"中"},"startZone":{"text":"成績以大會時間計算。B 區的起跑延遲約 11~60 秒，C 區約 40 秒~3 分鐘。C 區在 06:00~06:10 前進場，延遲約 1~1.5 分鐘。06:15 之後進場約 3 分鐘。","action":"06:05 前進起跑區，站在你的分區前段。","confidence":"中"},"finalWeek":[{"day":"12/15（二）~12/16（三）","text":"跑量是高峰週的 40%~50%。安排一次短的比賽配速刺激：3~4 趟 1 公里，或 4~5 公里比賽配速。"},{"day":"12/17（四）","text":"輕鬆跑或休息。今天起 21:00 前就寢。核對 2026 秩序冊的補給站和起跑分區。"},{"day":"12/18（五）","text":"開始肝醣超補：每天每公斤體重 10~12 克碳水，持續到週六。今晚的睡眠最重要。領物時走路量要少。"},{"day":"12/19（六）","text":"休息，或 20~30 分鐘輕鬆跑加 4 次 15 秒加速跑。繼續肝醣超補，低纖維。重新看一次天氣預報。準備裝備、別好號碼布、數好能量膠。14:00 後不喝咖啡因。"},{"day":"規則","text":"這一週不做新的肌力訓練，不跑長距離，不補課。不穿新鞋，不吃沒吃過的東西。"}],"raceMorning":[{"time":"03:15~03:30","text":"起床。喝 300~500 毫升水或運動飲料。"},{"time":"03:30~04:00","text":"早餐：每公斤體重 1.5~2.5 克碳水，低脂低纖維。吃平常長跑前吃的東西。"},{"time":"04:00~04:45","text":"第一次上廁所。塗凡士林、貼膠布、穿裝備、確認能量膠數量。"},{"time":"04:45~05:15","text":"出門到會場。捷運的首班車時間請看臺北捷運的公告。"},{"time":"05:15~05:30","text":"咖啡因每公斤體重 1.5~2 毫克（平常有喝才喝）。寄物。"},{"time":"05:30~05:50","text":"第二次上廁所。排隊時間要算進去。"},{"time":"05:50~06:05","text":"熱身：輕鬆慢跑 5~10 分鐘，動態活動，3~4 次 15 秒加速跑。熱身要短。"},{"time":"06:05~06:15","text":"進起跑區。穿拋棄式雨衣保暖。小口喝水，總量不超過 200 毫升。"},{"time":"06:30","text":"起跑。按下手錶。第 1 公里慢 5~15 秒是正常的。"}],"gear":{"always":["號碼布（晶片在背面）和別針或號碼帶","比賽鞋（跑過長距離的那一雙）和薄的合成纖維襪","能量膠：計畫包數再加 1 包備用","手錶充滿電。配速手環封好膠","凡士林或防磨膏：胸、腋下、大腿內側、腳趾","乳頭貼或膠布","寄物袋：整套乾衣物、乾襪、外套、毛巾"],"rain":["拋棄式輕便雨衣：起跑區穿，鳴槍前才脫","有帽簷的帽子：擋雨","凡士林加量。雨天磨擦更嚴重","薄手套（可選）：濕冷時手指會不靈活，撕能量膠會變難","能量膠放在不會被雨水泡滑的位置，例如腰帶的拉鍊袋","鞋帶打雙結","完賽後立刻換乾衣服。濕冷時完賽後最容易失溫"],"rainRunning":["標線、人孔蓋、金屬伸縮縫在下雨時很滑。轉彎前減速。","風險最高的地點：26.0~26.5 公里下匝道、27.6 公里急彎、28.2 公里進水門、37.3 公里折返、38.6 公里出水門。","河濱自行車道會積水。不要為了閃水坑而急轉。","雨天不會讓你變慢很多。冷才會。只要持續跑就能維持體溫。被迫走路時風險才升高。"]},"mental":["把比賽切成五段。每次只想目前這一段的工作。","30 公里之後只數下一個水站：每 2.5 公里一個小目標。","準備一句話給 33~38 公里用。例如「這一段每個人都難」。","注意力放在自己的動作：步頻、放鬆肩膀、呼吸。"],"gaps":["補給站內容來自 2026 官方供應表的圖示判讀。大會能量膠只在 20、30 公里。","3:30 跑者的起跑分區不明。請看號碼布。","補給站在道路哪一側不明。","運動飲料品牌不確定（可能是舒跑）。","風對配速的影響，各研究的估計相差 3 倍。","天氣預報是賽前 5 天的資料，需要在 12/19 更新。"]};
 },
+"data/half/course.json": function (exports, __require) {
+exports.default = {"name":"2026 臺北馬拉松 半程馬拉松","raceDate":"2026-12-20","startClock":"07:00","weatherWindow":["07:00","09:00"],"distanceKm":21.0975,"source":"2026 秩序冊（第 13、17、29、38 頁）與 2026 簡章的半馬路線文字。research/08-half-marathon.md。與全馬同路的路段，坡度、方位和路況取自全馬資料（data/course.json）。半馬才有的路段（杭州南路折返、中山南路、堤頂大道南段、麥帥一橋）由 OpenStreetMap 量測。公里數誤差約 ±0.1 km，終點前誤差約 ±0.3 km","headingConvention":"行進方向的羅盤方位角，0 = 北，90 = 東","flagLabels":{"crowded":"擁擠","turn":"轉彎","sharpTurn":"急彎","uturn":"折返","climb":"上坡","descent":"下坡","exposed":"無遮蔽","narrow":"路窄","gpsPoor":"GPS 可能不準","fullMarathon":"與全馬同路"},"gradesNote":"坡度只採用中山橋和麥帥一橋兩個主要的坡，其他路段視為 0%。麥帥一橋沒有官方標高資料，高度約 9 m 是估計值，信心度低","grades":[{"fromKm":0,"toKm":10.65,"gradePct":0,"riseM":0,"name":"平路"},{"fromKm":10.65,"toKm":11.04,"gradePct":2.5,"riseM":10,"name":"中山橋上橋"},{"fromKm":11.04,"toKm":12.03,"gradePct":-0.8,"riseM":-8,"name":"中山橋下橋到北安路"},{"fromKm":12.03,"toKm":18.81,"gradePct":0,"riseM":0,"name":"平路"},{"fromKm":18.81,"toKm":19.11,"gradePct":3,"riseM":9,"name":"麥帥一橋上橋（估計）"},{"fromKm":19.11,"toKm":19.39,"gradePct":0,"riseM":0,"name":"麥帥一橋橋面"},{"fromKm":19.39,"toKm":19.69,"gradePct":-3,"riseM":-9,"name":"麥帥一橋下橋（估計）"},{"fromKm":19.69,"toKm":21.0975,"gradePct":0,"riseM":0,"name":"平路"}],"segments":[{"fromKm":0,"toKm":1.37,"road":"仁愛路四段","headingDeg":272,"gradePct":0,"notes":"起跑後直線。快車道加公車專用道，有貓眼石。半馬 19,000 人同一槍起跑，前 2 km 很擠","flags":["crowded","gpsPoor"]},{"fromKm":1.37,"toKm":1.45,"road":"仁愛敦南圓環","headingDeg":272,"gradePct":0,"notes":"繞圓環，小 S 彎","flags":["turn","crowded"]},{"fromKm":1.45,"toKm":4.5,"road":"仁愛路四段到一段","headingDeg":272,"gradePct":0,"notes":"林蔭大道，有樹蔭。2.5 km 穿過建國高架下方","flags":["crowded"]},{"fromKm":4.5,"toKm":4.56,"road":"景福門圓環（中山南路，逆向）","headingDeg":180,"gradePct":0,"notes":"左轉。第 1 次經過景福門","flags":["turn"]},{"fromKm":4.56,"toKm":5.29,"road":"信義路一段","headingDeg":120,"gradePct":0,"notes":"左轉進信義路。5 km 第 1 個水站，很擠","flags":["turn","crowded"]},{"fromKm":5.29,"toKm":5.81,"road":"杭州南路（逆向，往南）","headingDeg":209,"gradePct":0,"notes":"右轉。過金華街口後 180 度折返","flags":["turn"]},{"fromKm":5.81,"toKm":5.97,"road":"杭州南路（折返後往北）","headingDeg":29,"gradePct":0,"notes":"折返後往北，到愛國東路左轉","flags":["uturn","narrow"]},{"fromKm":5.97,"toKm":6.6,"road":"愛國東路","headingDeg":293,"gradePct":0,"notes":"左轉。中正紀念堂南側","flags":["turn"]},{"fromKm":6.6,"toKm":7.1,"road":"中山南路（往北）","headingDeg":13,"gradePct":0,"notes":"在南門右轉中山南路，經中正紀念堂西側到景福門。7.1 km 關門點","flags":["turn"]},{"fromKm":7.1,"toKm":7.86,"road":"中山南路（景福門以北，逆向）","headingDeg":16,"gradePct":0,"notes":"景福門之後全馬跑者也在這條路上（全馬約 10 km）。7.5 km 水站","flags":["fullMarathon"]},{"fromKm":7.86,"toKm":8.64,"road":"中山北路一段","headingDeg":22,"gradePct":0,"notes":"穿過市民大道高架下","flags":["fullMarathon"]},{"fromKm":8.64,"toKm":9.91,"road":"中山北路二段","headingDeg":358,"gradePct":0,"notes":"楓香林蔭","flags":["fullMarathon"]},{"fromKm":9.91,"toKm":10.95,"road":"中山北路三段","headingDeg":10,"gradePct":0.71,"notes":"10 km 水站。10.65 km 起開始上中山橋。橋前有醫護站","flags":["fullMarathon"]},{"fromKm":10.95,"toKm":11.15,"road":"中山橋","headingDeg":47,"gradePct":0.77,"notes":"第一個坡，橋頂約 11.0 km。11.1 km 關門點。橋北端有多層高架，GPS 可能短暫失準","flags":["climb","fullMarathon","gpsPoor","crowded"]},{"fromKm":11.15,"toKm":11.5,"road":"中山北路四段（機車專用道）","headingDeg":32,"gradePct":-0.8,"notes":"下坡，右彎。半馬走機車專用道，全馬走快車道內側","flags":["descent","turn","narrow"]},{"fromKm":11.5,"toKm":12.72,"road":"北安路（機慢車道）","headingDeg":83,"gradePct":-0.35,"notes":"右轉，緩下後平。12.5 km 水站","flags":["descent","turn","crowded"]},{"fromKm":12.72,"toKm":13.87,"road":"明水路（逆向）","headingDeg":92,"gradePct":0,"notes":"穿過大直橋下","flags":["fullMarathon"]},{"fromKm":13.87,"toKm":15.28,"road":"樂群一路（逆向）","headingDeg":94,"gradePct":0,"notes":"15 km 水站。賽記說到這裡人潮才散開","flags":["fullMarathon"]},{"fromKm":15.28,"toKm":15.66,"road":"樂群一路東段","headingDeg":71,"gradePct":0,"notes":"微左，接堤頂大道","flags":["fullMarathon"]},{"fromKm":15.66,"toKm":16.17,"road":"堤頂大道二段","headingDeg":129,"gradePct":0,"notes":"大右彎，河堤內側道路","flags":["turn","fullMarathon"]},{"fromKm":16.17,"toKm":17.36,"road":"堤頂大道一段","headingDeg":179,"gradePct":0,"notes":"穿過國道 1 號、民權大橋下。全馬在 17.36 km 上環東匝道，半馬直行","flags":["fullMarathon","exposed"]},{"fromKm":17.36,"toKm":18.6,"road":"堤頂大道一段（南段）","headingDeg":162,"gradePct":0,"notes":"17.5 km 水站。17.9 km 關門點（麥帥二橋匝道旁）","flags":["exposed"]},{"fromKm":18.6,"toKm":18.81,"road":"南京東路六段","headingDeg":255,"gradePct":0,"notes":"右轉南京東路六段，準備上麥帥一橋","flags":["turn"]},{"fromKm":18.81,"toKm":19.69,"road":"麥帥一橋","headingDeg":248,"gradePct":0,"notes":"上橋約 300 m，過基隆河後下橋。賽記中最常被提到的難點。坡度是估計值","flags":["climb","descent","exposed"]},{"fromKm":19.69,"toKm":21.0975,"road":"南京東路匝道、南京東路五段到四段","headingDeg":270,"gradePct":0,"notes":"下南京東路匝道，接南京東路五段。最後直線約 1.4 km。20 km 水站在南京東路五段。全馬跑者在另一側車道","flags":["turn","fullMarathon"]}],"elevation":[{"km":0,"m":36},{"km":1,"m":35},{"km":2,"m":35},{"km":3,"m":33},{"km":5,"m":34.5},{"km":6.6,"m":37},{"km":7.1,"m":38},{"km":8.97,"m":35},{"km":9.96,"m":36},{"km":10.95,"m":45.5},{"km":12.03,"m":39},{"km":13,"m":37.5},{"km":14.97,"m":40},{"km":16.96,"m":41.5},{"km":18.81,"m":41.5},{"km":19.11,"m":50.5},{"km":19.39,"m":50.5},{"km":19.69,"m":42},{"km":21.0975,"m":42}],"elevationNote":"全馬官方標高圖的讀值，換算到半馬公里。麥帥一橋的高度是估計值。只用相對值","aidStations":[{"km":5,"place":"中正紀念堂東北側（信義路一段附近）","water":true,"sports":true,"sponge":false,"gel":false,"salt":false,"food":[],"toilet":false,"medical":false},{"km":7.5,"place":"中山南路（景福門北側）","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":null,"medical":false},{"km":10,"place":"中山北路三段","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":["香蕉","小番茄","花生巧克力牛軋糖","蘇打餅","梅乾","仙楂餅","郭元益造型餅乾"],"toilet":null,"medical":false},{"km":12.5,"place":"北安路（忠烈祠、大直橋附近）","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":true,"medical":false},{"km":15,"place":"樂群一路（美麗華附近）","water":true,"sports":true,"sponge":false,"gel":false,"salt":false,"food":["香蕉","小番茄","巧克力餅乾","捲心酥","花生巧克力牛軋糖","蘇打餅","煎餅","梅乾","仙楂餅"],"toilet":true,"medical":true},{"km":17.5,"place":"堤頂大道一段","water":true,"sports":true,"sponge":true,"gel":false,"salt":false,"food":[],"toilet":true,"medical":false},{"km":20,"place":"南京東路五段","water":true,"sports":true,"sponge":false,"gel":false,"salt":false,"food":["香蕉","小番茄","巧克力餅乾","捲心酥","蘇打餅","煎餅","梅乾","仙楂餅"],"toilet":false,"medical":false}],"aidStationsNote":"2026 官方「半程馬拉松食物飲水供應表」與半馬路線圖（2026 秩序冊第 13、17 頁）。由圖示判讀，信心：中高。半馬沒有大會能量膠，也沒有鹽。每站都有水和運動飲料。大會鼓勵跑者自備水杯。路線圖另外標出不在水站的醫護站：起點、景福門、中山橋前、15 km、南京東路六段（上麥帥一橋前）、終點。補給站位置以現場實際擺設為準","cutoffs":[{"no":1,"place":"中山南路（景福門圓環）","km":7.1,"clock":"08:15","fromGunSec":4500},{"no":2,"place":"中山北路-中山橋尾","km":11.1,"clock":"08:49","fromGunSec":6540},{"no":3,"place":"堤頂大道-麥帥二橋匝道","km":17.9,"clock":"09:47","fromGunSec":10020},{"no":4,"place":"南京東路四段（終點）","km":21.0975,"clock":"10:00","fromGunSec":10800,"note":"限時 3 小時，從鳴槍算起（2026 簡章）。秩序冊的關門表沒有列終點"}],"cutoffsNote":"2026 秩序冊第 38 頁。秩序冊的時間比簡章晚 15 分鐘，給被人潮卡住、比較晚出發的跑者。關門時間從 07:00 鳴槍算起","sections":[{"id":"city","name":"起跑與古城","fromKm":0,"toKm":7.1},{"id":"north","name":"中山北路與中山橋","fromKm":7.1,"toKm":11.5},{"id":"dazhi","name":"大直到堤頂大道","fromKm":11.5,"toKm":18.6},{"id":"finish","name":"麥帥一橋到終點","fromKm":18.6,"toKm":21.0975}],"bottlenecks":[{"fromKm":0,"toKm":2,"issue":"半馬 19,000 人同一槍起跑。後段分區過起跑線要 7~15 分鐘。前 2 km 很擠，第 1 公里常慢 30 秒以上","years":"2023–2025","confidence":"高"},{"fromKm":5,"toKm":5,"issue":"第一個水站很擠。拿後段的桌子","years":"2024、2025","confidence":"中"},{"fromKm":5.81,"toKm":5.81,"issue":"杭州南路過金華街口後 180° 折返","years":"2025、2026","confidence":"高"},{"fromKm":7.1,"toKm":17.36,"issue":"與全馬同路。比較慢的全馬跑者在你前面，超車時看清楚再換位置","years":"2022–2025","confidence":"中"},{"fromKm":10.65,"toKm":11.5,"issue":"中山橋上人很多。橋尾之後半馬走機車專用道，路比較窄","years":"2024、2025","confidence":"中"},{"fromKm":11.5,"toKm":15.3,"issue":"人潮到樂群一路才散開","years":"2024","confidence":"中"},{"fromKm":18.81,"toKm":19.69,"issue":"麥帥一橋：最後 3 km 的上坡和下坡。賽記中最常被提到的難點","years":"2022–2025","confidence":"中"},{"fromKm":20.9,"toKm":21.0975,"issue":"終點前很擠。過線後還要排隊領完賽禮，約 20 分鐘","years":"2025","confidence":"低"}],"keySectionId":"finish","band":{"marks":[{"km":18.81,"tag":"上橋"},{"km":19.69,"tag":"下橋"}],"shade":{"fromKm":18.81,"toKm":19.69,"label":"麥帥一橋"},"minimalKms":[5,10,15,21.0975]}};
+},
+"data/half/params.json": function (exports, __require) {
+exports.default = {"_note":"半馬的參數。只列和全馬不同的值，其他值用 data/params.json。每一個值整個取代全馬的同名參數（來源、信心度一起換）。研究：research/08-half-marathon.md。","pacing":{"defaultTargetSec":{"value":6000,"source":"輸入欄預設 1:40:00。常見的半馬目標，不是建議值","confidence":"高","note":"輸入欄的預設值"},"defaultStartDelaySec":{"value":180,"source":"research/08-half-marathon.md 第 2 節：半馬 19,000 人。B 區約 1~4 分鐘，C 區約 7~10 分鐘，D 區約 7~15 分鐘（2023~2025 賽記）","confidence":"低","note":"輸入欄的預設值。請依自己的分區修改"},"targetRangeSec":{"value":[3600,10800],"source":"模型的適用範圍 1:00~3:00。半馬 17.9 km 關門時間是鳴槍後 2 小時 47 分","confidence":"高","note":"模型的適用範圍，不是生理數據"},"secondHalfSlowPct":{"value":0.5,"range":[0,3],"source":"research/01-pacing-science.md：均勻或微負分段最快。半馬最後 3 km 有麥帥一橋，坡度已經另外計算","confidence":"中"},"startFirstKmFactor":{"value":1.05,"source":"research/08-half-marathon.md 第 2 節：半馬 19,000 人，賽記第 1 公里常慢 30 秒以上","confidence":"低","note":"第 1 公里的擁擠成本。經驗取值，比全馬的 1.03 大"},"startFirst5kFactor":{"value":1.015,"source":"research/08-half-marathon.md 第 2 節：擁擠到樂群一路才完全散開","confidence":"低"},"goalCheckpointsKm":{"value":[5,10,15],"source":"半馬的 A、B、C 核對點。15 km 之後只剩 6 km，換目標的意義不大","confidence":"中"}},"fueling":{"carbPerHour":{"value":30,"range":[30,60],"source":"research/08-half-marathon.md 第 4 節：Jeukendrup 2014，1~2 小時的比賽每小時最多 30 g，2~3 小時最多 60 g","confidence":"中","note":"目標算的是能量膠加運動飲料的碳水。輸入欄留空時，低於每小時 30 g 才加膠"},"gelWindowKm":{"value":[7.5,17.5],"source":"research/08-half-marathon.md 第 4 節：第一包約在 40~50 分鐘，最後一包不晚於 17.5 km","confidence":"中"},"gelEveryKm":{"value":7.5,"source":"7.5、15 km 各一包，都在水站","confidence":"中"},"carbLoadGPerKgPerDay":{"value":[7,10],"source":"research/08-half-marathon.md 第 4 節：Thomas 2016（ACSM），90 分鐘以下的比賽不需要肝醣超補，賽前 24~36 小時每天每公斤 7~12 g","confidence":"中"}},"prediction":{"reference":{"value":{"distanceM":10000,"param":"ten","label":"10 公里成績","minSec":1500,"maxSec":5400,"vickers":false},"source":"Riegel 公式從 10 公里成績推算半馬（k = 1.06）。Vickers 模型只適用全馬","confidence":"中","note":"目標檢查用的參考成績"}}};
+},
+"data/half/contingency.json": function (exports, __require) {
+exports.default = {"source":"research/05-fueling-contingency.md 意外狀況決策表，改成半馬的距離（research/08-half-marathon.md）","items":[{"id":"cramp-warning","situation":"抽筋前兆","signs":"小腿或大腿跳動、發緊","action":"縮短步幅，提高步頻。跑 2~3 分鐘觀察","paceChange":"立刻慢 10~20 秒/km。A 目標改 B","stopIf":null,"confidence":"中"},{"id":"cramp-full","situation":"完全抽筋","signs":"肌肉鎖死，不能跑","action":"停到路邊，靜態伸展 20~30 秒，重複到鬆開（1~3 分鐘）。走 30~60 秒","paceChange":"慢 10~15 秒/km，2~3 km 不回原速。抽筋 3 次就改跑走","stopIf":"無法行走、疑似拉傷、合併意識混亂或嘔吐","confidence":"中（伸展是高）"},{"id":"fast-start","situation":"起跑太快","signs":"前 5 km 比計畫快 5 秒/km 以上，呼吸急促","action":"下一公里回到計畫配速","paceChange":"前 5 km 每公里快 10 秒以上時，到 10 km 前每公里慢 3~5 秒","stopIf":null,"confidence":"中"},{"id":"behind-checkpoint","situation":"檢查點落後","signs":"5 km、10 km、15 km 晚於計畫","action":"先看費力感。輕鬆才追","paceChange":"15 km 前每公里最多快 3 秒。追不回就降一級目標","stopIf":null,"confidence":"低~中"},{"id":"wall","situation":"能量不足","signs":"同樣費力但每公里掉 10~15 秒、腿重、很餓、頭暈","action":"吃一包膠配水。之後每站喝運動飲料","paceChange":"主動慢 15~20 秒/km。2 km 沒有好轉就改成跑走","stopIf":"站不穩、意識混亂、停下後仍暈或吐","confidence":"中"},{"id":"side-stitch","situation":"側腹痛","signs":"肋骨下緣局部尖銳痛","action":"深而慢地呼吸，按壓痛點，身體略前彎，伸展痛的一側","paceChange":"慢 15~20 秒/km，持續 2~3 分鐘。緩解後回到配速","stopIf":"痛不退，而且合併胸痛或呼吸困難","confidence":"中"},{"id":"nausea","situation":"噁心、腹脹","signs":"胃有水聲、想吐","action":"下一包膠延後 10~15 分鐘。只喝小口水","paceChange":"慢 10~15 秒/km 到緩解。之後吃半包膠配水","stopIf":"反覆嘔吐、嘔吐物帶血、合併頭痛與浮腫","confidence":"中"},{"id":"toilet","situation":"需要上廁所","signs":"強烈便意","action":"找最近的流動廁所，越早越好","paceChange":"損失 1~4 分鐘。每公里最多追 3 秒，追不回就降一級目標","stopIf":"血便、劇烈腹痛","confidence":"低"},{"id":"blister","situation":"水泡熱點","signs":"腳的某一點灼熱","action":"到醫護站貼布或塗凡士林（1~2 分鐘）","paceChange":"不追時間","stopIf":"跑姿改變到關節痛","confidence":"低~中"},{"id":"chafing","situation":"磨擦","signs":"腋下、大腿內側、乳頭刺痛","action":"到醫護站要凡士林","paceChange":"不變","stopIf":null,"confidence":"低"},{"id":"shoelace","situation":"鞋帶鬆","signs":"鞋子變鬆、鞋帶甩動","action":"停到路邊綁好，打雙結（20~30 秒）","paceChange":"不追時間","stopIf":null,"confidence":"低"},{"id":"dropped-gel","situation":"掉了能量膠","signs":null,"action":"人多時不回頭撿。之後兩站各喝一杯運動飲料。備用膠提前吃","paceChange":"不變","stopIf":null,"confidence":"低"},{"id":"missed-station","situation":"錯過水站","signs":null,"action":"下一站拿兩杯（水和運動飲料）。不要一次喝下兩倍的量","paceChange":"不變","stopIf":null,"confidence":"低"},{"id":"watch-failure","situation":"手錶或 GPS 失效","signs":"配速亂跳、距離不準、黑屏","action":"改用配速手環、大會公里牌和手動分段。中山橋北端有多層高架，GPS 會短暫失準","paceChange":"以公里牌為準，依費力感跑","stopIf":null,"confidence":"低"},{"id":"heat","situation":"熱壓力","signs":"同配速心率比平常高 5~10 下並持續上升、頭痛、發冷起雞皮疙瘩","action":"每站喝水，並把水淋在頭、頸、前臂。跑陰影側","paceChange":"慢 10~20 秒/km，降一級目標","stopIf":"意識混亂、步態不穩、暈厥、持續嘔吐","confidence":"高"},{"id":"cold-rain","situation":"冷雨、失溫","signs":"發抖停不下來、手指不靈活、講話含糊、動作笨拙","action":"只要能跑就繼續慢跑產熱。吃碳水。向醫護站要保溫毯。起跑前穿拋棄式雨衣，濕冷天戴薄手套，終點立刻換乾衣","paceChange":"不要改用走的，除非不得已","stopIf":"發抖停止但更冷、意識遲鈍、站不穩","confidence":"中"},{"id":"overhydration","situation":"喝太多水（低血鈉）","signs":"腹脹、手指腫、頭痛、噁心","action":"停止喝水。找醫護","paceChange":"改用走的到醫護站","stopIf":"意識混亂、嘔吐、抽搐","confidence":"高"},{"id":"cardiac","situation":"心臟紅旗","signs":"胸痛或胸悶、痛放射到手臂或下巴、心悸合併頭暈、快要暈倒","action":"立刻停下。叫醫護","paceChange":null,"stopIf":"一律停賽","confidence":"高"},{"id":"neuro","situation":"神經紅旗","signs":"意識混亂、步態蹣跚、講話含糊、抽搐","action":"立刻停下。叫醫護","paceChange":null,"stopIf":"一律停賽","confidence":"高"},{"id":"fall","situation":"跌倒","signs":"擦傷、撞擊","action":"移到路邊，檢查頭、手腕、膝蓋","paceChange":"走 30 秒再跑","stopIf":"撞到頭、頭暈、關節不能承重","confidence":"低"}]};
+},
+"data/half/strategy.json": function (exports, __require) {
+exports.default = {"updated":"2026-12-17","headline":"前 2 公里接受人多，7~18 公里穩定巡航，麥帥一橋放掉幾秒，最後 1.2 公里直線才用力。","principles":[{"title":"用均勻的體感強度跑，不用均勻的配速","text":"中山橋和麥帥一橋上坡時，配速自然變慢。下坡時拿回來。逐公里表已經把這些算進去。","evidence":"Minetti 2002 的坡度能量成本。2022~2025 的半馬賽記最常提到的難點是麥帥一橋。","confidence":"中"},{"title":"前 5 公里不可以快","text":"半馬比全馬短，但起跑太快一樣會在後段付出代價。第 1 公里因為人多而慢是正常的，不要在第 2~5 公里追回來。","evidence":"Deaner 2015。半馬賽記：第 1 公里常慢 30 秒以上（19,000 人同一槍起跑）。","confidence":"中"},{"title":"計畫後半和前半差不多","text":"均勻或稍微負分段的成績最好。計畫設定後半慢 0.5%，而且最後 3 公里有麥帥一橋，所以 18~20 公里本來就會慢一點。","evidence":"research/01-pacing-science.md。","confidence":"中"},{"title":"以公里牌為準，不以手錶距離為準","text":"手錶在這個賽道通常顯示約 21.3 公里。手錶的平均配速要比公里牌配速快約 2~3 秒，才會準時到終點。每 5 公里用手環核對累計時間。","evidence":"2024 半馬賽記手錶 21.31 公里。多篇賽記提到手錶距離比較長。","confidence":"中"},{"title":"補給比全馬少，但要提早吃","text":"半馬約 1.5~2.5 小時。研究建議每小時最多 30~60 克碳水。大會不發能量膠，請自己帶。","evidence":"Jeukendrup 2014。2026 官方半馬供應表。","confidence":"中"}],"fuelCaution":"半馬沒有大會能量膠，也沒有鹽。計畫在 7.5、15 公里各吃一包，每包都配水。2 小時 30 分以上的目標才會多加一包。平常練跑沒有吃過膠的人，比賽日不要第一次吃，喝運動飲料就好。腸胃不適時跳過下一包。","sections":{"city":{"name":"起跑與古城","headline":"忍住。前 2 公里接受人多。","points":["半馬 19,000 人同一槍起跑。後段分區過起跑線要 7~15 分鐘。關門時間從 07:00 鳴槍算起。","第 1 公里人多，會慢 15~40 秒。接受它。不要在人群裡左右穿插，那會多跑距離也多花力氣。","仁愛路有貓眼石。下雨時標線和人孔蓋會滑。","0~5 公里沒有水站。第一個水站在 5 公里，一定很擠。拿水站後段的桌子。","5.8 公里在杭州南路過金華街口後 180 度折返。減速通過，走內側。","7.1 公里景福門是第一個關門點（08:15）。景福門之後全馬跑者也在同一條路上。"]},"north":{"name":"中山北路與中山橋","headline":"穩定巡航。和全馬跑者共用道路。","points":["7.1 公里起比較慢的全馬跑者在你前面。超車時先看清楚，再換位置。","7.5 公里吃第一包能量膠，配水。","10.65~11.0 公里上中山橋，爬升約 10 公尺。這一公里慢 5~10 秒是計畫內的。過橋後的下坡自然放開，不要衝。","11.1 公里中山橋尾是第二個關門點（08:49）。之後半馬走機車專用道，路比較窄。"]},"dazhi":{"name":"大直到堤頂大道","headline":"人潮散開。這是全場最容易維持配速的路段。","points":["北安路到樂群一路往東，路平。賽記說到樂群一路人潮才散開。","15 公里吃第二包能量膠，配水。","15 公里檢查：累計時間落後 A 目標超過 60 秒，就改成 B 目標。","堤頂大道往南，沒有遮蔽。有風時跟在別人後面。","17.36 公里全馬跑者往左上環東匝道。半馬直行。","17.9 公里麥帥二橋匝道旁是最後一個關門點（09:47）。"]},"finish":{"name":"麥帥一橋到終點","headline":"上橋放掉幾秒，下橋之後才用力。","points":["18.6 公里右轉南京東路六段，接著上麥帥一橋。上坡約 300 公尺。縮小步幅，維持呼吸強度，不看配速。","過基隆河之後下橋，接南京東路匝道。放鬆讓重力帶，步頻加快，不要衝。下雨時小心滑。","20 公里水站在南京東路五段。不吃膠，喝一口水就好。","南京東路最後直線約 1.4 公里。還有力氣，從 20 公里開始加快。全馬跑者在分隔島另一側。","終點在南京東路四段，健康路口之前。過線後繼續走，不要停在終點線上。"]}},"pacers":{"text":"2026 秩序冊只提到全馬的破三配速列車，沒有公布半馬的配速員。過去年份的半馬配速員照大會時間配速（賽記）。","tips":["有配速員時，跟著氣球也要每 5 公里用自己的手環核對。","氣球是大會時間。你的晶片時間還要扣掉起跑延遲。"],"confidence":"低"},"startZone":{"text":"成績以晶片時間計算，關門時間以大會時間（07:00 鳴槍）計算。賽記的起跑延遲：B 區約 1~4 分鐘，C 區約 7~10 分鐘，D 區約 7~15 分鐘。在「起跑延遲」欄填你預估的秒數。","action":"06:40 前進起跑區，站在你的分區前段。","confidence":"低"},"finalWeek":[{"day":"12/15（二）~12/16（三）","text":"跑量是高峰週的 50%~60%。安排一次短的比賽配速刺激：3~4 趟 1 公里。"},{"day":"12/17（四）","text":"輕鬆跑或休息。今天起 21:30 前就寢。核對 2026 秩序冊的補給站和起跑分區。"},{"day":"12/18（五）","text":"正常吃，碳水多一點。半馬不需要全馬的肝醣超補。領物時走路量要少。"},{"day":"12/19（六）","text":"休息，或 20 分鐘輕鬆跑加 4 次 15 秒加速跑。晚餐碳水多一點，低纖維。重新看一次天氣預報。準備裝備、別好號碼布、數好能量膠。"},{"day":"規則","text":"這一週不做新的肌力訓練，不跑長距離，不補課。不穿新鞋，不吃沒吃過的東西。"}],"raceMorning":[{"time":"04:00~04:15","text":"起床。喝 300~500 毫升水或運動飲料。"},{"time":"04:15~04:45","text":"早餐：每公斤體重 1~2 克碳水，低脂低纖維。吃平常長跑前吃的東西。"},{"time":"04:45~05:30","text":"第一次上廁所。塗凡士林、穿裝備、確認能量膠數量。"},{"time":"05:30~06:00","text":"出門到會場。捷運的首班車時間請看臺北捷運的公告。"},{"time":"06:00~06:25","text":"寄物（05:00~06:30，松智路、松壽路）。咖啡因每公斤體重 1.5~2 毫克（平常有喝才喝）。"},{"time":"06:25~06:40","text":"第二次上廁所。排隊時間要算進去。"},{"time":"06:40~06:55","text":"進起跑區。穿拋棄式雨衣保暖。小口喝水，總量不超過 200 毫升。熱身用原地動態活動代替慢跑。"},{"time":"07:00","text":"鳴槍。過起跑線時按下手錶。第 1 公里慢 15~40 秒是正常的。"},{"time":"完賽後","text":"領完賽禮後往西走。寄物在南京東路（捷運小巨蛋站 2 號出口到敦化北路）和敦化北路慢車道，08:30~10:30。近的捷運站是南京三民站和小巨蛋站。"}],"gear":{"always":["號碼布（晶片在背面）和別針或號碼帶","比賽鞋和薄的合成纖維襪","能量膠：計畫包數再加 1 包備用。大會不發膠","手錶充滿電。配速手環封好膠","凡士林或防磨膏：胸、腋下、大腿內側、腳趾","寄物袋：整套乾衣物、乾襪、外套、毛巾"],"rain":["拋棄式輕便雨衣：起跑區穿，鳴槍前才脫。不要丟在跑道上","有帽簷的帽子：擋雨","凡士林加量。雨天磨擦更嚴重","薄手套（可選）：濕冷時手指會不靈活，撕能量膠會變難","鞋帶打雙結","完賽後立刻換乾衣服。濕冷時完賽後最容易失溫"],"rainRunning":["標線、人孔蓋、金屬伸縮縫在下雨時很滑。轉彎前減速。","風險最高的地點：5.8 公里杭州南路折返、11.1~11.5 公里中山橋下橋右彎、19.4~19.7 公里麥帥一橋下橋和匝道。","雨天不會讓你變慢很多。冷才會。只要持續跑就能維持體溫。"]},"mental":["把比賽切成四段。每次只想目前這一段的工作。","15 公里之後只數下一個水站：每 2.5 公里一個小目標。","上麥帥一橋時只看前面 10 公尺的路面。橋頂就是最後的難點。","注意力放在自己的動作：步頻、放鬆肩膀、呼吸。"],"gaps":["補給站內容來自 2026 官方半馬供應表的圖示判讀。半馬沒有大會能量膠。","起跑分區的成績門檻沒有公布。請看號碼布。","麥帥一橋的坡度沒有官方資料，計畫用的是估計值（約 3%，約 9 公尺）。","終點線的確切位置沒有公布。計畫以量出來的 21.0975 公里為終點，誤差約 ±0.3 公里。","補給站在道路哪一側不明。","天氣預報需要在 12/19 更新。"]};
+},
+"src/domain/params.js": function (exports, __require) {
+// Race parameters: the shared parameters (data/params.json) with the overrides of one race on top. Pure.
+
+/**
+ * Two-level merge: each group of the overlay (pacing, fueling, ...) replaces whole parameters in that group.
+ * A parameter is an object with a value, a source and a confidence, so it is replaced as one piece:
+ * the source of an overridden value never stays behind with a new value.
+ * Keys of the overlay that start with "_" (notes for people) are left out.
+ */
+function mergeParams(base, overlay = {}) {
+  const out = { ...base };
+  for (const [group, params] of Object.entries(overlay)) {
+    if (group.startsWith('_')) continue;
+    if (params === null || typeof params !== 'object' || Array.isArray(params)) {
+      out[group] = params;
+      continue;
+    }
+    const merged = { ...(base[group] ?? {}) };
+    for (const [key, param] of Object.entries(params)) if (!key.startsWith('_')) merged[key] = param;
+    out[group] = merged;
+  }
+  return out;
+}
+
+exports.mergeParams = mergeParams;
+},
+"src/race.js": function (exports, __require) {
+// The two races of the event: the full marathon and the half marathon. Pure functions, no DOM.
+// Both pages read the race from the URL (?race=half) or from the last race the runner chose.
+// The full marathon is the default, so every link made before the half existed still opens the full marathon.
+
+const RACE_PARAM = 'race';
+const DEFAULT_RACE = 'full';
+
+const RACES = {
+  full: { id: 'full', label: '全馬', name: '全程馬拉松', distanceText: '42.195 km' },
+  half: { id: 'half', label: '半馬', name: '半程馬拉松', distanceText: '21.0975 km' },
+};
+const RACE_IDS = Object.keys(RACES);
+
+const isRace = (id) => RACE_IDS.includes(id);
+
+/** The race the query names, or null. */
+function raceInQuery(search = '') {
+  const id = new URLSearchParams(String(search).replace(/^\?/, '')).get(RACE_PARAM);
+  return isRace(id) ? id : null;
+}
+
+/**
+ * The race to show: the race the URL names, then the last race the runner chose, then the full marathon.
+ * A URL with parameters but no race is a full marathon link (full links leave the race out, and every link from
+ * before the half marathon has no race). So it opens the full marathon, also for a runner who last chose the half.
+ */
+function pickRace({ search = '', storedRace = null } = {}) {
+  const named = raceInQuery(search);
+  if (named) return named;
+  if (new URLSearchParams(String(search).replace(/^\?/, '')).size > 0) return DEFAULT_RACE;
+  return isRace(storedRace) ? storedRace : DEFAULT_RACE;
+}
+
+/** A query with the race in it. The full marathon is the default, so it is left out: old links stay as they were. */
+function withRace(query = '', race = DEFAULT_RACE) {
+  const q = new URLSearchParams(String(query).replace(/^\?/, ''));
+  q.delete(RACE_PARAM);
+  const rest = q.toString();
+  if (race === DEFAULT_RACE || !isRace(race)) return rest;
+  return rest ? `${RACE_PARAM}=${race}&${rest}` : `${RACE_PARAM}=${race}`;
+}
+
+/** The query without the race parameter (the input schema reads the rest). */
+function withoutRace(query = '') {
+  const q = new URLSearchParams(String(query).replace(/^\?/, ''));
+  q.delete(RACE_PARAM);
+  return q.toString();
+}
+
+exports.RACE_PARAM = RACE_PARAM;
+exports.DEFAULT_RACE = DEFAULT_RACE;
+exports.RACES = RACES;
+exports.RACE_IDS = RACE_IDS;
+exports.isRace = isRace;
+exports.raceInQuery = raceInQuery;
+exports.pickRace = pickRace;
+exports.withRace = withRace;
+exports.withoutRace = withoutRace;
+},
 "src/data.js": function (exports, __require) {
-// All data files in one object. The build script inlines these imports, so dist/index.html
+// All data files, one set for each race. The build script inlines these imports, so dist/index.html
 // needs no network request (file:// would block one).
+//   full: data/*.json
+//   half: data/half/*.json, with data/half/params.json as overrides on top of data/params.json
+// The weather is the same for both races.
 const __imp0 = __require("data/course.json"); const course = __imp0.default;
 const __imp1 = __require("data/params.json"); const params = __imp1.default;
 const __imp2 = __require("data/weather.json"); const weather = __imp2.default;
 const __imp3 = __require("data/contingency.json"); const contingency = __imp3.default;
 const __imp4 = __require("data/strategy.json"); const strategy = __imp4.default;
+const __imp5 = __require("data/half/course.json"); const halfCourse = __imp5.default;
+const __imp6 = __require("data/half/params.json"); const halfParams = __imp6.default;
+const __imp7 = __require("data/half/contingency.json"); const halfContingency = __imp7.default;
+const __imp8 = __require("data/half/strategy.json"); const halfStrategy = __imp8.default;
+const __imp9 = __require("src/domain/params.js"); const { mergeParams } = __imp9;
+const __imp10 = __require("src/race.js"); const { DEFAULT_RACE, isRace } = __imp10;
 
-const data = { course, params, weather, contingency, strategy };
+const datasets = {
+  full: { race: 'full', course, params, weather, contingency, strategy },
+  half: { race: 'half', course: halfCourse, params: mergeParams(params, halfParams), weather, contingency: halfContingency, strategy: halfStrategy },
+};
 
+/** The data of one race. An unknown id gives the full marathon. */
+const dataFor = (race) => datasets[isRace(race) ? race : DEFAULT_RACE];
+
+/** The full marathon data (the default race). */
+const data = datasets.full;
+
+exports.datasets = datasets;
+exports.dataFor = dataFor;
 exports.data = data;
 },
 "src/domain/course.js": function (exports, __require) {
@@ -695,7 +847,16 @@ const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : nu
  * windFromDeg is a vector mean (meteorological: direction the wind comes FROM).
  * Null fields are skipped. Returns nulls when nothing is usable.
  */
-function raceWindow(weather, fromTime = '06:00', toTime = '10:00') {
+/** The hours of the race window when a course gives none (the full marathon: 06:00 to 10:00). */
+const DEFAULT_WEATHER_WINDOW = ['06:00', '10:00'];
+
+/** The race-window hours of a course: course.weatherWindow, or DEFAULT_WEATHER_WINDOW. */
+const weatherWindowOf = (course) => (course?.weatherWindow?.length === 2 ? course.weatherWindow : DEFAULT_WEATHER_WINDOW);
+
+/** raceWindow over the hours of one race. */
+const courseWindow = (weather, course) => raceWindow(weather, ...weatherWindowOf(course));
+
+function raceWindow(weather, fromTime = DEFAULT_WEATHER_WINDOW[0], toTime = DEFAULT_WEATHER_WINDOW[1]) {
   const rows = (weather?.hourly ?? []).filter((h) => h.time >= fromTime && h.time <= toTime);
   const tempC = mean(rows.map((h) => h.temp_c).filter(isNum));
   const windRows = rows.filter((h) => isNum(h.wind_kmh));
@@ -756,32 +917,45 @@ function tempEffect({ raceTempC, baselineTempC, targetSec }, T) {
 }
 
 exports.lowestConfidence = lowestConfidence;
+exports.DEFAULT_WEATHER_WINDOW = DEFAULT_WEATHER_WINDOW;
+exports.weatherWindowOf = weatherWindowOf;
+exports.courseWindow = courseWindow;
 exports.raceWindow = raceWindow;
 exports.windFactor = windFactor;
 exports.tempEffect = tempEffect;
 },
 "src/domain/predictor.js": function (exports, __require) {
-// Marathon time prediction from a half-marathon result (Riegel and Vickers & Vertosick 2016 Model 1).
+// Race time prediction from a reference result (Riegel, and Vickers & Vertosick 2016 Model 1 for the marathon).
+// params.prediction.reference names the reference race: a half marathon for the full, a 10 km for the half.
 
 const MARATHON_M = 42195;
-const HALF_M = 21097.5;
 const isPos = (x) => typeof x === 'number' && Number.isFinite(x) && x > 0;
 
 /** Riegel: t2 = t1 · (d2/d1)^k. */
 const riegel = (t1Sec, d1M, d2M, k) => t1Sec * (d2M / d1M) ** k;
 
 /**
- * Predict marathon time from halfSec and weeklyKm.
- * Returns { vickersSec, riegelSec } or null when an input is missing or invalid.
+ * Predict the race time from refSec (the reference result) and weeklyKm.
+ * The Vickers model is for the marathon only (reference.vickers): it needs weeklyKm too.
+ * Otherwise the prediction is Riegel alone.
+ * @param {{ refSec?: number, weeklyKm?: number }} inputs
+ * @param {object} P params.prediction
+ * @param {number} [raceM] race distance in metres
+ * @returns {{ method: 'vickers'|'riegel', predictedSec: number, riegelSec: number, vickersSec: number|null } | null}
+ *   null when an input is missing or not valid
  */
-function predict({ halfSec, weeklyKm }, P) {
-  if (!isPos(halfSec) || !isPos(weeklyKm)) return null;
-  const riegelSec = riegel(halfSec, HALF_M, MARATHON_M, P.riegelK.value);
-  const vRiegel = MARATHON_M / riegel(halfSec, HALF_M, MARATHON_M, P.vickersRiegelK.value);
+function predict({ refSec, weeklyKm }, P, raceM = MARATHON_M) {
+  const ref = P.reference.value;
+  if (!isPos(refSec)) return null;
+  const riegelSec = riegel(refSec, ref.distanceM, raceM, P.riegelK.value);
+  if (!ref.vickers) return { method: 'riegel', predictedSec: riegelSec, riegelSec, vickersSec: null };
+  if (!isPos(weeklyKm)) return null;
+  const vRiegel = MARATHON_M / riegel(refSec, ref.distanceM, MARATHON_M, P.vickersRiegelK.value);
   const miles = weeklyKm / P.kmPerMile.value;
   const vMarathon =
     P.vickersIntercept.value + P.vickersRiegelCoef.value * vRiegel + P.vickersMileageCoef.value * (miles / 10);
-  return { vickersSec: MARATHON_M / vMarathon, riegelSec };
+  const vickersSec = MARATHON_M / vMarathon;
+  return { method: 'vickers', predictedSec: vickersSec, riegelSec, vickersSec };
 }
 
 exports.riegel = riegel;
@@ -790,10 +964,9 @@ exports.predict = predict;
 "src/domain/pace-model.js": function (exports, __require) {
 // Target time -> per-km plan. The returned plan is the single source for every view and export.
 const __imp0 = __require("src/domain/course.js"); const { buildPieces, meanOver, sectionAt } = __imp0;
-const __imp1 = __require("src/domain/weather-effect.js"); const { raceWindow, windFactor, tempEffect } = __imp1;
+const __imp1 = __require("src/domain/weather-effect.js"); const { courseWindow, windFactor, tempEffect } = __imp1;
 const __imp2 = __require("src/domain/predictor.js"); const { predict } = __imp2;
 
-const HALF_KM = 21.0975;
 const EPS = 1e-9;
 const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
 
@@ -813,14 +986,14 @@ function gradeFactor(gradePct, G) {
 /** Linear fatigue factor at fraction x of the course for slope a. */
 const fatigueFactor = (x, a) => 1 + a * (x - 0.5);
 
-function resolveInputs(inputs, params, weather) {
+function resolveInputs(inputs, params, weather, course) {
   const P = params.pacing;
   const { targetSec } = inputs;
   const [minT, maxT] = P.targetRangeSec.value;
   if (!isNum(targetSec) || targetSec < minT || targetSec > maxT) {
     throw new RangeError(`targetSec must be ${minT}-${maxT}: ${targetSec}`);
   }
-  const startDelaySec = inputs.startDelaySec ?? 60;
+  const startDelaySec = inputs.startDelaySec ?? P.defaultStartDelaySec?.value ?? 60;
   if (!isNum(startDelaySec) || startDelaySec < 0) throw new RangeError(`Invalid startDelaySec: ${startDelaySec}`);
   const secondHalfSlowPct = inputs.secondHalfSlowPct ?? P.secondHalfSlowPct.value;
   const [minS, maxS] = P.secondHalfSlowPct.range;
@@ -828,7 +1001,7 @@ function resolveInputs(inputs, params, weather) {
     throw new RangeError(`secondHalfSlowPct must be ${minS}-${maxS}: ${secondHalfSlowPct}`);
   }
   // undefined -> forecast; explicit null -> no data.
-  const win = raceWindow(weather);
+  const win = courseWindow(weather, course);
   const pick = (k) => (inputs[k] !== undefined ? inputs[k] : win[k]);
   return {
     ...inputs,
@@ -927,10 +1100,11 @@ function solvePieces(pieces, base, a, totalKm, targetSec, capPace) {
  * (bisection; the ratio rises with the slope). Returns { pieceSec, slope, clamped }.
  */
 function calibrateFatigue(pieces, base, totalKm, targetSec, capPace, slowPct, bound) {
+  const halfKm = totalKm / 2;
   const want = 1 + slowPct / 100;
   const run = (a) => {
     const pieceSec = solvePieces(pieces, base, a, totalKm, targetSec, capPace);
-    const first = interp(buildProfile(pieces, pieceSec, false), HALF_KM);
+    const first = interp(buildProfile(pieces, pieceSec, false), halfKm);
     return { pieceSec, ratio: (targetSec - first) / first };
   };
   let lo = -bound;
@@ -997,16 +1171,25 @@ function buildWarnings(inp, params, temp, prediction) {
   if (temp && temp.pct >= 1) {
     w.push(`比賽氣溫比基準氣溫高，估計慢約 ${temp.pct.toFixed(1)}%（信心度${temp.confidence}）。目標時間沒有自動調整。`);
   }
-  if (prediction && inp.targetSec < prediction.vickersSec) {
-    const min = Math.round((prediction.vickersSec - inp.targetSec) / 60);
-    w.push(`目標比 Vickers 預測快約 ${min} 分鐘。目標偏積極。`);
+  if (prediction && inp.targetSec < prediction.predictedSec) {
+    const min = Math.round((prediction.predictedSec - inp.targetSec) / 60);
+    const model = prediction.method === 'vickers' ? 'Vickers' : 'Riegel';
+    w.push(`目標比 ${model} 預測快約 ${min} 分鐘。目標偏積極。`);
   }
   return w;
 }
 
+/** The 5 km marks below the finish, the halfway point and the finish, in order: 5, 10, ..., 21.0975, ..., 40, 42.195. */
+function checkMarks(totalKm) {
+  const marks = [];
+  for (let k = 5; k < totalKm - EPS; k += 5) marks.push(k);
+  marks.push(totalKm / 2, totalKm);
+  return [...new Set(marks)].sort((a, b) => a - b);
+}
+
 /** Build the race plan. Throws RangeError on invalid targetSec, startDelaySec or secondHalfSlowPct. */
 function buildPlan(inputs, course, params, weather) {
-  const inp = resolveInputs(inputs ?? {}, params, weather);
+  const inp = resolveInputs(inputs ?? {}, params, weather, course);
   const P = params.pacing;
   const totalKm = course.distanceKm;
   const watchFactor = P.watchFactor.value;
@@ -1025,7 +1208,8 @@ function buildPlan(inputs, course, params, weather) {
   plan.km = kmRows(course, profile, inp, watchFactor);
 
   const at = (km) => q(timeAtKm(plan, km));
-  const fiveKMarks = [5, 10, 15, 20, HALF_KM, 25, 30, 35, 40, totalKm];
+  const halfKm = totalKm / 2;
+  const fiveKMarks = checkMarks(totalKm);
   plan.fiveK = fiveKMarks.map((km) => {
     const prev = Math.floor((km - EPS) / 5) * 5;
     const cumChipSec = at(km);
@@ -1038,7 +1222,7 @@ function buildPlan(inputs, course, params, weather) {
     return { id: s.id, name: s.name, fromKm: s.fromKm, toKm: s.toKm, avgPaceSec: pace, deltaVsAvgSec: pace - avgPaceSec };
   });
 
-  const firstSec = timeAtKm(plan, HALF_KM);
+  const firstSec = timeAtKm(plan, halfKm);
   plan.halves = { firstSec, secondSec: inp.targetSec - firstSec };
 
   const step = P.goalStepPct.value / 100;
@@ -1057,7 +1241,7 @@ function buildPlan(inputs, course, params, weather) {
     { raceTempC: inp.tempC, baselineTempC: inp.baselineTempC, targetSec: inp.targetSec },
     params.temperature
   );
-  plan.prediction = predict({ halfSec: inp.halfSec, weeklyKm: inp.weeklyKm }, params.prediction);
+  plan.prediction = predict({ refSec: inp.refSec, weeklyKm: inp.weeklyKm }, params.prediction, totalKm * 1000);
   plan.warnings = buildWarnings(inp, params, plan.tempEffect, plan.prediction);
   if (fatigue.clamped) plan.warnings.push('坡度和風的影響太大，前後半差無法完全符合設定值。');
   return plan;
@@ -1066,6 +1250,7 @@ function buildPlan(inputs, course, params, weather) {
 exports.gradeFactor = gradeFactor;
 exports.fatigueFactor = fatigueFactor;
 exports.timeAtKm = timeAtKm;
+exports.checkMarks = checkMarks;
 exports.buildPlan = buildPlan;
 },
 "src/domain/time.js": function (exports, __require) {
@@ -1263,7 +1448,7 @@ exports.buildFuelPlan = buildFuelPlan;
 //   notes    what the note column may say: 'all' (places, plan checkpoints, uphills) or 'place' (place names only)
 // The presets of the wristband view are fixed configurations of this same shape. The custom band always uses 'all'.
 
-/** The finish distance: the largest km a free list may hold. A test keeps it equal to the course. */
+/** The full-marathon finish: the default for the largest km a free list may hold. A test keeps it equal to the course. */
 const MARATHON_KM = 42.195;
 // The most km values a free list may hold: one per km marker.
 const MAX_LIST_ITEMS = 44;
@@ -1292,7 +1477,7 @@ const DEFAULT_WIDTH = WIDTHS[0];
 
 const ERR_COLUMNS_NEEDED = '「公里」和「A 時間」至少要開一個';
 const ERR_COLUMNS_UNKNOWN = '欄位代碼不正確';
-const ERR_LIST_BLANK = '請輸入公里數，用逗號隔開，例如 5, 10, 21.1, 30';
+const ERR_LIST_BLANK = '請輸入公里數，用逗號隔開，例如 5, 10, 15, 20';
 
 /** Column ids in canonical order -> URL code such as "kag". */
 const columnsCode = (columns) => COLUMNS.filter((c) => columns.includes(c.id)).map((c) => c.code).join('');
@@ -1314,12 +1499,14 @@ const NUMBER = /^(\d+\.?\d*|\.\d+)$/;
 // Commas (ASCII and full width), the enumeration comma, semicolons and spaces all separate values.
 const SEPARATORS = /[,，、;；\s]+/;
 const round3 = (x) => Number(x.toFixed(3));
+// A value up to 50 m past the finish (for example 21.1 for 21.0975) means the finish.
+const KM_TOLERANCE = 0.05;
 
 /**
- * Free list text -> km values, sorted and without repeats. Every value must be above 0 and at most 42.195.
+ * Free list text -> km values, sorted and without repeats. Every value must be above 0 and at most maxKm (the race distance).
  * @returns {{kms: number[]} | {error: string}} the error names the first bad value
  */
-function parseKmList(text) {
+function parseKmList(text, maxKm = MARATHON_KM) {
   const parts = String(text ?? '').split(SEPARATORS).filter(Boolean);
   if (parts.length === 0) return { error: ERR_LIST_BLANK };
   const kms = [];
@@ -1327,8 +1514,8 @@ function parseKmList(text) {
     if (!NUMBER.test(part)) return { error: `「${part}」不是數字` };
     const km = round3(Number(part));
     if (km <= 0) return { error: `「${part}」要大於 0` };
-    if (km > MARATHON_KM) return { error: `「${part}」超過全程 ${MARATHON_KM} 公里` };
-    kms.push(km);
+    if (km > maxKm + KM_TOLERANCE) return { error: `「${part}」超過全程 ${maxKm} 公里` };
+    kms.push(Math.min(km, maxKm));
   }
   const sorted = [...new Set(kms)].sort((a, b) => a - b);
   if (sorted.length > MAX_LIST_ITEMS) return { error: `最多 ${MAX_LIST_ITEMS} 個公里數，現在有 ${sorted.length} 個` };
@@ -1339,8 +1526,8 @@ function parseKmList(text) {
 const encodeKmList = (kms) => kms.join('_');
 
 /** A URL list value -> list text for the input box, or '' when it is not a valid list. */
-function decodeKmList(urlValue) {
-  const r = parseKmList(String(urlValue ?? '').replace(/_/g, ','));
+function decodeKmList(urlValue, maxKm = MARATHON_KM) {
+  const r = parseKmList(String(urlValue ?? '').replace(/_/g, ','), maxKm);
   return r.kms ? r.kms.join(', ') : '';
 }
 
@@ -1348,9 +1535,9 @@ function decodeKmList(urlValue) {
  * Raw custom values (strings, as read from the form or the URL) -> the same values with every bad one
  * replaced by its default. Used when a link or the saved state is read: a bad value never raises an error.
  */
-function normalizeCustomRaw(raw = {}) {
+function normalizeCustomRaw(raw = {}, maxKm = MARATHON_KM) {
   const rows = ROW_MODES.includes(raw.bandRows) ? raw.bandRows : DEFAULT_ROWS;
-  const listOk = parseKmList(raw.bandList).kms;
+  const listOk = parseKmList(raw.bandList, maxKm).kms;
   const cols = parseColumns(raw.bandCols).columns;
   return {
     bandRows: rows === 'list' && !listOk ? DEFAULT_ROWS : rows,
@@ -1407,11 +1594,9 @@ exports.usesCustom = usesCustom;
 // User-input boundary: raw form strings -> buildPlan inputs, with Chinese error messages.
 // Pure functions; no DOM. Raw values are always strings so a half-typed value can be kept and shown.
 const __imp0 = __require("src/domain/time.js"); const { parseTime, formatTime } = __imp0;
-const __imp1 = __require("src/domain/weather-effect.js"); const { raceWindow } = __imp1;
-const __imp2 = __require("src/domain/band-config.js"); const { ROW_MODES, DEFAULT_ROWS, WIDTHS, DEFAULT_WIDTH, DEFAULT_COLUMNS_CODE, parseColumns, columnsCode, parseKmList, encodeKmList, decodeKmList, normalizeCustomRaw, usesCustom } = __imp2;
+const __imp1 = __require("src/domain/weather-effect.js"); const { courseWindow } = __imp1;
+const __imp2 = __require("src/domain/band-config.js"); const { ROW_MODES, DEFAULT_ROWS, WIDTHS, DEFAULT_WIDTH, DEFAULT_COLUMNS_CODE, parseColumns, columnsCode, parseKmList, encodeKmList, decodeKmList, normalizeCustomRaw, usesCustom, MARATHON_KM } = __imp2;
 
-const DEFAULT_TARGET_SEC = 12450; // 3:27:30, docs/design.md section 6
-const DEFAULT_START_DELAY_SEC = 60;
 // Wristband input: a view setting, never passed to buildPlan.
 const DEFAULT_WRIST_MM = 170;
 const WRIST_MIN_MM = 140;
@@ -1432,6 +1617,8 @@ const show = (x, d) => (typeof x === 'number' && Number.isFinite(x) ? String(rou
  *  - when(raw): the field is only checked and only written to a query while this is true
  *  - forecast: true when the default comes from the forecast; a blank or unchanged value is then
  *    left out of the inputs, so buildPlan uses the full-precision forecast.
+ * options.course: the course of the race. It gives the weather hours (weatherWindow) and the largest km of a band list.
+ *  The default target time and start delay come from params.pacing, the reference race from params.prediction.reference.
  * options.bandStyles: ids of the wristband styles. Without them the style fields and the custom band fields are left out.
  *  The first id is the default style. The second style is optional: blank means "the same style twice".
  *  The custom band fields (rows, list, cols, bw) are view settings too. Their rules live in band-config.js.
@@ -1439,23 +1626,27 @@ const show = (x, d) => (typeof x === 'number' && Number.isFinite(x) ? String(rou
  * Reading a query (fromQuery, also the saved state) never raises an error: a value that is not valid, such as the
  * id of a style that no longer exists, is replaced by the default. parse (live form values) reports errors.
  */
-function createInputSchema(params, weather, { bandStyles = [] } = {}) {
-  const win = raceWindow(weather);
+function createInputSchema(params, weather, { bandStyles = [], course = null } = {}) {
+  const win = courseWindow(weather, course);
+  const maxKm = course?.distanceKm ?? MARATHON_KM;
+  const ref = params.prediction.reference.value;
   const [minT, maxT] = params.pacing.targetRangeSec.value;
   const [minS, maxS] = params.pacing.secondHalfSlowPct.range;
   const F = params.fueling;
 
   const fields = [
-    { key: 'targetTime', param: 't', group: 'goal', kind: 'time', target: 'targetSec', required: true, min: minT, max: maxT, default: formatTime(DEFAULT_TARGET_SEC) },
-    { key: 'startDelaySec', param: 'delay', group: 'goal', kind: 'number', target: 'startDelaySec', required: true, min: 0, max: 1800, default: String(DEFAULT_START_DELAY_SEC) },
+    { key: 'targetTime', param: 't', group: 'goal', kind: 'time', target: 'targetSec', required: true, min: minT, max: maxT, default: formatTime(params.pacing.defaultTargetSec.value) },
+    { key: 'startDelaySec', param: 'delay', group: 'goal', kind: 'number', target: 'startDelaySec', required: true, min: 0, max: 1800, default: String(params.pacing.defaultStartDelaySec.value) },
     { key: 'secondHalfSlowPct', param: 'slow', group: 'goal', kind: 'number', target: 'secondHalfSlowPct', required: true, min: minS, max: maxS, default: String(params.pacing.secondHalfSlowPct.value) },
     { key: 'baselineTempC', param: 'base', group: 'weather', kind: 'number', target: 'baselineTempC', required: true, min: -10, max: 40, default: String(params.temperature.baselineTempC.value) },
     { key: 'tempC', param: 'temp', group: 'weather', kind: 'number', target: 'tempC', forecast: true, min: -10, max: 45, default: show(win.tempC, 1) },
     { key: 'windMs', param: 'wind', group: 'weather', kind: 'number', target: 'windMs', forecast: true, min: 0, max: 25, default: show(win.windMs, 1) },
     { key: 'windFromDeg', param: 'dir', group: 'weather', kind: 'number', target: 'windFromDeg', forecast: true, min: 0, max: 360, default: show(win.windFromDeg, 0) },
     { key: 'weightKg', param: 'kg', group: 'runner', kind: 'number', target: 'weightKg', min: 30, max: 150, default: '' },
-    { key: 'halfTime', param: 'half', group: 'runner', kind: 'time', target: 'halfSec', min: 3600, max: 12600, default: '' },
-    { key: 'weeklyKm', param: 'wk', group: 'runner', kind: 'number', target: 'weeklyKm', min: 5, max: 250, default: '' },
+    // The reference race for the goal check: a half marathon for the full, a 10 km for the half. label names it.
+    { key: 'refTime', param: ref.param, group: 'runner', kind: 'time', target: 'refSec', min: ref.minSec, max: ref.maxSec, default: '', label: ref.label },
+    // Weekly km only feeds the Vickers model (full marathon).
+    ...(ref.vickers ? [{ key: 'weeklyKm', param: 'wk', group: 'runner', kind: 'number', target: 'weeklyKm', min: 5, max: 250, default: '' }] : []),
     // Blank by default: the fuel model then adds gels only below the lower end of the research range.
     { key: 'carbPerHour', param: 'carb', group: 'fuel', kind: 'number', target: 'carbPerHour', min: 10, max: 120, default: '' },
     { key: 'gelCarbG', param: 'gel', group: 'fuel', kind: 'number', target: 'gelCarbG', required: true, min: 5, max: 80, default: String(F.gelCarbG.value) },
@@ -1484,7 +1675,7 @@ function createInputSchema(params, weather, { bandStyles = [] } = {}) {
       return r.error ? r : { value: r.columns };
     }
     if (f.kind === 'kmlist') {
-      const r = parseKmList(text);
+      const r = parseKmList(text, maxKm);
       return r.error ? r : { value: r.kms };
     }
     if (f.kind === 'time') {
@@ -1534,7 +1725,7 @@ function createInputSchema(params, weather, { bandStyles = [] } = {}) {
       const r = parseColumns(text);
       return r.columns ? columnsCode(r.columns) : null;
     }
-    const r = parseKmList(text);
+    const r = parseKmList(text, maxKm);
     return r.kms ? encodeKmList(r.kms) : null;
   }
 
@@ -1554,7 +1745,7 @@ function createInputSchema(params, weather, { bandStyles = [] } = {}) {
   function sanitize(f, text) {
     if (f.kind === 'choice') return f.choices.includes(text.trim()) ? text.trim() : f.default;
     if (f.kind === 'flags') return canonical(f, text) ?? f.default;
-    if (f.kind === 'kmlist') return decodeKmList(text);
+    if (f.kind === 'kmlist') return decodeKmList(text, maxKm);
     return text;
   }
 
@@ -1565,16 +1756,14 @@ function createInputSchema(params, weather, { bandStyles = [] } = {}) {
     for (const f of fields) if (q.has(f.param)) raw[f.key] = sanitize(f, q.get(f.param));
     if (!fields.some((f) => f.group === 'band-custom')) return raw;
     // Fields that depend on each other (rows 'list' needs a list) are settled together, for the keys the query named.
-    const settled = normalizeCustomRaw({ ...defaults(), ...raw });
+    const settled = normalizeCustomRaw({ ...defaults(), ...raw }, maxKm);
     for (const key of Object.keys(raw)) if (key in settled) raw[key] = settled[key];
     return raw;
   }
 
-  return { fields, defaults, parse, toQuery, fromQuery };
+  return { fields, defaults, parse, toQuery, fromQuery, maxKm };
 }
 
-exports.DEFAULT_TARGET_SEC = DEFAULT_TARGET_SEC;
-exports.DEFAULT_START_DELAY_SEC = DEFAULT_START_DELAY_SEC;
 exports.DEFAULT_WRIST_MM = DEFAULT_WRIST_MM;
 exports.WRIST_MIN_MM = WRIST_MIN_MM;
 exports.WRIST_MAX_MM = WRIST_MAX_MM;
@@ -1628,6 +1817,15 @@ function km(n) {
   return String(Number(n.toFixed(3)));
 }
 
+// The half marathon distance. A halfway point at this distance is called 半馬, any other halfway point 半程.
+const HALF_MARATHON_KM = 21.0975;
+
+/** The name of the halfway point of a race of totalKm: "半馬 21.1 km" in the full marathon, "半程 10.5 km" in the half. */
+function halfwayLabel(totalKm) {
+  const mid = totalKm / 2;
+  return `${Math.abs(mid - HALF_MARATHON_KM) < 0.01 ? '半馬' : '半程'} ${num(mid, 1)} km`;
+}
+
 /** "a~b" range text from a two-number array, or a dash. */
 const range = (r, digits = 0) =>
   Array.isArray(r) && r.length === 2 && r.every(isNum) ? `${num(r[0], digits)}~${num(r[1], digits)}` : DASH;
@@ -1666,6 +1864,7 @@ exports.delta = delta;
 exports.num = num;
 exports.signedPct = signedPct;
 exports.km = km;
+exports.halfwayLabel = halfwayLabel;
 exports.range = range;
 exports.confidenceClass = confidenceClass;
 exports.badge = badge;
@@ -1675,11 +1874,12 @@ exports.EXTRA_FLAG_LABELS = EXTRA_FLAG_LABELS;
 "src/views/field.js": function (exports, __require) {
 // One labelled text input with unit, help and an inline error slot. Shared by the page form
 // and the wristband toolbar (which repeats the wrist field). Formatting only.
-const __imp0 = __require("src/views/format.js"); const { esc } = __imp0;
+const __imp0 = __require("src/views/format.js"); const { esc, km } = __imp0;
+const __imp1 = __require("src/domain/time.js"); const { formatTime } = __imp1;
 
 // Labels, units and help for each schema field key.
 const FIELD_LABELS = {
-  targetTime: { label: '目標晶片時間', unit: 'h:mm:ss', help: '範圍 3:00:00~4:30:00' },
+  targetTime: { label: '目標晶片時間', unit: 'h:mm:ss', help: '' },
   startDelaySec: { label: '起跑延遲', unit: '秒', help: '過起跑線前花的時間，用來換算大會時間' },
   secondHalfSlowPct: { label: '後半慢', unit: '%', help: '後半比前半慢多少，範圍 0~3' },
   baselineTempC: { label: '基準氣溫', unit: '°C', help: '你建立能力時的比賽氣溫' },
@@ -1687,23 +1887,38 @@ const FIELD_LABELS = {
   windMs: { label: '風速', unit: 'm/s', help: '低於 4 m/s 不計入' },
   windFromDeg: { label: '風向', unit: '°', help: '風吹來的方向。0 北、90 東、180 南、270 西' },
   weightKg: { label: '體重', unit: 'kg', help: '' },
-  halfTime: { label: '半馬成績', unit: 'h:mm:ss', help: '' },
+  refTime: { label: '參考成績', unit: 'h:mm:ss', help: '' },
   weeklyKm: { label: '週跑量', unit: 'km', help: '' },
-  carbPerHour: { label: '碳水目標', unit: 'g/h', help: '能量膠加運動飲料。留空就每 5 km 一包膠，低於 50 g/h 才加膠。研究建議 50~60' },
+  carbPerHour: { label: '碳水目標', unit: 'g/h', help: '' },
   gelCarbG: { label: '每包能量膠碳水', unit: 'g', help: '' },
   wristMm: { label: '手腕圍', unit: 'mm', help: '用紙條繞手腕一圈量，戴手錶的另一隻手' },
 };
 
 /**
+ * Help text that depends on the race, built from params.json. A field without such help gives ''.
+ * carbPerHour: what an empty field means (the fuel model's own rule, with the gel rhythm and window of the race).
+ */
+function fieldHelp(f, params) {
+  const F = params?.fueling;
+  if (f.key !== 'carbPerHour' || !F) return '';
+  const [lo, hi] = F.carbPerHour.range;
+  const [from, to] = F.gelWindowKm.value;
+  return `留空時照研究建議（${lo}~${hi} g/h）：能量膠每 ${F.gelEveryKm.value} km 一包，在 ${km(from)}~${km(to)} km 之間，碳水低於 ${lo} g/h 才多加。`;
+}
+
+/**
  * Field HTML. `prefix` keeps element ids unique when a field appears twice (form: "f", toolbar: "band").
  * Both copies use the same name, so one change handler serves both.
+ * help: a help text that replaces the fixed one (see fieldHelp). fallbackHelp: used when there is no other help.
  */
-function renderField(f, value, { prefix = 'f', fallbackHelp = '' } = {}) {
+function renderField(f, value, { prefix = 'f', fallbackHelp = '', help = '' } = {}) {
   const L = FIELD_LABELS[f.key];
+  const label = f.label ?? L.label;
   const placeholder = f.forecast && f.default === '' ? '無預報，可手動輸入' : f.kind === 'time' ? 'h:mm:ss' : '';
-  const helpText = L.help || fallbackHelp;
+  const range = f.key === 'targetTime' ? `範圍 ${formatTime(f.min)}~${formatTime(f.max)}` : '';
+  const helpText = help || L.help || range || fallbackHelp;
   return `<div class="field" data-field="${esc(f.key)}">
-  <label for="${prefix}-${esc(f.key)}">${esc(L.label)}</label>
+  <label for="${prefix}-${esc(f.key)}">${esc(label)}</label>
   <div class="control">
     <input id="${prefix}-${esc(f.key)}" name="${esc(f.key)}" type="text" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="${prefix}-e-${esc(f.key)}">
     <span class="unit">${esc(L.unit)}</span>
@@ -1727,6 +1942,7 @@ function applyFieldErrors(root, errors) {
 }
 
 exports.FIELD_LABELS = FIELD_LABELS;
+exports.fieldHelp = fieldHelp;
 exports.renderField = renderField;
 exports.applyFieldErrors = applyFieldErrors;
 },
@@ -1735,22 +1951,35 @@ exports.applyFieldErrors = applyFieldErrors;
 // renderStatic builds the form once (so typing never loses focus).
 // render fills the plan-dependent feedback: warnings and the Vickers check.
 const __imp0 = __require("src/views/format.js"); const { esc, badge, timeToMinute, time } = __imp0;
-const __imp1 = __require("src/views/field.js"); const { renderField, applyFieldErrors } = __imp1;
+const __imp1 = __require("src/views/field.js"); const { renderField, applyFieldErrors, fieldHelp } = __imp1;
+const __imp2 = __require("src/domain/weather-effect.js"); const { lowestConfidence } = __imp2;
+const __imp3 = __require("src/race.js"); const { RACES, DEFAULT_RACE } = __imp3;
 
-const GROUPS = [
-  { id: 'goal', title: '目標', hint: '' },
-  { id: 'weather', title: '氣溫與風（預報預填，可覆寫）', hint: '氣溫、風速、風向預填 06:00~10:00 的預報平均。改掉就是覆寫，清空就回到預報。' },
-  { id: 'runner', title: '選填：體重、半馬成績、週跑量', hint: '體重用來算咖啡因和肝醣超補。半馬成績加週跑量用來檢查目標。' },
-  { id: 'fuel', title: '補給：碳水目標與每包能量膠', hint: '' },
-  { id: 'band', title: '手環：手腕圍', hint: '' },
-];
+const METHOD_NAMES = { vickers: 'Vickers', riegel: 'Riegel' };
 
-/** Static form HTML. schema comes from createInputSchema, raw is the current raw values. */
-function renderStatic(schema, raw) {
+/**
+ * The groups of the form. The weather hint names the hours of this race (course.weatherWindow). The runner group names
+ * the reference race of this race (the schema field refTime carries its label) and has the weekly km only when the schema has it.
+ */
+function groupsOf(schema, course) {
+  const refLabel = schema.fields.find((f) => f.key === 'refTime')?.label ?? '參考成績';
+  const weekly = schema.fields.some((f) => f.key === 'weeklyKm');
+  const hours = course?.weatherWindow?.length === 2 ? ` ${course.weatherWindow.join('~')} ` : '';
+  return [
+    { id: 'goal', title: '目標', hint: '' },
+    { id: 'weather', title: '氣溫與風（預報預填，可覆寫）', hint: `氣溫、風速、風向預填${hours}的預報平均。改掉就是覆寫，清空就回到預報。` },
+    { id: 'runner', title: `選填：體重、${refLabel}${weekly ? '、週跑量' : ''}`, hint: `體重用來算咖啡因和肝醣超補。${refLabel}${weekly ? '加週跑量' : ''}用來檢查目標。` },
+    { id: 'fuel', title: '補給：碳水目標與每包能量膠', hint: '' },
+    { id: 'band', title: '手環：手腕圍', hint: '' },
+  ];
+}
+
+/** Static form HTML. schema comes from createInputSchema, raw is the current raw values, data is the data of the race. */
+function renderStatic(schema, raw, data = {}) {
   const noForecast = schema.fields.filter((f) => f.forecast).every((f) => f.default === '');
-  const groups = GROUPS.map((g) => {
+  const groups = groupsOf(schema, data.course).map((g) => {
     const fields = schema.fields.filter((f) => f.group === g.id);
-    const body = `${g.hint ? `<p class="help group-hint">${esc(g.hint)}</p>` : ''}<div class="fields">${fields.map((f) => renderField(f, raw?.[f.key] ?? f.default, { fallbackHelp: f.forecast && noForecast ? '沒有預報資料' : '' })).join('')}</div>`;
+    const body = `${g.hint ? `<p class="help group-hint">${esc(g.hint)}</p>` : ''}<div class="fields">${fields.map((f) => renderField(f, raw?.[f.key] ?? f.default, { fallbackHelp: f.forecast && noForecast ? '沒有預報資料' : '', help: fieldHelp(f, data.params) })).join('')}</div>`;
     if (g.id === 'goal') {
       return `<fieldset class="group group-${g.id}"><legend>${esc(g.title)}</legend>${body}</fieldset>`;
     }
@@ -1801,16 +2030,26 @@ function writeRaw(root, schema, raw) {
   for (const f of schema.fields) if (form.elements[f.key]) form.elements[f.key].value = raw[f.key] ?? '';
 }
 
+// The parameter that carries the confidence of each prediction method.
+const METHOD_PARAM = { vickers: 'vickersIntercept', riegel: 'riegelK' };
+
+/** The goal check: the Vickers model for the full marathon (a half marathon result and the weekly km), Riegel for the half (a 10 km result). */
 function predictionNote(plan, data) {
   const p = plan.prediction;
-  const conf = data?.params?.prediction?.vickersIntercept?.confidence;
+  const P = data?.params?.prediction;
+  const ref = P?.reference?.value;
   if (!p) {
-    return '<p class="note muted">填入半馬成績和週跑量，這裡會用 Vickers 公式檢查目標是否合理。</p>';
+    const needs = `${ref?.label ?? '參考成績'}${ref?.vickers ? '和週跑量' : ''}`;
+    return `<p class="note muted">填入${esc(needs)}，這裡會用 ${esc(METHOD_NAMES[ref?.vickers ? 'vickers' : 'riegel'])} 公式檢查目標是否合理。</p>`;
   }
-  const verdict = plan.targetSec < p.vickersSec ? '目標比預測快，偏積極。' : '目標沒有比預測快。';
+  const conf = P ? lowestConfidence(P[METHOD_PARAM[p.method]].confidence, P.reference.confidence) : undefined;
+  const verdict = plan.targetSec < p.predictedSec ? '目標比預測快，偏積極。' : '目標沒有比預測快。';
+  const raceLabel = RACES[data?.race ?? DEFAULT_RACE].label;
+  // Vickers also shows what the reference result alone gives (Riegel), so the two can be compared.
+  const alone = p.method === 'vickers' ? `（只看${esc((ref?.label ?? '參考成績').replace(/成績$/, ''))}時的 Riegel 預測約 <span class="num">${esc(timeToMinute(p.riegelSec))}</span>）` : '';
   return `<div class="check">
   <h3>目標檢查 ${badge(conf)}</h3>
-  <p>Vickers 預測全馬約 <b class="num">${esc(timeToMinute(p.vickersSec))}</b>（只看半馬時的 Riegel 預測約 <span class="num">${esc(timeToMinute(p.riegelSec))}</span>）。${esc(verdict)}</p>
+  <p>${esc(METHOD_NAMES[p.method])} 預測${esc(raceLabel)}約 <b class="num">${esc(timeToMinute(p.predictedSec))}</b>${alone}。${esc(verdict)}</p>
 </div>`;
 }
 
@@ -2031,7 +2270,7 @@ exports.refreshSiteLinks = refreshSiteLinks;
 },
 "src/views/page/summary.js": function (exports, __require) {
 // Block b: summary strip. Target, marker pace, watch pace, halves, A/B/C goals.
-const __imp0 = __require("src/views/format.js"); const { esc, time, pace, km, num, badge } = __imp0;
+const __imp0 = __require("src/views/format.js"); const { esc, time, pace, km, num, badge, halfwayLabel } = __imp0;
 const __imp1 = __require("src/domain/plan-queries.js"); const { avgWatchPaceSec } = __imp1;
 const __imp2 = __require("src/views/site-links.js"); const { simLinkHtml } = __imp2;
 
@@ -2044,8 +2283,9 @@ function stat(label, value, sub = '', cls = '') {
 function goalsTable(plan, data) {
   const step = data.params.pacing.goalStepPct.value;
   const head = GOAL_NAMES.map((g, i) => `<th scope="col">${g}${i ? `<span class="th-sub">+${num(step * i, 1)}%</span>` : '<span class="th-sub">輸入值</span>'}</th>`).join('');
+  const halfKm = data.course.distanceKm / 2;
   const marks = plan.goals.A.checkpoints.map((c, i) => {
-    const label = Math.abs(c.km - 21.0975) < 0.01 ? '半馬 21.1 km' : `${km(c.km)} km`;
+    const label = Math.abs(c.km - halfKm) < 0.01 ? halfwayLabel(data.course.distanceKm) : `${km(c.km)} km`;
     const cells = GOAL_NAMES.map((g) => `<td class="num">${esc(time(plan.goals[g].checkpoints[i]?.cumChipSec))}</td>`).join('');
     return `<tr><th scope="row">${esc(label)}</th>${cells}</tr>`;
   });
@@ -2063,13 +2303,14 @@ function render(plan, fuel, data) {
   const watchPct = `${num((plan.watchFactor - 1) * 100, 1)}%`;
   const conf = data.params.pacing.watchFactor.confidence;
   const delay = plan.inputs.startDelaySec;
+  const watchKm = num(data.course.distanceKm * plan.watchFactor, 1); // what the watch shows at the finish
   return `<div class="stats">
   ${stat('目標晶片時間', esc(time(plan.targetSec)), `大會時間 ${esc(time(last.cumGunSec))}（起跑延遲 ${esc(String(Math.round(delay)))} 秒）`, 'stat-main')}
   ${stat('公里牌均速', `${esc(pace(plan.avgPaceSec))}<small>/km</small>`, '照公里牌算，手環用這個')}
   ${stat('手錶均速', `${esc(pace(avgWatchPaceSec(plan)))}<small>/km</small>`, '手錶上看的配速')}
   ${stat('前半 / 後半', `${esc(time(plan.halves.firstSec))}<span class="slash"> / </span>${esc(time(plan.halves.secondSec))}`, `設定後半慢 ${esc(String(plan.inputs.secondHalfSlowPct))}%`)}
 </div>
-<p class="note">手錶在這個賽道通常多量約 ${esc(watchPct)}（顯示約 42.5 km），所以手錶配速 = 公里牌配速 ÷ ${esc(String(plan.watchFactor))}，比公里牌快幾秒才會準時過每個公里牌。${badge(conf)}</p>
+<p class="note">手錶在這個賽道通常多量約 ${esc(watchPct)}（全程顯示約 ${esc(watchKm)} km），所以手錶配速 = 公里牌配速 ÷ ${esc(String(plan.watchFactor))}，比公里牌快幾秒才會準時過每個公里牌。${badge(conf)}</p>
 ${goalsTable(plan, data)}
 <p class="note muted">B、C 是 A 目標的整條曲線等比放慢。落後 A 目標時用它們決定下一個目標，細節見「意外狀況」。</p>
 <div class="sim-cta">${simLinkHtml({ label: '開始 3D 試跑', className: 'btn btn-accent btn-large', title: '用目前的計畫，在 3D 地圖上跑一遍全程' })}<span class="muted small">用你現在的目標時間，在 3D 賽道上跑一遍：看每一段的路況、水站和該吃膠的地方。</span></div>`;
@@ -2137,7 +2378,7 @@ function buildSvg(L, plan, fuel, course) {
   course.sections.forEach((s, i) => {
     const x0 = x(s.fromKm);
     const x1 = x(s.toKm);
-    push(`<rect class="sec sec-${i % 2 ? 'odd' : 'even'}${s.id === 'viaduct' ? ' sec-key' : ''}" x="${x0}" y="${shadeTop}" width="${f1(x1 - x0)}" height="${shadeBot - shadeTop}"/>`);
+    push(`<rect class="sec sec-${i % 2 ? 'odd' : 'even'}${s.id === course.keySectionId ? ' sec-key' : ''}" x="${x0}" y="${shadeTop}" width="${f1(x1 - x0)}" height="${shadeBot - shadeTop}"/>`);
     const label = L.names && s.name.length * L.fs <= x1 - x0 - 6 ? `${i + 1} ${s.name}` : String(i + 1);
     push(`<text class="sec-label" x="${f1((x0 + x1) / 2)}" y="${secTop + L.secH - 6}" text-anchor="middle">${esc(label)}</text>`);
   });
@@ -2319,7 +2560,7 @@ function bottleneck(b) {
 function card(sec, index, course, strategy) {
   const s = strategy.sections?.[sec.id];
   const bn = bottlenecksFor(course, sec);
-  return `<article class="card section-card${sec.id === 'viaduct' ? ' is-key' : ''}" id="section-${esc(sec.id)}">
+  return `<article class="card section-card${sec.id === course.keySectionId ? ' is-key' : ''}" id="section-${esc(sec.id)}">
   <header>
     <h3><span class="legend-no num">${index + 1}</span>${esc(sec.name)}</h3>
     <p class="card-meta num">${esc(km(sec.fromKm))}~${esc(km(sec.toKm))} km　平均 <b>${esc(pace(sec.avgPaceSec))}</b>/km　比均速 <b>${esc(delta(sec.deltaVsAvgSec))}</b> 秒</p>
@@ -2381,6 +2622,13 @@ function total(label, value, conf, sub = '') {
   return `<div class="total"><span class="stat-label">${esc(label)}</span><span class="stat-value num">${value}</span>${sub ? `<span class="stat-sub">${sub}</span>` : ''}${badge(conf)}</div>`;
 }
 
+/** The sentence on the gels the organizer gives: where they are (course.aidStations[].gel), or that there are none. */
+function officialGels(course) {
+  const kms = (course.aidStations ?? []).filter((a) => a.gel).map((a) => a.km);
+  if (!kms.length) return '大會沒有供應能量膠，要自己帶。';
+  return `能量膠自己帶。${kms.map(km).join('、')} km 有大會能量膠，吃過同款的話可以拿來替代自己的膠。`;
+}
+
 /** "膠 44 g＋運動飲料約 14 g（飲料是估計值）。目標 50～60 g/h". */
 function carbSplit(fuel, F) {
   const g = (x) => (isNum(x) ? String(Math.round(x)) : '—');
@@ -2407,7 +2655,7 @@ function render(plan, fuel, data) {
 ${warns}
 <div class="table-wrap" tabindex="0" role="region" aria-label="補給逐站表">
 <table class="tbl stations">
-  <caption>逐站補給。時間是預計經過時間（大會時鐘，起跑 ${esc(data.course.startClock)}），能量膠自己帶。20、30 km 有大會能量膠，吃過同款的話可以拿來替代自己的膠。</caption>
+  <caption>逐站補給。時間是預計經過時間（大會時鐘，起跑 ${esc(data.course.startClock)}）。${esc(officialGels(data.course))}</caption>
   <thead><tr><th scope="col">公里</th><th scope="col">預計時間</th><th scope="col">喝</th><th scope="col">膠</th></tr></thead>
   ${stationRows(fuel)}
 </table>
@@ -2449,9 +2697,18 @@ exports.render = render;
 "src/views/page/weather.js": function (exports, __require) {
 // Block h: weather. Race-window hourly table, forecast time, temperature effect, rain gear.
 const __imp0 = __require("src/views/format.js"); const { esc, num, signedPct, delta, badge, list, isNum, DASH } = __imp0;
+const __imp1 = __require("src/domain/weather-effect.js"); const { weatherWindowOf } = __imp1;
 
-const FROM = '05:00';
-const TO = '10:00';
+// The hourly table starts one hour before the race window (the time to get to the start) and ends with the window.
+const LEAD_HOURS = 1;
+
+const hourBefore = (clock, hours) => `${String(Math.max(0, Number(clock.slice(0, 2)) - hours)).padStart(2, '0')}${clock.slice(2)}`;
+
+/** [from, to] clock texts of the hourly table of a course. */
+function tableHours(course) {
+  const [from, to] = weatherWindowOf(course);
+  return [hourBefore(from, LEAD_HOURS), to];
+}
 
 const cell = (v, d = 0) => (isNum(v) ? esc(num(v, d)) : DASH);
 
@@ -2489,7 +2746,7 @@ function windNote(plan, params) {
   const thr = params.wind.thresholdMs.value;
   if (!isNum(windMs)) return `<p class="muted">風：<b>無資料</b>。</p>`;
   const used = windMs >= thr && isNum(windFromDeg);
-  return `<p class="muted">計畫使用的風：<span class="num">${esc(num(windMs, 1))} m/s</span>${isNum(windFromDeg) ? `，從 <span class="num">${esc(num(windFromDeg, 0))}°</span> 吹來` : ''}。${used ? '已加入環東與河濱的配速。' : `低於 ${esc(String(thr))} m/s，風沒有計入配速。`} ${badge(params.wind.dragShare.confidence)}</p>`;
+  return `<p class="muted">計畫使用的風：<span class="num">${esc(num(windMs, 1))} m/s</span>${isNum(windFromDeg) ? `，從 <span class="num">${esc(num(windFromDeg, 0))}°</span> 吹來` : ''}。${used ? '已依各路段的行進方向加入配速。' : `低於 ${esc(String(thr))} m/s，風沒有計入配速。`} ${badge(params.wind.dragShare.confidence)}</p>`;
 }
 
 function cwaLine(w) {
@@ -2502,11 +2759,12 @@ function cwaLine(w) {
 
 function render(plan, fuel, data) {
   const w = data.weather;
-  const rows = (w?.hourly ?? []).filter((h) => h.time >= FROM && h.time <= TO);
+  const [from, to] = tableHours(data.course);
+  const rows = (w?.hourly ?? []).filter((h) => h.time >= from && h.time <= to);
   const table = rows.length
     ? `<div class="table-wrap" tabindex="0" role="region" aria-label="比賽時段逐時預報">
 <table class="tbl weather">
-  <caption>比賽時段逐時預報（${esc(w.race_date ?? '')}，起跑 ${esc(w.race_start_local ?? '')}）。雨量是前一小時的量。</caption>
+  <caption>比賽時段逐時預報（${esc(w.race_date ?? '')}，起跑 ${esc(data.course?.startClock ?? w.race_start_local ?? '')}）。雨量是前一小時的量。</caption>
   <thead><tr><th scope="col">時間</th><th scope="col">氣溫<span class="th-sub">°C</span></th><th scope="col">濕度<span class="th-sub">%</span></th><th scope="col">風速<span class="th-sub">km/h</span></th><th scope="col">風向<span class="th-sub">吹來</span></th><th scope="col">降雨<span class="th-sub">% / mm</span></th></tr></thead>
   <tbody>${rows.map(hourRow).join('')}</tbody>
 </table>
@@ -2581,6 +2839,7 @@ exports.render = render;
 // and from a local file, and no folder of research notes has to be published with the site.
 const __imp0 = __require("src/views/format.js"); const { esc, list } = __imp0;
 const __imp1 = __require("src/site.js"); const { REPO_BLOB } = __imp1;
+const __imp2 = __require("src/race.js"); const { DEFAULT_RACE } = __imp2;
 
 const NOTES = [
   { file: '01-pacing-science.md', title: '01 配速科學', about: '配速、坡度、風、氣溫的公式和證據' },
@@ -2590,7 +2849,11 @@ const NOTES = [
   { file: '05-fueling-contingency.md', title: '05 補給與意外', about: '補給規則和意外狀況決策表' },
   { file: '06-tech-feasibility.md', title: '06 技術可行性', about: '手錶、匯出和 3D 的可行性' },
   { file: '07-wristband-layouts.md', title: '07 手環版型', about: '手環的版面研究和各版型的依據' },
+  { file: '08-half-marathon.md', title: '08 半馬', about: '半馬的路線、補給站和配速參數', race: 'half' },
 ];
+
+// The articles are about the full marathon: on another race the block says so.
+const ARTICLE_RACE = 'full';
 
 /** Articles of the series. They are written in articles/ and linked here once they are published. */
 const ARTICLES = [
@@ -2602,12 +2865,15 @@ const ARTICLES = [
 const repoLink = (dir, n) => `<a href="${esc(`${REPO_BLOB}${dir}/${n.file}`)}" target="_blank" rel="noopener">${esc(n.title)}</a><span class="muted">　${esc(n.about)}</span>`;
 
 function render(plan, fuel, data) {
-  const notes = NOTES.map((n) => `<li>${repoLink('research', n)}</li>`).join('');
+  const race = data.race ?? DEFAULT_RACE;
+  // A note with a race is shown for that race only.
+  const notes = NOTES.filter((n) => !n.race || n.race === race).map((n) => `<li>${repoLink('research', n)}</li>`).join('');
   const articles = ARTICLES.map((n) => `<li>${repoLink('articles', n)}</li>`).join('');
+  const articleScope = race === ARTICLE_RACE ? '' : '<p class="note">這三篇文章寫的是全馬。半馬的路線、補給站和配速不一樣，請以這個頁面為準。</p>';
   return `<ul class="sources">${notes}</ul>
-<p class="note">每個模型參數的來源和信心度，都在 <code>data/params.json</code>。畫面上的「信心 高／中／低」就是從那裡來。衍生數字取所有輸入中最低的一級。</p>
+<p class="note">每個模型參數的來源和信心度，都在 <code>data/params.json</code>（半馬與全馬不同的參數在 <code>data/half/params.json</code>）。畫面上的「信心 高／中／低」就是從那裡來。衍生數字取所有輸入中最低的一級。</p>
 <h3>延伸閱讀</h3>
-<ul class="sources">${articles}</ul>
+${articleScope}<ul class="sources">${articles}</ul>
 <h3>主要缺口</h3>
 ${list(data.strategy.gaps, 'points')}`;
 }
@@ -2649,6 +2915,7 @@ exports.blocks = blocks;
 // Every href is relative (see ../site.js). refreshSiteLinks (site-links.js) adds the current inputs to them.
 const __imp0 = __require("src/views/format.js"); const { esc } = __imp0;
 const __imp1 = __require("src/site.js"); const { SITE_TITLE, PAGES, PAGE_IDS, pageHref } = __imp1;
+const __imp2 = __require("src/race.js"); const { RACES, RACE_IDS, RACE_PARAM } = __imp2;
 
 /** The site title. On the info page (the home page) it is plain text, on the other pages it links home. */
 function renderSiteTitle(current, { query = '' } = {}) {
@@ -2671,9 +2938,26 @@ function renderSiteBar(current, { query = '' } = {}) {
   return `<div class="sitebar"><div class="sitebar-in">${renderSiteTitle(current, { query })}${renderSiteTabs(current, { query })}</div></div>`;
 }
 
+/**
+ * The race switch (全馬 / 半馬) of a page. Each link opens the same page for that race, with the race named
+ * explicitly (?race=full or ?race=half). The link wins over the race saved in the browser, and the page then loads
+ * the inputs saved for that race. The race on the page is marked and is not a link.
+ */
+function renderRaceSwitch(page, race) {
+  const items = RACE_IDS.map((id) => {
+    const r = RACES[id];
+    const text = `${esc(r.label)}<small>${esc(r.distanceText)}</small>`;
+    return id === race
+      ? `<span class="race-opt" data-race="${esc(id)}" aria-current="true">${text}</span>`
+      : `<a class="race-opt" data-race="${esc(id)}" href="${esc(pageHref(page, page, { query: `${RACE_PARAM}=${id}` }))}">${text}</a>`;
+  }).join('');
+  return `<nav class="race-switch" aria-label="組別">${items}</nav>`;
+}
+
 exports.renderSiteTitle = renderSiteTitle;
 exports.renderSiteTabs = renderSiteTabs;
 exports.renderSiteBar = renderSiteBar;
+exports.renderRaceSwitch = renderRaceSwitch;
 },
 "src/views/footer.js": function (exports, __require) {
 // The footer text of the site: who made it, where the data comes from, the disclaimer. Used by the info page
@@ -2693,7 +2977,7 @@ const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopen
 function renderFooterParagraphs() {
   return [
     '<p><b>獨立跑者自製的工具，與賽事主辦單位沒有關係。</b>路線、補給與規則以大會 2026 秩序冊和現場公告為準。</p>',
-    `<p>資料來源與致謝：地圖資料 © ${link(LINKS.osm, 'OpenStreetMap contributors')}，底圖 ${link(LINKS.openfreemap, 'OpenFreeMap')}，3D 顯示 ${link(LINKS.maplibre, 'MapLibre GL JS')}。賽道幾何由 2021 年一份公開的跑者 GPS 軌跡推導。補給站依主辦單位公布的 2026 供應表，現場實際擺設可能不同。</p>`,
+    `<p>資料來源與致謝：地圖資料 © ${link(LINKS.osm, 'OpenStreetMap contributors')}，底圖 ${link(LINKS.openfreemap, 'OpenFreeMap')}，3D 顯示 ${link(LINKS.maplibre, 'MapLibre GL JS')}。賽道幾何由 2021 年一份公開的跑者 GPS 軌跡推導，半馬才有的路段由 OpenStreetMap 量測。補給站依主辦單位公布的 2026 供應表，現場實際擺設可能不同。</p>`,
     '<p>一般運動科學資訊，不是個人醫療建議。</p>',
     `<p>原始碼、資料和研究筆記：${link(REPO_URL, 'GitHub 倉庫')}</p>`,
   ].join('\n');
@@ -2710,11 +2994,19 @@ exports.renderFooter = renderFooter;
 "src/views/page/nav.js": function (exports, __require) {
 // Sticky in-page navigation and the page shell.
 const __imp0 = __require("src/views/format.js"); const { esc } = __imp0;
-const __imp1 = __require("src/views/site-bar.js"); const { renderSiteBar } = __imp1;
+const __imp1 = __require("src/views/site-bar.js"); const { renderSiteBar, renderRaceSwitch } = __imp1;
 const __imp2 = __require("src/views/footer.js"); const { renderFooter } = __imp2;
+const __imp3 = __require("src/site.js"); const { SITE_TITLE } = __imp3;
+const __imp4 = __require("src/race.js"); const { RACES, DEFAULT_RACE } = __imp4;
 
-/** Page header + sticky nav + empty block containers. blocks come from page/index.js. */
-function renderShell(blocks, course) {
+/** The document title: the site, the race and what the page is. */
+const pageTitle = (race = DEFAULT_RACE) => `${SITE_TITLE} ${RACES[race]?.label ?? RACES[DEFAULT_RACE].label}配速策略`;
+
+/**
+ * Page header + sticky nav + empty block containers. blocks come from page/index.js.
+ * The header names the race and its start time and holds the race switch, so a first visit shows at once which plan this is.
+ */
+function renderShell(blocks, course, { race = DEFAULT_RACE } = {}) {
   const links = blocks.map((b) => `<a href="#${esc(b.id)}" data-nav="${esc(b.id)}">${esc(b.nav)}</a>`).join('');
   const sections = blocks
     .map(
@@ -2727,8 +3019,9 @@ function renderShell(blocks, course) {
     .join('');
   return `${renderSiteBar('info')}
 <header class="masthead">
-  <p class="eyebrow num">${esc(course.raceDate)}　${esc(course.startClock)} 起跑</p>
+  <p class="eyebrow num">${esc(course.raceDate)}　<b class="eyebrow-race">${esc(RACES[race]?.label ?? '')}</b>　${esc(course.startClock)} 起跑</p>
   <h1>${esc(course.name)}<span class="h1-sub">配速策略</span></h1>
+  ${renderRaceSwitch('info', race)}
 </header>
 <nav class="topnav" aria-label="頁面區塊">
   <div class="nav-links">${links}</div>
@@ -2779,6 +3072,7 @@ function centerLink(a) {
   strip.scrollTo({ left: Math.max(0, left), behavior: 'instant' });
 }
 
+exports.pageTitle = pageTitle;
 exports.renderShell = renderShell;
 exports.bindNav = bindNav;
 },
@@ -3081,16 +3375,74 @@ exports.checkLayout = checkLayout;
 exports.FitError = FitError;
 exports.fit = fit;
 },
+"src/views/wristband/band-course.js": function (exports, __require) {
+// What the wristband reads from the course: the key marks (with the short text printed in the note column),
+// the shaded stretch and the km of the minimal band. They come from course.band:
+//   { marks: [{ km, tag }], shade: { fromKm, toKm, label } | null, minimalKms: [km, ...] }
+// A course without a band field gets the full marathon values, but only when it is long enough to hold all of them:
+// a shorter course then gets no marks and no shade. A mark or a km past the finish is left out.
+const __imp0 = __require("src/domain/band-config.js"); const { MARATHON_KM } = __imp0;
+
+const EPS = 1e-9;
+
+/** The full marathon values (the course data before the band field existed). */
+const DEFAULT_BAND = {
+  marks: [
+    { km: 20.4, tag: '環東起' },
+    { km: 26.5, tag: '環東終' },
+  ],
+  shade: { fromKm: 20.4, toKm: 26.5, label: '環東' },
+  minimalKms: [10, 21.0975, 30, 40, 42.195],
+};
+
+const inside = (km, total) => Number.isFinite(km) && km > 0 && km <= total + EPS;
+
+/**
+ * The band values of a course, cleaned: marks sorted by km, nothing past the finish.
+ * @returns {{ marks: {km: number, tag: string}[], shade: {fromKm: number, toKm: number, label: string} | null, minimalKms: number[] }}
+ */
+function bandOf(course) {
+  const total = course?.distanceKm ?? MARATHON_KM;
+  const given = course?.band;
+  const source = given ?? (total >= MARATHON_KM - EPS ? DEFAULT_BAND : { minimalKms: DEFAULT_BAND.minimalKms });
+  const shade = source.shade;
+  const kms = (source.minimalKms?.length ? source.minimalKms : DEFAULT_BAND.minimalKms).filter((k) => inside(k, total));
+  return {
+    marks: (source.marks ?? []).filter((m) => inside(m.km, total) && m.tag).sort((a, b) => a.km - b.km),
+    shade: shade && shade.fromKm >= 0 && shade.toKm > shade.fromKm && inside(shade.toKm, total) ? shade : null,
+    minimalKms: [...kms].sort((a, b) => a - b),
+  };
+}
+
+/** The shaded stretch as { fromKm, toKm }, or null. */
+const shadeRange = (course) => {
+  const s = bandOf(course).shade;
+  return s ? { fromKm: s.fromKm, toKm: s.toKm } : null;
+};
+
+/** The name of the key marks in a legend or a label: "環東起訖", or the tags themselves when there is no shaded stretch. "" for none. */
+function markNames(band) {
+  if (band.shade?.label) return `${band.shade.label}起訖`;
+  return band.marks.map((m) => m.tag).join('、');
+}
+
+exports.DEFAULT_BAND = DEFAULT_BAND;
+exports.bandOf = bandOf;
+exports.shadeRange = shadeRange;
+exports.markNames = markNames;
+},
 "src/views/wristband/legend.js": function (exports, __require) {
 // The one-paragraph legend under a strip: what its columns and marks mean. Text only, built from the
 // configuration the strip was made from, so a preset and the custom band explain themselves the same way.
 const __imp0 = __require("src/domain/band-config.js"); const { effectiveColumns } = __imp0;
+const __imp1 = __require("src/views/wristband/band-course.js"); const { bandOf, markNames } = __imp1;
 
 /**
  * @param {object} config the band configuration
  * @param {object} layout the Layout built from it (its gelAs says whether a gel mark is a block or a bar)
+ * @param {object} [band] the course band (bandOf(course)): its marks and shaded stretch are named in the legend
  */
-function legendText(config, layout) {
+function legendText(config, layout, band = bandOf()) {
   const cols = new Set(effectiveColumns(config));
   const parts = [];
   // Value columns carry a heading (A, B, 配速) when there are two or more of them.
@@ -3104,15 +3456,18 @@ function legendText(config, layout) {
   if (cols.has('gel')) {
     parts.push(layout?.gelAs === 'bar' ? '黑條：到下一列之前要吃能量膠。' : '黑底「膠」：到下一列之前要吃能量膠，後面的數字是公里（放不下時只留黑底）。');
   }
-  if (cols.has('note')) parts.push('備註：半程、終點、環東起訖、檢查點（A、B 目標的核對點）、上坡（到這一列之前的路段有上坡）。');
-  parts.push('灰底：環東。');
+  if (cols.has('note')) {
+    const places = ['半程', '終點', markNames(band)].filter(Boolean).join('、');
+    parts.push(`備註：${places}、檢查點（A、B 目標的核對點）、上坡（到這一列之前的路段有上坡）。`);
+  }
+  if (band.shade) parts.push(`灰底：${band.shade.label}。`);
   return parts.join('');
 }
 
 exports.legendText = legendText;
 },
 "src/views/wristband/parts.js": function (exports, __require) {
-// Building blocks shared by every wristband: the viaduct range, the header and footer, colours and the
+// Building blocks shared by every wristband: the shaded stretch, the header and footer, colours and the
 // solid mark. Every number comes from the plan. Formatting only. Rows are in rows.js.
 const __imp0 = __require("src/domain/plan-queries.js"); const { avgWatchPaceSec } = __imp0;
 const __imp1 = __require("src/views/format.js"); const { km: kmText, time, pace } = __imp1;
@@ -3120,17 +3475,10 @@ const __imp2 = __require("src/views/wristband/layout.js"); const { text, rect } 
 const __imp3 = __require("src/views/wristband/geometry.js"); const { ptToMm, textWidthMm } = __imp3;
 
 const EPS = 1e-9;
-const VIADUCT_ID = 'viaduct';
-const VIADUCT_GREY = '#d6d6d6';
+const SHADE_GREY = '#d6d6d6';
 const RULE_GREY = '#666';
 const BLACK = '#000';
 const WHITE = '#fff';
-
-/** The viaduct range from course.sections, or null. */
-function viaductRange(course) {
-  const v = (course.sections ?? []).find((s) => s.id === VIADUCT_ID);
-  return v ? { fromKm: v.fromKm, toKm: v.toKm } : null;
-}
 
 const inRange = (range, km) => Boolean(range) && km >= range.fromKm - EPS && km <= range.toKm + EPS;
 
@@ -3181,11 +3529,10 @@ const kmLabel = kmText;
 /** Solid black block with white text, for example the gel mark. */
 const solidBlock = ({ x, y, w, h, text: s, pt }) => text({ x, y, w, h, text: s, pt, weight: 800, align: 'middle', fill: WHITE, bg: BLACK, role: 'mark' });
 
-exports.VIADUCT_GREY = VIADUCT_GREY;
+exports.SHADE_GREY = SHADE_GREY;
 exports.RULE_GREY = RULE_GREY;
 exports.BLACK = BLACK;
 exports.WHITE = WHITE;
-exports.viaductRange = viaductRange;
 exports.inRange = inRange;
 exports.HEAD_TIERS = HEAD_TIERS;
 exports.FOOT_HEIGHTS = FOOT_HEIGHTS;
@@ -3197,12 +3544,13 @@ exports.solidBlock = solidBlock;
 "src/views/wristband/rows.js": function (exports, __require) {
 // Rows of a wristband: which km values a band lists, and what each row carries.
 //
-// A row is { km, label, place, note, sec, secB, paceSec, gelKm, inViaduct }. Every number comes from the plan
+// A row is { km, label, place, note, sec, secB, paceSec, gelKm, inShade }. Every number comes from the plan
 // (cumulative times, stretch pace) or the fuel plan (gel km); this file only picks km values and attaches them.
 // The builder (band-builder.js) lays the rows out. The configuration is described in domain/band-config.js.
 const __imp0 = __require("src/domain/pace-model.js"); const { timeAtKm } = __imp0;
 const __imp1 = __require("src/domain/plan-queries.js"); const { stretch, goalSecAtKm, gradeMarks } = __imp1;
-const __imp2 = __require("src/views/wristband/parts.js"); const { viaductRange, inRange, kmLabel } = __imp2;
+const __imp2 = __require("src/views/wristband/parts.js"); const { inRange, kmLabel } = __imp2;
+const __imp3 = __require("src/views/wristband/band-course.js"); const { bandOf, shadeRange } = __imp3;
 
 const EPS = 1e-9;
 // Marks closer than this (km) count as the same place.
@@ -3212,7 +3560,8 @@ const UPHILL_PCT = 2;
 const EVERY_KM = 1;
 const EVERY_FIVE_KM = 5;
 
-const TAG = { half: '半程', finish: '終點', viaductStart: '環東起', viaductEnd: '環東終' };
+/** The names of the two places every course has. The other marks (the start and end of a bridge or a viaduct) come from course.band. */
+const TAG = { half: '半程', finish: '終點' };
 const NOTE = { check: '檢查', uphill: '上坡' };
 
 const total = (course) => course.distanceKm;
@@ -3250,10 +3599,8 @@ function markKms(config, course, fuel) {
       return mergeKms([...multiples(EVERY_KM, course), ...named]);
     case '5k':
       return mergeKms([...multiples(EVERY_FIVE_KM, course), ...named]);
-    case 'key': {
-      const v = viaductRange(course);
-      return mergeKms([...multiples(EVERY_FIVE_KM, course), ...named, ...(v ? [v.fromKm, v.toKm] : [])]);
-    }
+    case 'key':
+      return mergeKms([...multiples(EVERY_FIVE_KM, course), ...named, ...bandOf(course).marks.map((m) => m.km)]);
     case 'gel':
       return mergeKms(fuel.gelKm);
     case 'list':
@@ -3274,15 +3621,12 @@ function assignGels(kms, gelKm) {
   });
 }
 
-/** The name of the place a row is at (finish, half marathon, start or end of the viaduct), or ''. */
+/** The name of the place a row is at (finish, halfway, or a key mark of course.band), or ''. */
 function placeOf(km, course) {
-  const v = viaductRange(course);
   const at = (place) => Math.abs(km - place) < SAME_PLACE_KM;
   if (at(total(course))) return TAG.finish;
   if (at(half(course))) return TAG.half;
-  if (v && at(v.fromKm)) return TAG.viaductStart;
-  if (v && at(v.toKm)) return TAG.viaductEnd;
-  return '';
+  return bandOf(course).marks.find((m) => at(m.km))?.tag ?? '';
 }
 
 /** A plan checkpoint at this row, else an uphill in the stretch before it, else ''. */
@@ -3295,11 +3639,11 @@ function extraNoteOf(km, prevKm, { checkpointKms, climbs }) {
 /**
  * Rows for the km values. paceSec is the watch pace of the stretch from the previous row (the start for the
  * first row) to this row. secB is the cumulative time of goal B. gelKm lists the gels due before the next row.
- * place is the name of the place (半程, 終點, 環東起, 環東終). note is the place, or with extraNotes also a plan
+ * place is the name of the place (半程, 終點, or a mark of course.band such as 環東起). note is the place, or with extraNotes also a plan
  * checkpoint (檢查) or an uphill before the row (上坡): one short text per row.
  */
 function buildRows(kms, plan, fuel, course, { extraNotes = true } = {}) {
-  const v = viaductRange(course);
+  const shade = shadeRange(course);
   const ctx = {
     course,
     checkpointKms: plan.goals.A.checkpoints.map((c) => c.km),
@@ -3318,7 +3662,7 @@ function buildRows(kms, plan, fuel, course, { extraNotes = true } = {}) {
       secB: goalSecAtKm(plan, 'B', km),
       paceSec: stretch(plan, prevKm, km).watchPaceSec,
       gelKm: gels[i],
-      inViaduct: inRange(v, km),
+      inShade: inRange(shade, km),
     };
   });
 }
@@ -3344,7 +3688,7 @@ exports.rowsFor = rowsFor;
 // length and width. Nothing below MIN_PT is drawn: the builder throws a FitError instead of shrinking further.
 const __imp0 = __require("src/views/wristband/geometry.js"); const { contentLengthMm, ptToMm, textWidthMm } = __imp0;
 const __imp1 = __require("src/views/wristband/layout.js"); const { text, line, rect, makeLayout, fit, FitError } = __imp1;
-const __imp2 = __require("src/views/wristband/parts.js"); const { HEAD_TIERS, FOOT_HEIGHTS, headerItems, footerItems, solidBlock, kmLabel, VIADUCT_GREY, RULE_GREY } = __imp2;
+const __imp2 = __require("src/views/wristband/parts.js"); const { HEAD_TIERS, FOOT_HEIGHTS, headerItems, footerItems, solidBlock, kmLabel, SHADE_GREY, RULE_GREY } = __imp2;
 const __imp3 = __require("src/views/wristband/rows.js"); const { rowsFor, TAG } = __imp3;
 const __imp4 = __require("src/domain/band-config.js"); const { effectiveColumns } = __imp4;
 const __imp5 = __require("src/views/format.js"); const { time, pace } = __imp5;
@@ -3481,7 +3825,7 @@ const stackedArrangement = (perLine) => ({
     const items = headingItems(spec, g.slots);
     rows.forEach((r, i) => {
       const y0 = spec.bodyTop + i * g.rowH;
-      if (r.inViaduct) items.push(rect({ x: 0, y: y0, w: W, h: g.rowH, fill: VIADUCT_GREY }));
+      if (r.inShade) items.push(rect({ x: 0, y: y0, w: W, h: g.rowH, fill: SHADE_GREY }));
       items.push(rowRule(0, W, y0 + g.rowH));
       const y1 = y0 + g.pad;
       let left = PAD_X;
@@ -3583,7 +3927,7 @@ const inlineArrangement = (blocks) => ({
       const x0 = Math.floor(i / g.per) * g.blockW;
       const y0 = spec.bodyTop + (i % g.per) * g.rowH;
       const five = spec.dense && Number.isInteger(r.km) && r.km % 5 === 0;
-      if (r.inViaduct) items.push(rect({ x: x0, y: y0, w: g.blockW, h: g.rowH, fill: VIADUCT_GREY }));
+      if (r.inShade) items.push(rect({ x: x0, y: y0, w: g.blockW, h: g.rowH, fill: SHADE_GREY }));
       items.push(five ? rowRule(x0, x0 + g.blockW, y0 + g.rowH, FIVE_KM_RULE, '#000') : rowRule(x0, x0 + g.blockW, y0 + g.rowH, spec.dense ? THIN_RULE : ROW_RULE));
       if (cols.has('gel') && g.gelAs === 'bar' && r.gelKm.length) items.push(rect({ x: x0 + BAR_X, y: y0 + 0.4, w: BAR_W, h: g.rowH - 0.8, fill: '#000' }));
       for (const c of g.parts) {
@@ -3673,26 +4017,32 @@ exports.buildBand = buildBand;
 // The options of the custom band in the band toolbar: the HTML, reading and writing the controls, the
 // readability hint and the "does it fit" message. Formatting and DOM access only: the rules for what a
 // valid choice is live in domain/band-config.js, and the strip itself is built by band-builder.js.
-const __imp0 = __require("src/views/format.js"); const { esc, num } = __imp0;
-const __imp1 = __require("src/domain/band-config.js"); const { ROW_MODES, COLUMNS, WIDTHS, DEFAULT_COLUMNS, DEFAULT_ROWS, DEFAULT_WIDTH, parseColumns, columnsCode } = __imp1;
+const __imp0 = __require("src/views/format.js"); const { esc, num, km } = __imp0;
+const __imp1 = __require("src/domain/band-config.js"); const { ROW_MODES, COLUMNS, WIDTHS, DEFAULT_COLUMNS, DEFAULT_ROWS, DEFAULT_WIDTH, MARATHON_KM, parseColumns, columnsCode } = __imp1;
 const __imp2 = __require("src/views/wristband/band-builder.js"); const { MIN_PT } = __imp2;
+const __imp3 = __require("src/views/wristband/band-course.js"); const { bandOf, markNames } = __imp3;
 
-const ROW_LABELS = {
+// How many km of the minimal band the list box shows as an example.
+const EXAMPLE_KMS = 4;
+
+/** The labels of the row choices. The key points name the marks of the course. */
+const rowLabels = (band) => ({
   km: '每公里（加半程、終點）',
   '5k': '每 5 公里（加半程、終點）',
-  key: '關鍵點（每 5 公里、半程、環東起訖、終點）',
+  key: `關鍵點（每 5 公里、半程、${markNames(band) ? `${markNames(band)}、` : ''}終點）`,
   gel: '只列有吃膠的水站',
   list: '自己輸入公里數',
-};
-const COLUMN_LABELS = {
+});
+const columnLabels = (band) => ({
   km: '公里',
   timeA: 'A 目標累計時間',
   timeB: 'B 目標累計時間',
   pace: '這一段配速',
   gel: '吃膠標記',
-  note: '備註（半程、環東、檢查、上坡）',
-};
-const LIST_PLACEHOLDER = '例如 5, 10, 21.1, 30';
+  note: `備註（半程、${band.shade ? `${band.shade.label}、` : ''}檢查、上坡）`,
+});
+/** An example for the list box: the first km of the minimal band, so every value is on this course. */
+const listPlaceholder = (band) => `例如 ${band.minimalKms.slice(0, EXAMPLE_KMS).map(km).join(', ')}`;
 
 // Readability of the main type (times), by size in pt.
 const READABILITY = [
@@ -3727,8 +4077,13 @@ function fitSummary(entry) {
 
 const field = (key, body, cls = '') => `<div class="field ${cls}" data-field="${key}">${body}<p class="field-error" id="band-e-${key}" role="alert" hidden></p></div>`;
 
-/** The options block. `raw` holds the raw values (strings). It stays hidden until the custom band is in use. */
-function renderCustomPanel(raw) {
+/**
+ * The options block. `raw` holds the raw values (strings). It stays hidden until the custom band is in use.
+ * band: bandOf(course). maxKm: the race distance (the largest km a list may hold). Both default to the full marathon.
+ */
+function renderCustomPanel(raw, { band = bandOf(), maxKm = MARATHON_KM } = {}) {
+  const ROW_LABELS = rowLabels(band);
+  const COLUMN_LABELS = columnLabels(band);
   const rowsNow = ROW_MODES.includes(raw?.bandRows) ? raw.bandRows : DEFAULT_ROWS;
   const cols = parseColumns(raw?.bandCols).columns ?? DEFAULT_COLUMNS;
   const width = WIDTHS.includes(String(raw?.bandWidth)) ? String(raw.bandWidth) : DEFAULT_WIDTH;
@@ -3739,8 +4094,8 @@ function renderCustomPanel(raw) {
       ${field('bandRows', `<label for="band-bandRows">列</label>
       <select id="band-bandRows" name="bandRows">${ROW_MODES.map((m) => `<option value="${m}"${m === rowsNow ? ' selected' : ''}>${esc(ROW_LABELS[m])}</option>`).join('')}</select>`)}
       ${field('bandList', `<label for="band-bandList">公里數（用逗號隔開）</label>
-      <input id="band-bandList" name="bandList" type="text" value="${esc(raw?.bandList ?? '')}" placeholder="${LIST_PLACEHOLDER}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="band-e-bandList">
-      <p class="help">0 到 42.195 之間，會自動排序。</p>`)}
+      <input id="band-bandList" name="bandList" type="text" value="${esc(raw?.bandList ?? '')}" placeholder="${esc(listPlaceholder(band))}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="band-e-bandList">
+      <p class="help">0 到 ${esc(km(maxKm))} 之間，會自動排序。</p>`)}
       <fieldset class="custom-width" data-field="bandWidth">
         <legend>寬度</legend>
         <div class="custom-checks">${WIDTHS.map((w) => `<label class="custom-check"><input type="radio" name="bandWidth" value="${w}"${w === width ? ' checked' : ''}> ${w} mm${w === '40' ? '（寬版）' : ''}</label>`).join('')}</div>
@@ -3825,16 +4180,19 @@ const __imp0 = __require("src/views/wristband/band-builder.js"); const { buildBa
 /**
  * A style with a fixed configuration.
  * declared: the smallest type the style guarantees, { minPt, minTimePt }. A test holds the builder to it.
+ * forCourse(config, course) is optional: it adapts the configuration to the course (the minimal band lists other km on
+ * another course). Without a course in the context, configFor gives the configuration as it is.
  */
-function definePreset({ id, name, purpose, config, declared }) {
+function definePreset({ id, name, purpose, config, declared, forCourse = null }) {
+  const configFor = (ctx) => (forCourse && ctx?.course ? forCourse(config, ctx.course) : config);
   return {
     id,
     name,
     purpose,
     config,
     declared,
-    configFor: () => config,
-    layout: (ctx) => buildBand(ctx, config, { styleId: id }),
+    configFor,
+    layout: (ctx) => buildBand(ctx, configFor(ctx), { styleId: id }),
   };
 }
 
@@ -3855,13 +4213,13 @@ exports.definePreset = definePreset;
 exports.defineCustom = defineCustom;
 },
 "src/views/wristband/styles/key-points.js": function (exports, __require) {
-// Preset "key points": the 12 key points with one big cumulative time each. The default.
+// Preset "key points": every 5 km, the halfway point, the key marks of the course and the finish, one big cumulative time each. The default.
 const __imp0 = __require("src/views/wristband/define-style.js"); const { definePreset } = __imp0;
 
 exports.default = definePreset({
   id: 'key-points',
   name: '關鍵點大字',
-  purpose: '預設。12 個關鍵點，每點一個大字時間，標出吃膠。',
+  purpose: '預設。只列關鍵點，每點一個大字時間，標出吃膠。',
   config: { rows: 'key', kms: [], columns: ['km', 'timeA', 'gel', 'note'], widthMm: 28, notes: 'place' },
   declared: { minPt: 6, minTimePt: 15 },
 });
@@ -3883,15 +4241,18 @@ exports.default = definePreset({
 
 },
 "src/views/wristband/styles/minimal.js": function (exports, __require) {
-// Preset "minimal": only 10 km, the half marathon, 30 km, 40 km and the finish, in the largest type.
+// Preset "minimal": a few km only, in the largest type. On the full marathon: 10 km, the half marathon, 30 km, 40 km and the finish.
+// The km come from course.band.minimalKms (band-course.js), so each course has its own list.
 const __imp0 = __require("src/views/wristband/define-style.js"); const { definePreset } = __imp0;
+const __imp1 = __require("src/views/wristband/band-course.js"); const { DEFAULT_BAND, bandOf } = __imp1;
 
 exports.default = definePreset({
   id: 'minimal',
   name: '極簡大字版',
-  purpose: '只看 5 個數字，字最大，寬版 40 mm。',
-  config: { rows: 'list', kms: [10, 21.0975, 30, 40, 42.195], columns: ['km', 'timeA', 'note'], widthMm: 40, notes: 'place' },
+  purpose: '只看幾個關鍵數字，字最大，寬版 40 mm。',
+  config: { rows: 'list', kms: DEFAULT_BAND.minimalKms, columns: ['km', 'timeA', 'note'], widthMm: 40, notes: 'place' },
   declared: { minPt: 6, minTimePt: 18 },
+  forCourse: (config, course) => ({ ...config, kms: bandOf(course).minimalKms }),
 });
 
 
@@ -3956,8 +4317,10 @@ const __imp4 = __require("src/views/wristband/geometry.js"); const { CLEARANCE_M
 const __imp5 = __require("src/views/wristband/render.js"); const { renderBandSvg, totalLengthMm } = __imp5;
 const __imp6 = __require("src/views/wristband/layout.js"); const { FitError } = __imp6;
 const __imp7 = __require("src/views/wristband/legend.js"); const { legendText } = __imp7;
-const __imp8 = __require("src/views/wristband/custom-panel.js"); const { renderCustomPanel, readCustomControls, writeCustomControls, syncCustomPanel } = __imp8;
-const __imp9 = __require("src/views/wristband/styles/index.js"); const { STYLES, DEFAULT_STYLE_ID, CUSTOM_STYLE_ID, getStyle } = __imp9;
+const __imp8 = __require("src/views/wristband/band-course.js"); const { bandOf } = __imp8;
+const __imp9 = __require("src/race.js"); const { RACES } = __imp9;
+const __imp10 = __require("src/views/wristband/custom-panel.js"); const { renderCustomPanel, readCustomControls, writeCustomControls, syncCustomPanel } = __imp10;
+const __imp11 = __require("src/views/wristband/styles/index.js"); const { STYLES, DEFAULT_STYLE_ID, CUSTOM_STYLE_ID, getStyle } = __imp11;
 
 const CALIBRATION_TEXT = '此線應為 100 mm；列印時選擇 100% 比例';
 const SAME_STYLE = '';
@@ -3977,13 +4340,15 @@ function cardHtml(style, checked) {
 /**
  * Static part of the band view, built once so typing in the wrist field is never interrupted.
  * `raw` holds the raw input strings. The preview slots stay empty until updatePreviews fills them.
+ * course: the course of the race (its band values name the key marks in the custom options). race: the race id, named in the heading.
  */
-function renderToolbar(schema, raw) {
+function renderToolbar(schema, raw, { course = null, race = null } = {}) {
   const wrist = schema.fields.find((x) => x.key === 'wristMm');
+  const raceTag = RACES[race] ? `<span class="band-race">${esc(RACES[race].label)}</span>` : '';
   const chosen = raw?.bandStyle ?? DEFAULT_STYLE_ID;
   const second = raw?.bandStyle2 ?? SAME_STYLE;
   return `<div class="band-toolbar">
-  <h2>配速手環</h2>
+  <h2>配速手環${raceTag}</h2>
   <p>A4 直式，列印比例選 100%（不要選「符合頁面」）。印完量校正線，要剛好 100 mm。沿外框裁下，兩條一樣，可以一條備用。</p>
   <div class="band-wrist">${renderField(wrist, raw?.[wrist.key] ?? wrist.default, { prefix: 'band' })}</div>
   <div class="style-picker" data-field="bandStyle">
@@ -3993,7 +4358,7 @@ function renderToolbar(schema, raw) {
     </fieldset>
     <p class="field-error" id="band-e-bandStyle" role="alert" hidden></p>
   </div>
-  ${renderCustomPanel(raw)}
+  ${renderCustomPanel(raw, { band: bandOf(course), maxKm: schema.maxKm })}
   <div class="style-second field" data-field="bandStyle2">
     <label for="band-bandStyle2">一頁印兩種</label>
     <select id="band-bandStyle2" name="bandStyle2" aria-describedby="band-e-bandStyle2">
@@ -4055,16 +4420,17 @@ function sizeLine(wristMm, entries) {
   return `手腕圍 ${esc(String(wristMm))} mm：內容長 ${num(content, 1)} mm（手腕圍減 ${CLEARANCE_MM} mm），加 ${TAB_MM} mm 黏貼處，全長 ${num(total, 1)} mm。寬度：${esc(entries.map(widthText).join('、'))}。`;
 }
 
-/** The printable sheet and its screen-only notes. `layouts` comes from buildLayouts. */
-function renderSheet(plan, layouts, view = {}) {
+/** The printable sheet and its screen-only notes. `layouts` comes from buildLayouts. `course` names the marks in the legends. */
+function renderSheet(plan, layouts, view = {}, course = null) {
   const wristMm = view.wristMm ?? DEFAULT_WRIST_MM;
   const picked = pickStyles(view);
   const entries = picked.map((style) => layouts.find((l) => l.style.id === style.id));
   const distinct = [...new Set(entries.map((e) => e.style.id))].map((id) => entries.find((e) => e.style.id === id));
   const delay = Math.round(plan.inputs.startDelaySec);
+  const band = bandOf(course);
   const legends = distinct
     .filter((e) => e.layout)
-    .map((e) => `<p class="band-legend"><b>${esc(e.style.name)}：</b>${esc(legendText(e.config, e.layout))}</p>`)
+    .map((e) => `<p class="band-legend"><b>${esc(e.style.name)}：</b>${esc(legendText(e.config, e.layout, band))}</p>`)
     .join('');
   return `<p class="band-size">${sizeLine(wristMm, distinct)}</p>
 ${legends}
@@ -4127,7 +4493,7 @@ function render(plan, fuel, data, view = {}, root = null) {
     const styles = [live.bandStyle ?? view.bandStyle, live.bandStyle2 ?? view.bandStyle2];
     updatePreviews(root, layouts, { inUse: styles.includes(CUSTOM_STYLE_ID), rows: live.bandRows ?? custom.rows });
   }
-  return renderSheet(plan, layouts, view);
+  return renderSheet(plan, layouts, view, data.course);
 }
 
 exports.renderToolbar = renderToolbar;
@@ -4140,10 +4506,15 @@ exports.writeStyleControls = writeStyleControls;
 exports.render = render;
 },
 "src/persist.js": function (exports, __require) {
-// Persist the raw input values in the URL query string and in localStorage.
+// Persist the raw input values in the URL query string and in localStorage, one set for each race.
 // Every browser call is guarded: file:// pages and private mode can refuse storage or history changes.
+const __imp0 = __require("src/race.js"); const { DEFAULT_RACE, isRace, withRace, withoutRace } = __imp0;
 
-const KEY = 'taipei-marathon-2026:inputs:v1';
+const PREFIX = 'taipei-marathon-2026';
+const RACE_KEY = `${PREFIX}:race:v1`;
+
+/** The storage key of one race. The full marathon keeps the key it had before the half existed. */
+const storageKey = (race = DEFAULT_RACE) => (race === DEFAULT_RACE ? `${PREFIX}:inputs:v1` : `${PREFIX}:inputs:${race}:v1`);
 
 function safeGet(storage, key) {
   try {
@@ -4153,26 +4524,40 @@ function safeGet(storage, key) {
   }
 }
 
-/**
- * Raw values to start with: defaults, then the URL if it names any input, else localStorage.
- * A shared link therefore never mixes in the sender's or the reader's saved values.
- */
-function loadRaw(schema, { search = '', storage = null } = {}) {
-  const fromUrl = schema.fromQuery(search);
-  const source = Object.keys(fromUrl).length ? fromUrl : schema.fromQuery(safeGet(storage, KEY));
-  return { ...schema.defaults(), ...source };
-}
-
-/** Save the non-default values. `view` ('band' or '') is kept in the URL so a reload stays on that view. */
-function saveRaw(schema, raw, { storage = null, history = null, location = null, view = '' } = {}) {
-  const query = schema.toQuery(raw);
+function safeSet(storage, key, value) {
   try {
-    storage?.setItem(KEY, query);
+    storage?.setItem(key, value);
   } catch {
     /* storage unavailable: the URL still carries the state */
   }
+}
+
+/** The race the runner chose last time, or null. */
+function loadRace(storage) {
+  const id = safeGet(storage, RACE_KEY);
+  return isRace(id) ? id : null;
+}
+
+/**
+ * Raw values to start with: defaults, then the URL if it names any input, else the saved values of this race.
+ * A shared link therefore never mixes in the sender's or the reader's saved values.
+ */
+function loadRaw(schema, { search = '', storage = null, race = DEFAULT_RACE } = {}) {
+  const fromUrl = schema.fromQuery(withoutRace(search));
+  const source = Object.keys(fromUrl).length ? fromUrl : schema.fromQuery(safeGet(storage, storageKey(race)));
+  return { ...schema.defaults(), ...source };
+}
+
+/**
+ * Save the non-default values of one race and remember the race. The URL gets the race (when it is not the full
+ * marathon) and the inputs. `view` ('band' or '') is kept in the URL so a reload stays on that view.
+ */
+function saveRaw(schema, raw, { storage = null, history = null, location = null, view = '', race = DEFAULT_RACE } = {}) {
+  const query = schema.toQuery(raw);
+  safeSet(storage, storageKey(race), query);
+  safeSet(storage, RACE_KEY, race);
   if (!history || !location) return;
-  const q = new URLSearchParams(query);
+  const q = new URLSearchParams(withRace(query, race));
   if (view) q.set('view', view);
   const qs = q.toString();
   try {
@@ -4182,37 +4567,41 @@ function saveRaw(schema, raw, { storage = null, history = null, location = null,
   }
 }
 
+exports.storageKey = storageKey;
+exports.loadRace = loadRace;
 exports.loadRaw = loadRaw;
 exports.saveRaw = saveRaw;
 },
 "src/main.js": function (exports, __require) {
 // Composition root (browser only): inputs -> buildPlan -> buildFuelPlan -> blocks.
-const __imp0 = __require("src/data.js"); const { data } = __imp0;
+const __imp0 = __require("src/data.js"); const { dataFor } = __imp0;
 const __imp1 = __require("src/domain/pace-model.js"); const { buildPlan } = __imp1;
 const __imp2 = __require("src/domain/fuel-model.js"); const { buildFuelPlan } = __imp2;
 const __imp3 = __require("src/domain/input-schema.js"); const { createInputSchema } = __imp3;
 const __imp4 = __require("src/views/page/index.js"); const { blocks } = __imp4;
-const __imp5 = __require("src/views/page/nav.js"); const { renderShell, bindNav } = __imp5;
+const __imp5 = __require("src/views/page/nav.js"); const { renderShell, bindNav, pageTitle } = __imp5;
 const __imp6 = __require("src/views/page/inputs.js"); const { readRaw, writeRaw, showErrors } = __imp6;
 const __imp7 = __require("src/views/wristband/wristband.js"); const { render: renderBand, renderToolbar: renderBandToolbar, readStyleControls, writeStyleControls } = __imp7;
 const __imp8 = __require("src/views/wristband/style-ids.js"); const { STYLE_IDS } = __imp8;
 const __imp9 = __require("src/views/field.js"); const { applyFieldErrors } = __imp9;
 const __imp10 = __require("src/views/site-links.js"); const { refreshSiteLinks } = __imp10;
-const __imp11 = __require("src/persist.js"); const { loadRaw, saveRaw } = __imp11;
+const __imp11 = __require("src/persist.js"); const { loadRaw, saveRaw, loadRace } = __imp11;
+const __imp12 = __require("src/race.js"); const { pickRace, withRace } = __imp12;
 
 const DEBOUNCE_MS = 180;
 
 // inputs go to the model; view settings (wrist size, band styles) only reach the wristband view.
-function compute(inputs, view) {
-  const plan = buildPlan(inputs, data.course, data.params, data.weather);
-  const fuel = buildFuelPlan(plan, data.course, data.params);
+// d is the data of the race on the page (dataFor).
+function compute(inputs, view, d) {
+  const plan = buildPlan(inputs, d.course, d.params, d.weather);
+  const fuel = buildFuelPlan(plan, d.course, d.params);
   return { plan, fuel, view };
 }
 
 /** Render one block; a failing block shows a message and leaves the rest of the page alone. */
-function safeRender(block, plan, fuel) {
+function safeRender(block, plan, fuel, d) {
   try {
-    return block.module.render(plan, fuel, data);
+    return block.module.render(plan, fuel, d);
   } catch (e) {
     console.error(`block ${block.id} failed`, e);
     return '<p class="note error">這個區塊無法顯示。其他區塊不受影響。</p>';
@@ -4222,22 +4611,27 @@ function safeRender(block, plan, fuel) {
 function boot() {
   const root = document.getElementById('app');
   const bandRoot = document.getElementById('band-view');
-  const schema = createInputSchema(data.params, data.weather, { bandStyles: STYLE_IDS });
-  const env = { storage: safeStorage(), history: window.history, location: window.location };
+  const storage = safeStorage();
+  // The URL names the race first, then the race the runner chose last time, then the full marathon.
+  const race = pickRace({ search: window.location.search, storedRace: loadRace(storage) });
+  const d = dataFor(race);
+  document.title = pageTitle(race);
+  const schema = createInputSchema(d.params, d.weather, { bandStyles: STYLE_IDS, course: d.course });
+  const env = { storage, history: window.history, location: window.location, race };
   const params = new URLSearchParams(window.location.search);
 
-  let raw = loadRaw(schema, { search: window.location.search, storage: env.storage });
+  let raw = loadRaw(schema, { search: window.location.search, storage, race });
   let view = params.get('view') === 'band' ? 'band' : '';
   let current = null; // last valid { plan, fuel, view }
-  let validQuery = ''; // the inputs of `current` as a query string; links to the 3D page carry it
+  let validQuery = withRace('', race); // the inputs of `current` and the race as a query string; links to the 3D page carry it
   let timer = null;
 
-  root.innerHTML = renderShell(blocks, data.course);
-  bandRoot.innerHTML = `${renderBandToolbar(schema, raw)}<div id="band-dynamic"></div>`;
+  root.innerHTML = renderShell(blocks, d.course, { race });
+  bandRoot.innerHTML = `${renderBandToolbar(schema, raw, { course: d.course, race })}<div id="band-dynamic"></div>`;
   const bandDynamic = bandRoot.querySelector('#band-dynamic');
   for (const b of blocks) {
     if (typeof b.module.renderStatic === 'function') {
-      root.querySelector(`[data-static="${b.id}"]`).innerHTML = b.module.renderStatic(schema, raw);
+      root.querySelector(`[data-static="${b.id}"]`).innerHTML = b.module.renderStatic(schema, raw, d);
     }
   }
 
@@ -4245,8 +4639,8 @@ function boot() {
     const { inputs, view: viewInputs, errors } = schema.parse(raw);
     if (inputs) {
       try {
-        current = compute(inputs, viewInputs);
-        validQuery = schema.toQuery(raw);
+        current = compute(inputs, viewInputs, d);
+        validQuery = withRace(schema.toQuery(raw), race);
         saveRaw(schema, raw, { ...env, view });
       } catch (e) {
         errors.general = e instanceof RangeError ? e.message : '未知錯誤';
@@ -4254,12 +4648,12 @@ function boot() {
       }
     }
     if (!current) {
-      const d = schema.parse(schema.defaults());
-      current = compute(d.inputs, d.view);
+      const defaults = schema.parse(schema.defaults());
+      current = compute(defaults.inputs, defaults.view, d);
     }
     const { plan, fuel, view: viewSettings } = current;
-    for (const b of blocks) root.querySelector(`[data-block="${b.id}"]`).innerHTML = safeRender(b, plan, fuel);
-    bandDynamic.innerHTML = renderBand(plan, fuel, data, viewSettings, bandRoot);
+    for (const b of blocks) root.querySelector(`[data-block="${b.id}"]`).innerHTML = safeRender(b, plan, fuel, d);
+    bandDynamic.innerHTML = renderBand(plan, fuel, d, viewSettings, bandRoot);
     refreshSiteLinks(root, 'info', validQuery);
     showErrors(root, errors, plan);
     applyFieldErrors(bandRoot, errors);

@@ -80,7 +80,7 @@ body:not(.record) #map.dragging { cursor: grabbing; }
 
 /* ---------- site bar inside the HUD (sim/site-ui.js): the title, the two page tabs, the target, an "about" fold-out ----------
    Same shapes and wording as the info page. The current tab uses the info page's dark-mode blue, so the tabs look the same on both pages. */
-.hud-site { position: relative; display: flex; align-items: center; gap: 8px; margin: -2px 0 8px; padding-bottom: 7px; border-bottom: 1px solid var(--panel-line); font-size: 12px; }
+.hud-site { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: -2px 0 8px; padding-bottom: 7px; border-bottom: 1px solid var(--panel-line); font-size: 12px; }
 .hud-site-body, .hud-pill { display: none; }
 .hud-site .site-title { flex: none; color: var(--ink); font-size: 12.5px; font-weight: 800; text-decoration: none; }
 .site-tabs { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: rgba(255, 255, 255, 0.09); }
@@ -98,6 +98,12 @@ body:not(.record) #map.dragging { cursor: grabbing; }
   position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 2; max-height: 60vh; overflow: auto; padding: 8px 10px;
   border-radius: 10px; background: var(--panel-strong); border: 1px solid var(--panel-line); color: var(--ink-2); font-size: 12px; line-height: 1.5;
 }
+/* the race switch (全馬 / 半馬, from src/views/site-bar.js): a segmented control on a row of its own under the tabs. The race on the page has the accent colour. */
+.race-switch { order: 9; flex: 1 0 100%; display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: rgba(255, 255, 255, 0.09); }
+.race-opt { flex: 1 1 0; display: inline-flex; align-items: baseline; justify-content: center; gap: 6px; min-height: 28px; padding: 4px 10px; border-radius: 7px; color: var(--ink-2); font-size: 13px; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+.race-opt small { font: 500 11px var(--mono); opacity: 0.85; }
+a.race-opt:hover { color: var(--ink); background: rgba(255, 255, 255, 0.08); }
+.race-opt[aria-current="true"] { background: var(--accent); color: #1b1300; }
 .hud-about-body p { margin: 0 0 6px; }
 .hud-about-body a { color: #6cc0ee; }
 body.record .hud-site, body.record .hud-pill { display: none; }
@@ -362,6 +368,8 @@ body.compact .hud-site-body { display: flex; flex-wrap: wrap; row-gap: 4px; marg
 body.compact .hud-site .site-title { display: none; }
 body.compact .site-tabs a, body.compact .site-tabs span { min-height: 34px; padding: 0 12px; font-size: 13.5px; }
 body.compact .hud-target { font-size: 13px; }
+body.compact .race-switch { order: 0; margin-bottom: 4px; } /* its own row between the tabs and the target time */
+body.compact .race-opt { min-height: 44px; padding: 6px 12px; font-size: 14.5px; } /* a touch target: 44 px */
 body.compact .hud-about summary { padding: 8px 4px; font-size: 13px; }
 body.compact .hud-about-body { position: static; margin-top: 8px; max-height: none; }
 
@@ -440,4 +448,5 @@ body.compact .minimap:not(.collapsed) { z-index: 5; background: var(--panel-stro
   body.compact .row-scrub { flex-wrap: nowrap; }
   body.compact .row-scrub input[type="range"] { flex: 1 1 0; }
   body.compact .row-scrub .scrub-km { flex: none; }
+  body.compact .race-switch { flex: 0 1 300px; margin-bottom: 0; } /* a short screen: the switch shares the row of the tabs, so the sheet keeps its height */
 }
