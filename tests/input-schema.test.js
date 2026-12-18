@@ -53,8 +53,8 @@ test('forecast fields are prefilled from the race window', () => {
   assert.equal(d.windFromDeg, '3');
 });
 
-test('invalid target time: blank, text, below 3:00, above 4:30 give an error and no inputs', () => {
-  for (const bad of ['', '   ', 'abc', '2:30:00', '2:59:59', '4:30:01', '3:70:00', '3:27:75']) {
+test('invalid target time: blank, text, below 3:00, above 5:45 give an error and no inputs', () => {
+  for (const bad of ['', '   ', 'abc', '2:30:00', '2:59:59', '5:45:01', '3:70:00', '3:27:75']) {
     const { inputs, errors } = schema.parse(raw({ targetTime: bad }));
     assert.equal(inputs, null, bad);
     assert.ok(errors.targetTime, `error for "${bad}"`);
@@ -62,8 +62,8 @@ test('invalid target time: blank, text, below 3:00, above 4:30 give an error and
   }
 });
 
-test('range edges 3:00:00 and 4:30:00 are accepted and build a plan', () => {
-  for (const t of ['3:00:00', '4:30:00', '3:10', ' 3:45:00 ']) {
+test('range edges 3:00:00 and 5:45:00 are accepted and build a plan', () => {
+  for (const t of ['3:00:00', '4:30:00', '5:45:00', '3:10', ' 3:45:00 ']) {
     const { inputs, errors } = schema.parse(raw({ targetTime: t }));
     assert.deepEqual(errors, {}, t);
     assert.ok(buildPlan(inputs, course, params, weather).km.length === 43);

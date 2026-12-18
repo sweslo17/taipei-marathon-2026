@@ -65,11 +65,17 @@
     "targetRangeSec": {
       "value": [
         10800,
-        16200
+        20700
       ],
-      "source": "docs/design.md 第 6 節：目標時間範圍 3:00~4:30",
+      "source": "目標時間範圍 3:00~5:45。上限是終點關門時間：鳴槍後 5 小時 45 分（12:15，2026 秩序冊）",
       "confidence": "高",
       "note": "模型的適用範圍，不是生理數據"
+    },
+    "cutoffWarnSec": {
+      "value": 600,
+      "source": "實作取值",
+      "confidence": "低",
+      "note": "計畫的大會時間離任一關門時間少於這個秒數時，顯示警告"
     },
     "defaultTargetSec": {
       "value": 12450,

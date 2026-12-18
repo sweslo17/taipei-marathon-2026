@@ -98,8 +98,8 @@ test('default inputs read temperature from weather.json', () => {
   assert.equal(p.tempEffect.baselineTempC, 15);
 });
 
-test('targetSec outside 3:00-4:30 or not a number throws RangeError', () => {
-  for (const targetSec of [10799, 16201, NaN, undefined, '12450']) {
+test('targetSec outside 3:00-5:45 or not a number throws RangeError', () => {
+  for (const targetSec of [10799, 20701, NaN, undefined, '12450']) {
     assert.throws(() => plan({ targetSec }), RangeError, String(targetSec));
   }
   assert.throws(() => plan({ targetSec: 12450, secondHalfSlowPct: 5 }), RangeError);
@@ -119,4 +119,24 @@ test('timeAtKm interpolates the plan', () => {
   assert.ok(Math.abs(timeAtKm(p, 10) - p.km[9].cumChipSec) < 1e-6);
   const mid = timeAtKm(p, 10.5);
   assert.ok(mid > p.km[9].cumChipSec && mid < p.km[10].cumChipSec);
+});
+
+test('the full target range ends at the finish cutoff (5:45 from the gun)', () => {
+  const finish = course.cutoffs.at(-1);
+  assert.equal(params.pacing.targetRangeSec.value[1], finish.fromGunSec);
+  const plan = buildPlan({ targetSec: finish.fromGunSec, startDelaySec: 0 }, course, params, weather);
+  assert.equal(plan.km.at(-1).cumChipSec, finish.fromGunSec);
+  assert.throws(() => buildPlan({ targetSec: finish.fromGunSec + 1 }, course, params, weather), RangeError);
+});
+
+test('cutoff warnings: none at 4:30, a miss when the start delay pushes 5:45 past the finish cutoff', () => {
+  const at = (targetSec, startDelaySec) =>
+    buildPlan({ targetSec, startDelaySec }, course, params, weather).warnings.filter((w) => w.includes('關門'));
+  assert.deepEqual(at(16200, 60), []);
+  const miss = at(20700, 120);
+  assert.equal(miss.length, 1);
+  assert.match(miss[0], /42\.195 km 關門點（12:15）關門後約 2 分鐘/);
+  const tight = at(19800, 600);
+  assert.ok(tight.some((w) => /只剩約 \d+ 分鐘/.test(w)), tight.join(' | '));
+  assert.ok(tight.some((w) => w.startsWith('退到 C 目標')), tight.join(' | '));
 });

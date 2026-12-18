@@ -3,7 +3,7 @@ import { course, params, weather } from './helpers.js';
 import { buildPlan } from '../src/domain/pace-model.js';
 import { buildFuelPlan } from '../src/domain/fuel-model.js';
 
-export const TARGETS = [10800, 12450, 16200]; // 3:00:00, 3:27:30, 4:30:00
+export const TARGETS = [10800, 12450, 16200, 20700]; // 3:00:00, 3:27:30, 4:30:00, 5:45:00 (the finish cutoff)
 export const WRISTS = Array.from({ length: 81 }, (_, i) => 140 + i);
 export const KEY_WRISTS = [140, 150, 170, 200, 220];
 

@@ -215,6 +215,33 @@ function buildWarnings(inp, params, temp, prediction) {
   return w;
 }
 
+/**
+ * Warnings for the cutoffs: the tightest cutoff (gun time) for goal A, and for goal C when only C misses one.
+ * @returns {string[]}
+ */
+export function cutoffWarnings(plan, course, params) {
+  const cutoffs = course.cutoffs ?? [];
+  if (!cutoffs.length) return [];
+  const delay = plan.inputs.startDelaySec;
+  const warnSec = params.pacing.cutoffWarnSec.value;
+  const tightest = (ratio) => cutoffs
+    .map((c) => ({ c, marginSec: c.fromGunSec - (timeAtKm(plan, c.km) * ratio + delay) }))
+    .reduce((a, b) => (b.marginSec < a.marginSec ? b : a));
+  const where = ({ c }) => `${c.km} km 關門點（${c.clock}）`;
+  const a = tightest(1);
+  if (a.marginSec < 0) {
+    return [`照這個目標和起跑延遲，會在 ${where(a)}關門後約 ${Math.ceil(-a.marginSec / 60)} 分鐘才到。請把目標時間調快，或減少起跑延遲。`];
+  }
+  const w = [];
+  if (a.marginSec < warnSec) {
+    const min = Math.floor(a.marginSec / 60);
+    w.push(`離 ${where(a)}只剩${min < 1 ? '不到 1' : `約 ${min}`} 分鐘。`);
+  }
+  const c = tightest(plan.goals.C.targetSec / plan.targetSec);
+  if (c.marginSec < 0) w.push(`退到 C 目標時，會超過 ${where(c)}。`);
+  return w;
+}
+
 /** The 5 km marks below the finish, the halfway point and the finish, in order: 5, 10, ..., 21.0975, ..., 40, 42.195. */
 export function checkMarks(totalKm) {
   const marks = [];
@@ -278,7 +305,7 @@ export function buildPlan(inputs, course, params, weather) {
     params.temperature
   );
   plan.prediction = predict({ refSec: inp.refSec, weeklyKm: inp.weeklyKm }, params.prediction, totalKm * 1000);
-  plan.warnings = buildWarnings(inp, params, plan.tempEffect, plan.prediction);
+  plan.warnings = [...buildWarnings(inp, params, plan.tempEffect, plan.prediction), ...cutoffWarnings(plan, course, params)];
   if (fatigue.clamped) plan.warnings.push('坡度和風的影響太大，前後半差無法完全符合設定值。');
   return plan;
 }
